@@ -1,0 +1,25 @@
+# Secretos y configuración local: nunca se versionan
+.env
+*.env
+.streamlit/secrets.toml
+datos_privados/
+
+# Entornos y cachés de Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Salidas generadas en ejecución
+*.log
+runs/
+*.tmp
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
