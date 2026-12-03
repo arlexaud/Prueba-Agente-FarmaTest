@@ -87,3 +87,4 @@ class Respuesta(BaseModel):
     cliente_activo: str | None = None
     traza_id: str = ""
     opciones: list[str] = Field(default_factory=list)
+    auditoria: dict[str, Any] = Field(default_factory=dict)      # eventos de sub-agentes, tiempos, llamadas al LLM, versión del corpus

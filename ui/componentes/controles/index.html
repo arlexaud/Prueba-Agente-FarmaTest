@@ -1,0 +1,151 @@
+<!doctype html>
+<!--
+  Controles de entrada como componente propio de Streamlit (API v1, sin dependencias externas).
+
+  Motivo (verificado con ui/diagnostico_red.py): en este equipo Kaspersky bloquea con HTTP 499 los módulos
+  ErrorOutline.esm.*.js y WidgetLabelHelpIconInline.*.js de Streamlit 1.68. Los cargan st.chat_input, st.text_input,
+  st.text_area, st.date_input y st.selectbox, que entonces no se muestran. Este componente no los necesita.
+  Base: el campo de entrada ya probado en el proyecto anterior (componentes/entrada/index.html, sha256 52A551FA…),
+  ampliado con tres modos:
+    chat    caja de pregunta + botón de envío              -> {id, tipo:"chat", texto}
+    fecha   selector de fecha de referencia                 -> {id, tipo:"fecha", fecha}
+    ticket  asunto y cuerpo editables + aprobar / rechazar  -> {id, tipo:"ticket", decision, titulo, cuerpo}
+  Protocolo: iframe -> Streamlit {isStreamlitMessage, type: streamlit:componentReady|setComponentValue|setFrameHeight};
+             Streamlit -> iframe {type: streamlit:render, args, disabled}.
+  Todos los valores llegan a Python como datos y allí se validan; aquí no se interpreta HTML recibido (solo textContent/value).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --navy-900:#0b1f33; --teal-700:#0b7a70; --line:#cbd6e0; --text:#0f2233; --muted:#52657a; --faint:#5f7185; --violet:#5b21b6; --err:#991b1b; --err-line:#f4b8b8; }
+  html, body { margin:0; padding:0; background:transparent; font-family:"Segoe UI","Segoe UI Variable",Arial,sans-serif; color:var(--text); }
+  .oculto { display:none !important; }
+  /* chat */
+  .caja { display:flex; align-items:center; gap:12px; background:#fff; border:1.5px solid var(--line); border-radius:18px;
+          box-shadow:0 8px 22px rgba(15,34,51,.09),0 2px 5px rgba(15,34,51,.05); padding:8px 8px 8px 18px; margin:4px 6px 6px; }
+  .caja:focus-within { border-color:var(--teal-700); }
+  .caja input { flex:1; min-width:0; border:0; outline:none; font-size:15px; font-family:inherit; color:var(--text); background:transparent; padding:8px 0; }
+  .caja input::placeholder { color:var(--faint); }
+  .envio { width:44px; height:44px; border-radius:13px; border:0; background:var(--teal-700); color:#fff; cursor:pointer; display:grid; place-items:center;
+           box-shadow:0 4px 12px rgba(11,122,112,.3); flex:none; }
+  .envio:disabled { background:#c3cfda; box-shadow:none; cursor:not-allowed; }
+  .caja.off { background:#f3f6f9; border-style:dashed; box-shadow:none; }
+  .nota { text-align:center; font-size:12px; color:var(--faint); margin:2px 0 0; }
+  /* fecha (fondo oscuro de la barra lateral) */
+  .fecha { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18); border-radius:12px; padding:8px 12px; color:#eaf2f8; }
+  .fecha label { display:block; font-size:11px; color:#9fb6c9; margin-bottom:3px; }
+  .fecha .fila { display:flex; gap:8px; align-items:center; }
+  .fecha input { flex:1; min-width:0; background:transparent; border:0; color:#fff; font-size:14px; font-weight:600; font-family:inherit; color-scheme:dark; outline:none; }
+  .fecha button { border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.1); color:#fff; border-radius:8px; padding:3px 9px; font-size:12px; cursor:pointer; }
+  .fecha .ayuda { font-size:11px; color:#9fb6c9; margin-top:4px; }
+  /* ticket */
+  .ticket { padding:2px 4px; }
+  .ticket .rot { display:block; font-size:12.5px; color:var(--muted); margin:8px 0 4px; }
+  .ticket input, .ticket textarea { width:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:14px;
+           font-family:inherit; color:var(--text); background:#fff; outline:none; }
+  .ticket input:focus, .ticket textarea:focus { border-color:var(--violet); }
+  .ticket textarea { min-height:150px; resize:vertical; line-height:1.45; }
+  .ticket .para { font-size:13.5px; padding:6px 0; }
+  .ticket .acc { display:flex; gap:10px; margin-top:12px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:9px 18px; border-radius:10px; font-weight:600; font-size:13.5px;
+         border:1px solid var(--line); background:#fff; color:var(--text); cursor:pointer; font-family:inherit; }
+  .btn.primario { background:var(--teal-700); border-color:var(--teal-700); color:#fff; box-shadow:0 4px 12px rgba(11,122,112,.28); }
+  .btn.peligro { color:var(--err); border-color:var(--err-line); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+</style>
+</head>
+<body>
+<form id="modo-chat" class="oculto" autocomplete="off">
+  <div class="caja" id="caja">
+    <input id="t" type="text" maxlength="1000" aria-label="Pregunta">
+    <button id="b" class="envio" type="submit" aria-label="Enviar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+  <p class="nota" id="nota"></p>
+</form>
+
+<form id="modo-fecha" class="oculto fecha" autocomplete="off">
+  <label for="f">Fecha de referencia</label>
+  <div class="fila"><input id="f" type="date" required><button type="submit">Aplicar</button></div>
+  <div class="ayuda" id="fayuda"></div>
+</form>
+
+<form id="modo-ticket" class="oculto ticket" autocomplete="off">
+  <label class="rot" for="ta">Asunto</label>
+  <input id="ta" type="text" maxlength="200">
+  <span class="rot">Para</span>
+  <div class="para" id="tp"></div>
+  <label class="rot" for="tc">Cuerpo del ticket</label>
+  <textarea id="tc" maxlength="4000"></textarea>
+  <div class="acc">
+    <button class="btn primario" type="button" id="ap">Aprobar y enviar (simulado)</button>
+    <button class="btn peligro" type="button" id="re">Rechazar</button>
+  </div>
+</form>
+
+<script>
+  "use strict";
+  const enviar = (type, data) => window.parent.postMessage({ isStreamlitMessage: true, type, ...data }, "*");
+  const $ = (id) => document.getElementById(id);
+  let n = 0, modo = null, inicializado = false;
+  const nuevoId = () => `${Date.now()}-${++n}`;
+  const valor = (v) => enviar("streamlit:setComponentValue", { value: { id: nuevoId(), ...v }, dataType: "json" });
+  function altura() { enviar("streamlit:setFrameHeight", { height: document.body.scrollHeight + 6 }); }
+
+  window.addEventListener("message", (ev) => {
+    const d = ev.data;
+    if (!d || d.type !== "streamlit:render") return;
+    const a = d.args || {};
+    const bloqueado = Boolean(d.disabled || a.disabled);
+    if (modo !== a.modo) {
+      modo = a.modo; inicializado = false;
+      for (const m of ["chat", "fecha", "ticket"]) $("modo-" + m).classList.toggle("oculto", m !== modo);
+    }
+    if (modo === "chat") {
+      $("t").disabled = bloqueado; $("b").disabled = bloqueado;
+      $("caja").classList.toggle("off", bloqueado);
+      $("t").placeholder = a.placeholder || "";
+      if (a.maximo) $("t").maxLength = a.maximo;
+      $("nota").textContent = a.nota || "";
+    } else if (modo === "fecha") {
+      if (!inicializado) { $("f").value = a.valor || ""; inicializado = true; }
+      $("fayuda").textContent = a.ayuda || "";
+    } else if (modo === "ticket") {
+      if (!inicializado) { $("ta").value = a.titulo || ""; $("tc").value = a.cuerpo || ""; inicializado = true; }
+      $("tp").textContent = a.para || "";
+      $("ap").disabled = bloqueado; $("re").disabled = bloqueado;
+    }
+    altura();
+  });
+
+  $("modo-chat").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const texto = $("t").value.trim();
+    if (!texto || $("t").disabled) return;
+    valor({ tipo: "chat", texto });
+    $("t").value = "";
+  });
+  $("modo-fecha").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    if ($("f").value) valor({ tipo: "fecha", fecha: $("f").value });
+  });
+  $("ap").addEventListener("click", () => valor({ tipo: "ticket", decision: "aprobar", titulo: $("ta").value, cuerpo: $("tc").value }));
+  $("re").addEventListener("click", () => valor({ tipo: "ticket", decision: "rechazar", titulo: $("ta").value, cuerpo: $("tc").value }));
+  new ResizeObserver(altura).observe(document.body);
+
+  // Saludo inicial. Si Streamlit recrea el iframe durante una re-ejecución, el primer «componentReady» puede perderse
+  // y el iframe nunca recibe «render» (verificado con ui/captura.py: caja oculta en la 3.ª pregunta). Se repite el saludo
+  // hasta recibir el primer «render» (máximo 40 intentos, cada 250 ms).
+  let renderizado = false, intentos = 0;
+  window.addEventListener("message", (ev) => { if (ev.data && ev.data.type === "streamlit:render") renderizado = true; });
+  const saludo = setInterval(() => {
+    if (renderizado || ++intentos > 40) { clearInterval(saludo); return; }
+    enviar("streamlit:componentReady", { apiVersion: 1 });
+  }, 250);
+  enviar("streamlit:componentReady", { apiVersion: 1 });
+  altura();
+</script>
+</body>
+</html>

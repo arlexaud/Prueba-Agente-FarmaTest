@@ -1,0 +1,53 @@
+/* Ajustes para Streamlit sobre el sistema de diseño (estilos.css). */
+#MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; height: 0; }
+.stApp { background: var(--bg); }
+.block-container { padding: 0 !important; max-width: 100% !important; }
+[data-testid="stSidebar"] { background: linear-gradient(185deg, var(--navy-800) 0%, var(--navy-900) 45%, var(--navy-950) 100%); min-width: 300px !important; max-width: 300px !important; }
+[data-testid="stSidebar"] * { color: #eaf2f8; }
+[data-testid="stSidebar"] .stButton > button { width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.10); color: #fff; font-weight: 600; padding: 10px 14px; }
+[data-testid="stSidebar"] .stButton > button:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.45); }
+[data-testid="stSidebar"] label { color: #b7cbdb !important; font-size: 12px !important; }
+[data-testid="stSidebar"] [data-baseweb="input"], [data-testid="stSidebar"] [data-baseweb="base-input"] { background: rgba(255,255,255,.08); border-radius: 12px; }
+[data-testid="stSidebar"] input { color: #fff !important; }
+[data-testid="stSidebar"] .stToggle label, [data-testid="stSidebar"] .stCheckbox label { color: #eaf2f8 !important; }
+.zona { padding: 14px 40px 0; max-width: 1100px; margin: 0 auto; }
+.top-app { height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: rgba(255,255,255,.9); border-bottom: 1px solid var(--line); }
+.top-app h1 { font-size: 17px; margin: 0; font-weight: 700; }
+.msg-agente { margin: 6px 0 16px; }
+.msg-user { margin: 6px 0 16px; }
+.msg-agente .av img, .brand img { display: block; }
+.card .ind { margin-left: 18px; color: var(--muted); font-size: 13px; }
+.card .ind-2 { margin-left: 18px; font-size: 13.5px; }
+.card p.linea-t { margin: 0 0 6px; }
+.panel-aud { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; box-shadow: var(--sh1); position: sticky; top: 8px; }
+.panel-aud h4 { margin: 0 0 4px; font-size: 15px; }
+.aud-sec { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--faint); margin: 14px 0 6px; }
+.aud-paso { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; font-size: 12.5px; background: var(--bg); }
+.aud-paso .n { font-weight: 700; }
+.aud-paso .h { font-family: Consolas, "Cascadia Mono", monospace; font-size: 11.5px; color: var(--muted); word-break: break-all; }
+.aud-paso.handoff { margin-left: 16px; border-color: var(--violet-line); background: #faf6ff; }
+.aud-chk { display: flex; gap: 8px; font-size: 12.5px; padding: 3px 0; }
+.aud-chk .ic.ok { color: var(--ok); font-weight: 800; }
+.aud-chk .ic.bad { color: var(--err); font-weight: 800; }
+.ev-fila { font-size: 12px; border-top: 1px solid var(--line); padding: 5px 0; }
+.ev-fila b { color: var(--teal-700); }
+.aprob .stTextArea textarea, .aprob .stTextInput input { font-size: 13.5px; }
+div[data-testid="stChatInput"] { max-width: 1020px; margin: 0 auto; border-radius: 18px; border: 1.5px solid var(--line-strong); box-shadow: var(--sh2); }
+.opciones-lbl { font-size: 12.5px; color: var(--muted); margin: 6px 0 2px 58px; }
+/* botones de ejemplo de la portada: texto completo en dos líneas */
+.main .stButton > button { white-space: normal; text-align: left; justify-content: flex-start; border-radius: 12px; border: 1px solid var(--line);
+  background: #fff; color: var(--text); box-shadow: var(--sh1); padding: 10px 14px; min-height: 64px; }
+.main .stButton > button:hover { border-color: var(--teal-600); color: var(--teal-700); }
+.main .stButton > button p { font-size: 13.5px; line-height: 1.35; }
+/* las etiquetas de botón de Streamlit se recortan con «…»: en la portada se muestran completas */
+[data-testid="stMain"] .stButton button p, [data-testid="stMain"] .stButton button div {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+/* chips de fuente: el nombre del archivo no se parte; la ubicación pasa a la línea siguiente si no cabe */
+.chip-f { flex-wrap: wrap; max-width: 100%; }
+.chip-f .f { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* el panel «Cómo lo resolví» acompaña el desplazamiento de la conversación */
+[data-testid="stHorizontalBlock"]:has(.panel-aud) { align-items: flex-start; }
+[data-testid="stColumn"]:has(.panel-aud) { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; }
+.hero { padding-top: 8px; }
+iframe[title*="controles_faro"] { border: 0; }
+[data-testid="stSidebar"] iframe { background: transparent; }

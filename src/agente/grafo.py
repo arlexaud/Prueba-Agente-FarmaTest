@@ -340,10 +340,15 @@ class Agente:
             f"Preparé un borrador de ticket de escalamiento para el incidente activo. **No se ha enviado nada**: necesito tu aprobación.\n\n"
             f"**{accion.titulo}**\nPara: {accion.destinatario}\n{accion.cuerpo}",
             evidencias=evs, notas=s["notas"], accion=accion, sesion=sesion)
+        previa["respuesta"]["auditoria"] = {"eventos": s.get("eventos") or [], "tiempos_ms": s.get("tiempos") or {}, "llamadas_llm": [],
+                                            "reparaciones": 0, "proveedor": self.llm.proveedor, "modelo": self.llm.modelo,
+                                            "version_corpus": self.version_corpus}
         decision = interrupt({"accion": accion.model_dump(), "respuesta_previa": previa["respuesta"], "sesion": sesion.a_dict()})
+        # El tiempo que la persona tarda en decidir no es latencia del agente: el reloj se reinicia al reanudar.
+        reinicio = {"t0": time.perf_counter()}
         if decision["decision"] == "rechazar":
             texto = "Cancelé el borrador. No se creó ni se envió ningún ticket."
-            return {"final": self._respuesta(s, "accion_con_aprobacion", texto, evidencias=evs, notas=s["notas"], sesion=sesion)}
+            return {**reinicio, "final": self._respuesta(s, "accion_con_aprobacion", texto, evidencias=evs, notas=s["notas"], sesion=sesion)}
         titulo = decision.get("titulo") or accion.titulo
         cuerpo = decision.get("cuerpo") or accion.cuerpo
         self.config.bandeja_salida.mkdir(parents=True, exist_ok=True)
@@ -353,7 +358,7 @@ class Agente:
                                     "aprobado_en": datetime.now().isoformat(timespec="seconds")}, ensure_ascii=False, indent=2), encoding="utf-8")
         texto = (f"Ticket {'editado y ' if decision['decision'] == 'editar' else ''}aprobado. Envío **simulado**: quedó guardado en la bandeja de salida local "
                  f"({ruta.name}); no se envió a ningún sistema ni persona.")
-        return {"final": self._respuesta(s, "accion_con_aprobacion", texto, evidencias=evs, notas=s["notas"], sesion=sesion,
+        return {**reinicio, "final": self._respuesta(s, "accion_con_aprobacion", texto, evidencias=evs, notas=s["notas"], sesion=sesion,
                                          accion=AccionPropuesta(titulo=titulo, cuerpo=cuerpo, destinatario=accion.destinatario,
                                                                 prioridad=accion.prioridad, evidencias=accion.evidencias))}
 
@@ -392,10 +397,16 @@ class Agente:
     def _con_sesion_y_traza(self, s: Estado, fin: dict) -> dict:
         r = fin["respuesta"]
         r["notas"] = list(dict.fromkeys(r["notas"] + [f"Fecha de referencia: {s['fecha_ref']}"]))
-        self._escribir_traza(s, r)
+        r["auditoria"] = self._escribir_traza(s, r)
         return fin
 
-    def _escribir_traza(self, s: Estado, r: dict) -> None:
+    def _escribir_traza(self, s: Estado, r: dict) -> dict:
+        """Escribe la traza JSONL y devuelve el resumen de auditoría que viaja con la respuesta."""
+        llamadas = [asdict(m) for m in self.llm.estadisticas.reiniciar()]
+        auditoria = {"eventos": s.get("eventos") or [], "tiempos_ms": s.get("tiempos") or {},
+                     "total_ms": round((time.perf_counter() - s["t0"]) * 1000, 2) if s.get("t0") else None,
+                     "llamadas_llm": llamadas, "reparaciones": s.get("reparaciones", 0), "proveedor": self.llm.proveedor,
+                     "modelo": self.llm.modelo, "version_corpus": self.version_corpus}
         try:
             self.config.runs_dir.mkdir(parents=True, exist_ok=True)
             tiempo_total = round((time.perf_counter() - s["t0"]) * 1000, 2) if s.get("t0") else None
@@ -404,9 +415,9 @@ class Agente:
                         "comportamiento": r["comportamiento"], "plan": s.get("plan"), "pasos": s.get("pasos"), "eventos": s.get("eventos"),
                         "evidencias": [e["id"] for e in r["evidencias"]], "citas": r["citas"], "verificacion": r.get("verificacion"),
                         "reparaciones": s.get("reparaciones", 0), "tiempos_ms": s.get("tiempos"), "total_ms": tiempo_total,
-                        "llamadas_llm": [asdict(m) for m in self.llm.estadisticas.reiniciar()],
-                        "version_corpus": self.version_corpus}
+                        "llamadas_llm": llamadas, "version_corpus": self.version_corpus}
             with (self.config.runs_dir / "trazas.jsonl").open("a", encoding="utf-8") as f:
                 f.write(json.dumps(_plano(registro), ensure_ascii=False) + "\n")
         except OSError:
             pass            # la traza nunca debe romper la respuesta
+        return _plano(auditoria)

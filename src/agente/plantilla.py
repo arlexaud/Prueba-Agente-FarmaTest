@@ -11,6 +11,7 @@ def plantilla_evidencias(evidencias: list[dict], sin_informacion: list[str] | No
             cuerpo = "\n".join(f"  {l}" for l in cuerpo.split("\n"))
             bloques.append(f"**{ev['titulo']}** [{ev['id']}]\n{cuerpo}")
         else:
+            cuerpo = cuerpo[2:] if cuerpo.startswith("- ") else cuerpo     # viñeta suelta: sin «: -»
             bloques.append(f"**{ev['titulo']}** [{ev['id']}]: {cuerpo}")
     for m in sin_informacion or []:
         bloques.append(f"No hay información para una parte de la consulta: {m}")
