@@ -117,6 +117,7 @@ def validar_plan(plan: Plan, pregunta: str, ctx: Contexto, sesion: Sesion) -> Va
                               opciones=[reg.etiqueta(c) for c in ids])
 
     # 3. resolver parámetros paso a paso y expandir por cliente cuando es una comparación
+    temas_validos = {r.tema for r in ctx.corpus.reglas}
     resueltos: list[Paso] = []
     n = 0
     for idx, p in enumerate(plan.pasos):
@@ -147,6 +148,17 @@ def validar_plan(plan: Plan, pregunta: str, ctx: Contexto, sesion: Sesion) -> Va
                     errores.append(f"{p.herramienta}: «{k}» debe ser {h.parametros[k]['tipo']}")
             if cid:
                 par["cliente_id"] = cid
+            # valores fuera de lo permitido (sección o tema inexistente): el plan vuelve al LLM con el error
+            for k, v in par.items():
+                spec = h.parametros.get(k, {})
+                if isinstance(v, str) and v.startswith("@"):
+                    continue
+                if spec.get("enum"):
+                    malos = [x for x in (v if isinstance(v, list) else [v]) if x not in spec["enum"]]
+                    if malos:
+                        errores.append(f"{p.herramienta}: «{k}» tiene valores no permitidos {malos}; permitidos: {spec['enum']}")
+                if k == "tema" and v not in temas_validos:
+                    errores.append(f"{p.herramienta}: el tema «{v}» no existe; temas válidos: {sorted(temas_validos)}")
             n += 1
             resueltos.append(Paso(id=p.id if len(clientes_paso) == 1 else f"{p.id}_{cid}", herramienta=p.herramienta, parametros=par))
     if errores:

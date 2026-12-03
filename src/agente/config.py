@@ -15,6 +15,29 @@ RAIZ = Path(__file__).resolve().parents[2]
 ESTADOS_AVATAR = ("reposo", "pensando", "verificando", "alerta", "esperando", "duda")
 
 
+def leer_env(ruta: Path = RAIZ / ".env") -> dict[str, str]:
+    """Lee un archivo .env sencillo (CLAVE=valor; # comentarios; comillas opcionales). No ejecuta nada.
+    Las variables ya definidas en el entorno tienen prioridad sobre el archivo."""
+    valores: dict[str, str] = {}
+    if not ruta.is_file():
+        return valores
+    for linea in ruta.read_text(encoding="utf-8-sig").splitlines():
+        linea = linea.strip()
+        if not linea or linea.startswith("#") or "=" not in linea:
+            continue
+        clave, valor = linea.split("=", 1)
+        clave, valor = clave.strip(), valor.strip()
+        if len(valor) >= 2 and valor[0] == valor[-1] and valor[0] in "\"'":
+            valor = valor[1:-1]
+        if clave.isidentifier():
+            valores[clave] = valor
+    return valores
+
+
+def entorno_efectivo() -> dict[str, str]:
+    return {**leer_env(), **os.environ}
+
+
 def _bool(valor: str | None, defecto: bool) -> bool:
     if valor is None or valor.strip() == "":
         return defecto
@@ -51,7 +74,7 @@ class Config:
 
     @staticmethod
     def desde_entorno(env: dict | None = None) -> "Config":
-        e = os.environ if env is None else env
+        e = entorno_efectivo() if env is None else env
         sub = {d: e.get(f"SUBAGENTE_{d.upper()}", "reglas").lower() for d in ("protocolos", "circulares", "precios", "logs")}
         for d, v in sub.items():
             if v not in ("reglas", "llm"):

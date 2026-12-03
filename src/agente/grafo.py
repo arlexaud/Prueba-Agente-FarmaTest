@@ -95,6 +95,8 @@ class Agente:
                                     [p["nombre"] for p in catalogo_productos(base).values()])
         self.supervisor = Supervisor.construir(self.config, self.llm)
         self.version_corpus = hashlib.sha256(json.dumps(base.corpus.manifiesto, sort_keys=True).encode()).hexdigest()[:16]
+        # temas de circulares con su descripción (salen de los datos, no del código): el planificador los necesita
+        self.temas = {r.tema: r.descripcion for r in base.corpus.reglas if r.tema != "ejecutivos_cuenta"}
         self._ctx_cache: dict[str, Contexto] = {}
         self.grafo = self._construir()
 
@@ -199,7 +201,8 @@ class Agente:
     def n_planificar(self, s: Estado) -> dict:
         sesion = Sesion.desde_dict(s["sesion"])
         try:
-            plan = n_planificar.planificar(self.llm, s["pregunta"], s["fecha_ref"], sesion.cliente_activo, sesion.ultimo_tema)
+            plan = n_planificar.planificar(self.llm, s["pregunta"], s["fecha_ref"], sesion.cliente_activo, sesion.ultimo_tema,
+                                           temas=self.temas)
         except ErrorLLM as e:
             return {"final": self._respuesta(s, "sin_informacion", f"No pude interpretar tu pregunta porque el modelo no respondió bien ({e}). "
                                                                    "Inténtalo de nuevo o cambia el proveedor de LLM.")}
@@ -219,7 +222,8 @@ class Agente:
         out: dict = {}
         if v.tipo == "invalido":     # una sola replanificación, con los errores a la vista
             try:
-                plan = n_planificar.planificar(self.llm, s["pregunta"], s["fecha_ref"], sesion.cliente_activo, sesion.ultimo_tema, v.errores)
+                plan = n_planificar.planificar(self.llm, s["pregunta"], s["fecha_ref"], sesion.cliente_activo, sesion.ultimo_tema, v.errores,
+                                               temas=self.temas)
                 v = validar_plan(plan, s["pregunta"], ctx, sesion)
                 out["plan"] = plan.model_dump()
             except ErrorLLM:

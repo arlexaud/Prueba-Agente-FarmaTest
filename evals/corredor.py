@@ -111,7 +111,13 @@ def evaluar(caso: dict, r) -> dict:
     for h in caso.get("no_como_vigente") or []:
         manual.append(f"no debe presentarse como vigente: {str(h['valor'])[:70]}")
     return {"id": caso["id"], "categoria": caso["categoria"], "criticidad": caso["criticidad"], "ok": not fallos,
-            "fallos": fallos, "manual": manual, "comportamiento": r.comportamiento}
+            "fallos": fallos, "manual": manual, "comportamiento": r.comportamiento,
+            # lo necesario para que el juez y la revisión humana califiquen las rúbricas sin volver a ejecutar el agente
+            "pregunta": caso["pregunta"], "turnos_previos": caso.get("turnos_previos") or [],
+            "fecha_referencia": r.fecha_referencia, "texto": r.texto, "notas": r.notas, "opciones": r.opciones,
+            "evidencias": [{"id": e.id, "titulo": e.titulo, "texto": e.texto} for e in r.evidencias],
+            "verificacion_ok": r.verificacion.ok if r.verificacion else None,
+            "llamadas_llm": (r.auditoria or {}).get("llamadas_llm", [])}
 
 
 def correr(agente: Agente, caso: dict) -> tuple[object, float]:
@@ -152,8 +158,11 @@ def main() -> int:
                   "fallos": [f"excepción {type(e).__name__}: {e}"], "manual": [], "comportamiento": "-", "segundos": 0}
         resultados.append(ev)
         tiempos.append(ev["segundos"])
+        if a.salida:      # se guarda tras cada caso: una corrida larga que se interrumpe no pierde lo ya medido
+            Path(a.salida).write_text(json.dumps({"proveedor": config.llm_proveedor, "modelo": agente.llm.modelo, "completo": False,
+                                                  "resultados": resultados}, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"[{'OK ' if ev['ok'] else 'FALLA'}] {ev['id']:7} {ev['comportamiento']:22} {ev['segundos']:7.2f}s" +
-              ("" if ev["ok"] else "\n        - " + "\n        - ".join(ev["fallos"])))
+              ("" if ev["ok"] else "\n        - " + "\n        - ".join(ev["fallos"])), flush=True)
     por_cat = defaultdict(lambda: [0, 0])
     for ev in resultados:
         por_cat[ev["categoria"]][0] += ev["ok"]
@@ -167,7 +176,8 @@ def main() -> int:
     print(f"  tiempo medio {sum(tiempos) / max(1, len(tiempos)):.3f}s; máximo {max(tiempos or [0]):.3f}s")
     print(f"  rúbricas pendientes de juez/revisión manual: {sum(len(e['manual']) for e in resultados)} en {sum(1 for e in resultados if e['manual'])} casos")
     if a.salida:
-        Path(a.salida).write_text(json.dumps({"proveedor": config.llm_proveedor, "resultados": resultados}, ensure_ascii=False, indent=2), encoding="utf-8")
+        Path(a.salida).write_text(json.dumps({"proveedor": config.llm_proveedor, "modelo": agente.llm.modelo, "completo": True,
+                                              "resultados": resultados}, ensure_ascii=False, indent=2), encoding="utf-8")
     return 0 if ok == len(resultados) else 1
 
 
