@@ -1,0 +1,3 @@
+# Los anexos originales se conservan byte a byte (sin conversión de finales de línea),
+# para que las sumas de data/original/SHA256SUMS.txt coincidan en cualquier equipo.
+data/original/** -text

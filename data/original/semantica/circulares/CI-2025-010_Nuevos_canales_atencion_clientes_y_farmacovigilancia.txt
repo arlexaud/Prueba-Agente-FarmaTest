@@ -1,0 +1,58 @@
+FarmaTest S.A.
+CIRCULAR INTERNA CI-2025-010
+=====================================================================
+Asunto:                   Nuevos canales de atención a clientes, correo de
+                          farmacovigilancia y asignación de ejecutivos de cuenta
+Número:                   CI-2025-010
+Fecha de emisión:         24/03/2025
+Fecha de entrada en vigor: 01/04/2025
+Vigente hasta:            30/06/2025
+Emitida por:              Dirección Comercial y Dirección Técnica
+Dirigida a:               Todos los colaboradores, en especial el equipo comercial,
+                          servicio al cliente y químicos farmacéuticos
+=====================================================================
+
+1. CONTEXTO
+A partir del 1 de abril de 2025 FarmaTest S.A. centraliza la atención de clientes
+externos en canales oficiales. Desde esa fecha no se deben recibir pedidos ni
+reclamaciones de clientes en correos o teléfonos personales de los asesores.
+
+2. NUEVOS CANALES DE ATENCIÓN A CLIENTES
+- Línea de Servicio al Cliente: 800-555-0177, lunes a viernes de 7:00 a.m. a 7:00 p.m.
+- Correo único para recepción de pedidos: pedidos@farmatest.example
+- Correo para reclamaciones y devoluciones: servicioalcliente@farmatest.example
+- Chat en el portal de clientes: https://clientes.farmatest.example (lunes a sábado, 8:00 a.m. a 5:00 p.m.)
+
+Los pedidos recibidos en pedidos@farmatest.example después de las 10:00 a.m. se
+despachan al día hábil siguiente, según el corte definido en la CI-2025-007.
+
+3. NUEVO CORREO DE SOPORTE ESPECIALIZADO: FARMACOVIGILANCIA
+Se habilita el correo farmacovigilancia@farmatest.example para reportar sospechas de
+eventos adversos, errores de medicación y quejas de calidad de producto.
+- Plazo interno de reporte: máximo 24 horas desde que se conoce el evento.
+- Responsable: Q.F. Gabriela Montoya, Coordinadora de Farmacovigilancia, extensión 3205.
+- Este reporte interno es adicional a cualquier reporte que exija el protocolo
+  de entrega del cliente. No lo reemplaza.
+
+4. EJECUTIVOS DE CUENTA ASIGNADOS POR CLIENTE
+Código cliente | Cliente                           | Ejecutivo de cuenta | Extensión
+CLI-001        | Clínica San Rafael                | Paula Rojas         | 2301
+CLI-002        | Aseguradora de Salud Vida Plena   | Tomás Vega          | 2302
+CLI-003        | Hospital Universitario del Norte  | Elena Quintero      | 2303
+CLI-004        | Droguería La Esperanza            | Martín Salas        | 2304
+CLI-005        | Clínica Santa María del Lago      | Martín Salas        | 2304
+
+Las consultas sobre precios, tarifas y convenios de un cliente se escalan a su
+ejecutivo de cuenta.
+
+5. VIGENCIA
+Esta circular es válida hasta el 30 de junio de 2025. La asignación de
+ejecutivos de cuenta se revisará al cierre del primer semestre y se comunicará
+en una nueva circular.
+
+6. CONTACTO
+Dudas sobre esta circular: Dirección Comercial, comercial@farmatest.example, extensión 2300.
+
+Firmado,
+Mónica Duarte
+Directora Comercial

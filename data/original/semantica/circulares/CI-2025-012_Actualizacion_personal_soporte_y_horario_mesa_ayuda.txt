@@ -1,0 +1,45 @@
+FarmaTest S.A.
+CIRCULAR INTERNA CI-2025-012
+=====================================================================
+Asunto:                   Actualización del personal de soporte técnico, horario
+                          de la Mesa de Ayuda y directrices de seguridad de acceso
+Número:                   CI-2025-012
+Fecha de emisión:         14/04/2025
+Emitida por:              Dirección de Tecnología y Sistemas de Información
+Dirigida a:               Todos los colaboradores
+Modifica:                 Equipo de soporte de la CI-2024-015 y horario de la
+                          Mesa de Ayuda de la CI-2025-003
+=====================================================================
+
+1. CAMBIOS EN EL PERSONAL DE SOPORTE (vigentes desde el 21/04/2025)
+- Kevin Castro deja el cargo de Analista de soporte N2 (ERP y WMS) y asume como
+  Coordinador de Sistemas Logísticos. Conserva la extensión 4504, pero solo
+  atiende escalamientos enviados por la Mesa de Ayuda.
+- Daniela Ruiz se incorpora como nueva Analista de soporte N2 (ERP y WMS),
+  cobertura nacional, extensión 4507.
+- La Ing. Natalia Cárdenas continúa como Líder de Soporte Técnico (ext. 4501).
+- Sin cambios para Julián Moreno (Región Centro, ext. 4502), Sofía Arango
+  (Región Occidente, ext. 4503) y Valentina Herrera (Región Norte, ext. 4506).
+
+2. CAMBIO DE HORARIO DE LA MESA DE AYUDA (vigente desde el 05/05/2025)
+- Lunes a viernes: se mantiene de 6:00 a.m. a 8:00 p.m.
+- Sábados: pasa a ser de 7:00 a.m. a 1:00 p.m.
+- Hasta el 4 de mayo de 2025 aplica el horario de la CI-2025-003 (lunes a
+  sábado de 6:00 a.m. a 8:00 p.m.).
+- La línea de incidentes críticos 24/7 (555-0400) no cambia.
+
+3. DIRECTRICES DE SEGURIDAD DE ACCESO (vigentes desde el 21/04/2025)
+- La autenticación de doble factor es obligatoria para ingresar al portal de
+  la Mesa de Ayuda, al ERP y al WMS.
+- Las contraseñas de red deben cambiarse cada 90 días y tener mínimo 12 caracteres.
+- Está prohibido compartir usuarios. Las cuentas compartidas detectadas serán
+  bloqueadas sin previo aviso.
+- Solicitudes de desbloqueo de cuenta: portal de la Mesa de Ayuda o
+  mesadeayuda@farmatest.example, con prioridad Alta según los ANS de la CI-2025-003.
+
+4. CONTACTO
+Dudas sobre esta circular: mesadeayuda@farmatest.example o extensión 4500.
+
+Firmado,
+Ing. Natalia Cárdenas
+Líder de Soporte Técnico
