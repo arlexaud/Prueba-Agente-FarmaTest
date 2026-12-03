@@ -102,7 +102,7 @@ Variables de entorno; también se leen de `.env`, que no se versiona. Las variab
 | Variable | Valores | Defecto |
 |---|---|---|
 | `AGENTE_NOMBRE` | texto | `Faro` |
-| `AGENTE_AVATAR_DIR` | carpeta con `reposo.svg`, `pensando.svg`, `verificando.svg`, `alerta.svg`, `esperando.svg`, `duda.svg` | `ui/assets/avatar` (si falta, se usa un hexágono con la inicial) |
+| `AGENTE_AVATAR_DIR` | carpeta, relativa a la raíz: una foto `avatar.jpg\|png\|webp` (y `retrato.*` para la portada; el estado se muestra con un anillo de color) o un SVG por estado (`reposo.svg`, `pensando.svg`, `verificando.svg`, `alerta.svg`, `esperando.svg`, `duda.svg`). La foto se prepara con `ui/preparar_avatar.py` | `ui/assets/avatar_faro`. El avatar dibujado está en `ui/assets/avatar`; si la carpeta está vacía, se usa un hexágono con la inicial |
 | `LLM_PROVIDER` | `simulado` · `local` · `gemini` | `simulado` |
 | `LLM_MODEL`, `LLM_BASE_URL`, `LLM_TIMEOUT_S` | modelo, URL del servidor local, segundos | según proveedor; `http://127.0.0.1:8080/v1`; `120` |
 | `GEMINI_API_KEY` o `LLM_API_KEY` | clave (nunca en el repositorio) | vacío |

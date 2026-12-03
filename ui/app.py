@@ -110,7 +110,7 @@ def barra_lateral(agente: Agente) -> None:
 
 def inicio(agente: Agente) -> None:
     cfg = agente.config
-    av = vista.img_avatar(cfg.avatar_dir, "reposo", cfg.nombre_agente, 96)
+    av = vista.img_retrato(cfg.avatar_dir, cfg.nombre_agente, 190)
     st.markdown(f'<div class="hero">{av}<h2>Hola, soy {html.escape(cfg.nombre_agente)}</h2>'
                 '<div class="lead">Pregúntame por un protocolo de entrega, una circular, un precio o un incidente. Yo decido en qué fuente buscar, '
                 'respondo solo con lo que dicen los documentos y te muestro de dónde sale cada dato.</div></div>', unsafe_allow_html=True)

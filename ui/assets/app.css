@@ -51,6 +51,19 @@ div[data-testid="stChatInput"] { max-width: 1020px; margin: 0 auto; border-radiu
 [data-testid="stColumn"]:has(.panel-aud) { position: sticky; top: 8px; max-height: calc(100vh - 90px); overflow-y: auto; }
 .hero { padding-top: 8px; }
 iframe[title*="controles_faro"] { border: 0; }
+/* Avatar con foto (una sola imagen): el estado se muestra con el color del anillo; «pensando» además late. */
+.av-foto { border-radius: 50%; object-fit: cover; background: #fff; --anillo: var(--teal-600);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--anillo), var(--sh1); }
+.av-reposo { --anillo: var(--teal-600); }
+.av-pensando { --anillo: var(--teal-500); animation: av-latido 1.4s ease-in-out infinite; }
+.av-verificando { --anillo: var(--ok); }
+.av-alerta { --anillo: #e0a73a; }
+.av-esperando { --anillo: var(--violet); }
+.av-duda { --anillo: var(--line-strong); }
+@keyframes av-latido { 50% { box-shadow: 0 0 0 2px #fff, 0 0 0 8px rgba(20,168,154,.35), var(--sh1); } }
+@media (prefers-reduced-motion: reduce) { .av-pensando { animation: none; } }
+.hero .retrato { border-radius: 28px; box-shadow: var(--sh2); background: #fff; margin-bottom: 4px; }
+.msg-agente .av { padding: 4px; }
 /* caja de chat fija en la parte inferior de la ventana; el degradado evita que el texto pase por detrás sin transición */
 /* Conversación: panel con desplazamiento propio, anclado al final. «column-reverse» con UN solo hijo (.st-key-hilo) deja el
    orden visual intacto y hace que la posición inicial del desplazamiento sea el final: lo nuevo siempre queda a la vista

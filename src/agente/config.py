@@ -2,7 +2,7 @@
 
 Identidad del agente (configurable, decisión del usuario):
     AGENTE_NOMBRE        nombre que muestran la interfaz y las respuestas (por defecto «Faro»)
-    AGENTE_AVATAR_DIR    carpeta con un SVG por estado: reposo, pensando, verificando, alerta, esperando, duda
+    AGENTE_AVATAR_DIR    carpeta del avatar: un SVG por estado (reposo, pensando, verificando, alerta, esperando, duda) o una foto `avatar.jpg|png|webp` (y opcionalmente `retrato.*` para la portada). Por defecto ui/assets/avatar_faro
 """
 from __future__ import annotations
 
@@ -38,6 +38,14 @@ def entorno_efectivo() -> dict[str, str]:
     return {**leer_env(), **os.environ}
 
 
+def _ruta(valor: str | None) -> Path | None:
+    """Ruta de la configuración: las relativas se resuelven desde la raíz del proyecto, no desde donde se lanzó el proceso."""
+    if not valor or not valor.strip():
+        return None
+    p = Path(valor.strip())
+    return p if p.is_absolute() else RAIZ / p
+
+
 def _bool(valor: str | None, defecto: bool) -> bool:
     if valor is None or valor.strip() == "":
         return defecto
@@ -48,7 +56,7 @@ def _bool(valor: str | None, defecto: bool) -> bool:
 class Config:
     # identidad
     nombre_agente: str = "Faro"
-    avatar_dir: Path = RAIZ / "ui" / "assets" / "avatar"
+    avatar_dir: Path = RAIZ / "ui" / "assets" / "avatar_faro"
     # datos
     datos_dir: Path = RAIZ / "data" / "procesado"
     # tiempo: None = fecha del último registro de logs (la «foto» de los datos); «hoy» = reloj del equipo
@@ -84,7 +92,7 @@ class Config:
             raise ValueError(f"LLM_PROVIDER debe ser simulado, local o gemini, no {proveedor!r}")
         return Config(
             nombre_agente=e.get("AGENTE_NOMBRE", "Faro").strip() or "Faro",
-            avatar_dir=Path(e["AGENTE_AVATAR_DIR"]) if e.get("AGENTE_AVATAR_DIR") else RAIZ / "ui" / "assets" / "avatar",
+            avatar_dir=_ruta(e.get("AGENTE_AVATAR_DIR")) or RAIZ / "ui" / "assets" / "avatar_faro",
             datos_dir=Path(e["DATOS_DIR"]) if e.get("DATOS_DIR") else RAIZ / "data" / "procesado",
             fecha_referencia=(e.get("FECHA_REFERENCIA") or None),
             pais_festivos=e.get("PAIS_FESTIVOS", "CO").strip().upper(),

@@ -28,18 +28,59 @@ def _avatar_por_defecto(inicial: str) -> bytes:
     return svg.encode("utf-8")
 
 
+_MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+
+
+def _uri(ruta: Path) -> str:
+    mime = "image/svg+xml" if ruta.suffix == ".svg" else _MIME[ruta.suffix.lower()]
+    return f"data:{mime};base64," + base64.b64encode(ruta.read_bytes()).decode("ascii")
+
+
+def _foto(avatar_dir: str, base: str) -> Path | None:
+    for ext in _MIME:
+        p = Path(avatar_dir) / f"{base}{ext}"
+        if p.is_file():
+            return p
+    return None
+
+
 @lru_cache(maxsize=64)
-def avatar_uri(avatar_dir: str, estado: str, nombre: str) -> str:
-    """URI de datos del SVG del estado. Si la carpeta o el archivo no existen, usa un avatar con la inicial del nombre."""
+def avatar_uri(avatar_dir: str, estado: str, nombre: str) -> tuple[str, bool]:
+    """(URI de datos, es_foto). Orden de búsqueda en la carpeta configurada (AGENTE_AVATAR_DIR):
+    1. un SVG por estado (`reposo.svg`, `pensando.svg`…): cada estado tiene su propio dibujo;
+    2. una foto única (`avatar.jpg|png|webp`): el estado se muestra con un anillo de color (ui/assets/app.css, .av-foto);
+    3. si no hay nada, un hexágono con la inicial del nombre."""
     if estado not in ESTADOS_AVATAR:
         estado = "reposo"
-    ruta = Path(avatar_dir) / f"{estado}.svg"
-    datos = ruta.read_bytes() if ruta.is_file() else _avatar_por_defecto((nombre or "?")[0].upper())
-    return "data:image/svg+xml;base64," + base64.b64encode(datos).decode("ascii")
+    svg = Path(avatar_dir) / f"{estado}.svg"
+    if svg.is_file():
+        return _uri(svg), False
+    foto = _foto(avatar_dir, "avatar")
+    if foto:
+        return _uri(foto), True
+    datos = _avatar_por_defecto((nombre or "?")[0].upper())
+    return "data:image/svg+xml;base64," + base64.b64encode(datos).decode("ascii"), False
+
+
+@lru_cache(maxsize=8)
+def retrato_uri(avatar_dir: str) -> str | None:
+    """Imagen grande para la portada (`retrato.*`); si no existe, la foto del avatar; si tampoco, None."""
+    foto = _foto(avatar_dir, "retrato") or _foto(avatar_dir, "avatar")
+    return _uri(foto) if foto else None
 
 
 def img_avatar(avatar_dir, estado: str, nombre: str, px: int = 44) -> str:
-    return f'<img alt="Avatar de {html.escape(nombre)}" width="{px}" height="{px}" src="{avatar_uri(str(avatar_dir), estado, nombre)}"/>'
+    uri, es_foto = avatar_uri(str(avatar_dir), estado, nombre)
+    clase = f' class="av-foto av-{estado if estado in ESTADOS_AVATAR else "reposo"}"' if es_foto else ""
+    return f'<img alt="Avatar de {html.escape(nombre)}"{clase} width="{px}" height="{px}" src="{uri}"/>'
+
+
+def img_retrato(avatar_dir, nombre: str, px: int = 200) -> str:
+    """Retrato para la portada; si la carpeta no trae foto, el avatar en reposo agrandado."""
+    uri = retrato_uri(str(avatar_dir))
+    if uri is None:
+        return img_avatar(avatar_dir, "reposo", nombre, 96)
+    return f'<img alt="{html.escape(nombre)}" class="retrato" width="{px}" height="{px}" src="{uri}"/>'
 
 
 def estado_avatar(r: Respuesta) -> str:
