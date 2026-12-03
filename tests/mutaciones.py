@@ -26,6 +26,11 @@ MUTACIONES = [
     ("grafo.py", "if previa and not previa[\"ok\"]:", "if False:", "no hay reparación del texto"),
     ("seguridad.py", "prompt de sistema|", "", "no se filtra «prompt de sistema»"),
     ("subagentes.py", "params[\"cliente_id\"] = paso.parametros[\"cliente_id\"]       # el LLM no decide el cliente", "pass", "el LLM del sub-agente cambia el cliente"),
+    ("grafo.py", "        if nuevos:\n            return {\"final\"", "        if False:\n            return {\"final\"", "un seguimiento puede mezclar otro cliente"),
+    ("grafo.py", "if not texto or (v is not None and not v.ok):", "if not texto:", "la conversación no se verifica"),
+    ("grafo.py", "            ses.ultima = None\n", "            pass\n", "una consulta sin respuesta no borra la anterior"),
+    ("herramientas/catalogo.py", "            rige[r.circular].append(r.descripcion)", "            rige[r.circular].append(r.descripcion) if False else None",
+     "el catálogo de circulares no calcula la vigencia"),
 ]
 
 

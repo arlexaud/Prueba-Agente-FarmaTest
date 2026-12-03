@@ -239,6 +239,11 @@ def _desde_hasta(circular: str, tema: str) -> tuple[date, date | None]:
     raise KeyError((tema, circular))
 
 
+def circulares_vigentes(fecha_iso: str) -> list[str]:
+    """Circulares que rigen en al menos un tema en la fecha (calendario desplazado), según el oráculo."""
+    return sorted({circular_vigente(t, fecha_iso) for t, *_ in _REGLAS} - {"sin_circular_vigente"})
+
+
 def circular_vigente(tema: str, fecha_iso: str) -> str:
     """Circular que rige el tema en la fecha (calendario desplazado) o 'sin_circular_vigente'.
     Reglas: dentro de desde/hasta; una regla reemplazada NO revive aunque la que la reemplaza ya venciera."""

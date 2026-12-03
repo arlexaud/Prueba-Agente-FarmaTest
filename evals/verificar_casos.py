@@ -21,7 +21,8 @@ sys.path.insert(0, str(AQUI))
 import calculos  # noqa: E402
 
 RAIZ = AQUI.parent
-PREFIJOS = {"protocolos": "PRO", "circulares": "CIR", "precios": "PRE", "logs": "LOG", "cruces": "CRU", "robustez": "ROB"}
+PREFIJOS = {"protocolos": "PRO", "circulares": "CIR", "precios": "PRE", "logs": "LOG", "cruces": "CRU", "robustez": "ROB",
+            "conversacion": "CON"}
 SECCIONES = ("hechos", "hechos_opcionales", "prohibido", "no_como_vigente", "fuente_esperada", "premisas")
 
 

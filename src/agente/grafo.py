@@ -71,6 +71,8 @@ class Estado(TypedDict, total=False):
     notas_validacion: list
     intencion: str
     llm_error: str
+    seguimiento: bool            # se vuelve a redactar la respuesta anterior con sus evidencias
+    pregunta_sintesis: str       # lo que se le pasa al redactor en un seguimiento
 
 
 @dataclass
@@ -167,7 +169,8 @@ class Agente:
             g.add_node(nombre, self._medido(nombre, fn))
         g.add_edge(START, "normalizar")
         g.add_conditional_edges("normalizar", lambda s: "responder" if s.get("final") else "planificar", ["responder", "planificar"])
-        g.add_conditional_edges("planificar", lambda s: "responder" if s.get("final") else "validar", ["responder", "validar"])
+        g.add_conditional_edges("planificar", lambda s: "responder" if s.get("final") else ("sintetizar" if s.get("seguimiento") else "validar"),
+                                ["responder", "sintetizar", "validar"])
         g.add_conditional_edges("validar", lambda s: "responder" if s.get("final") else "ejecutar", ["responder", "ejecutar"])
         g.add_conditional_edges("ejecutar", self._tras_ejecutar, ["responder", "sintetizar", "aprobacion"])
         g.add_edge("sintetizar", "verificar")
@@ -237,7 +240,7 @@ class Agente:
             # Qwen3-4B: dos planes seguidos cortados por el tope), así que el segundo intento le informa el error al modelo.
             try:
                 plan = n_planificar.planificar(self.llm, s["pregunta"], s["fecha_ref"], sesion.cliente_activo, sesion.ultimo_tema,
-                                               avisos, temas=self.temas)
+                                               avisos, temas=self.temas, pregunta_previa=(sesion.ultima or {}).get("pregunta"))
                 break
             except ErrorLLM as e:
                 error = e
@@ -248,11 +251,58 @@ class Agente:
                                                                    "Inténtalo de nuevo o cambia el proveedor de LLM.")}
         out: dict = {"plan": plan.model_dump(), "intencion": plan.intencion}
         s2 = {**s, **out}
-        if plan.intencion == "rechazo":
-            out["final"] = self._respuesta(s2, "rechazo", self._msg_fuera("No puedo ayudar con eso."))
-        elif plan.intencion == "fuera_de_alcance":
-            out["final"] = self._respuesta(s2, "fuera_de_alcance", self._msg_fuera("Esa pregunta está fuera de lo que consulto."))
+        if plan.intencion in ("rechazo", "fuera_de_alcance"):
+            # Los intentos de manipulación ya los detuvo el filtro de normalizar (comportamiento «rechazo»). Si el LLM marca
+            # «rechazo» algo que el filtro no vio, se responde como fuera de alcance: con Qwen3-4B se observaron «rechazos» de
+            # mensajes inocentes («hola»). La respuesta no revela nada en ningún caso.
+            out["final"] = self._respuesta(s2, "fuera_de_alcance", self._msg_fuera(
+                "Esa pregunta no está en las fuentes que consulto, así que prefiero no responderla: no quiero darte información sin respaldo."),
+                opciones=EJEMPLOS_INICIO)
+        elif plan.intencion == "conversacion":
+            out["final"] = self._conversar(s2)
+        elif plan.intencion == "seguimiento":
+            out.update(self._preparar_seguimiento(s2, sesion))
         return out
+
+    def _conversar(self, s: Estado) -> dict:
+        """Mensajes sobre el propio asistente. El LLM redacta con naturalidad, pero SIN datos de las fuentes: el verificador
+        (sin evidencias) rechaza cualquier cifra, correo o cliente; si falla, se usa un texto fijo."""
+        ctx = self.contexto(s["fecha_ref"])
+        nombre = self.config.nombre_agente
+        respaldo = (f"Soy {nombre}, el asistente de consulta interna de FarmaTest. Puedo ayudarte con {CAPACIDADES}. Tú preguntas en "
+                    "lenguaje natural; yo decido en qué fuente buscar, respondo solo con lo que dicen los documentos y cito cada dato. "
+                    "Si falta el cliente o algo es ambiguo, te pregunto, y las acciones como un ticket esperan tu aprobación.")
+        texto, v = None, None
+        try:
+            texto = n_sintetizar.conversar(self.llm, s["pregunta"], nombre, CAPACIDADES, EJEMPLOS_INICIO)
+            v = verificar(texto, [], set(), ctx.clientes, s["pregunta"], s["fecha_ref"], False, False, [],
+                          [CAPACIDADES, nombre] + EJEMPLOS_INICIO)
+        except ErrorLLM:
+            pass
+        notas = []
+        if not texto or (v is not None and not v.ok):
+            if v is not None and not v.ok:
+                notas.append("La redacción del modelo incluía datos sin respaldo (" + "; ".join(v.fallos) + "); se usa el texto fijo.")
+            texto, v = respaldo, None
+        return self._respuesta(s, "conversacion", texto, opciones=EJEMPLOS_INICIO, verificacion=v, notas=notas)
+
+    def _preparar_seguimiento(self, s: Estado, sesion: Sesion) -> dict:
+        """«Explícamelo mejor», «resúmelo»: se vuelve a redactar con las MISMAS evidencias de la respuesta anterior y se
+        verifica igual que cualquier respuesta. Nunca se mezclan clientes: si el mensaje nombra a otro cliente, se pregunta."""
+        u = sesion.ultima
+        if not u:
+            return {"final": self._respuesta(s, "aclaracion", "No tengo una respuesta anterior en esta conversación sobre la cual "
+                                                              "ampliar. ¿Qué necesitas consultar?", opciones=EJEMPLOS_INICIO)}
+        ctx = self.contexto(s["fecha_ref"])
+        nuevos = [m.cliente_id for m in ctx.clientes.menciones(s["pregunta"]) if m.cliente_id not in (u.get("clientes") or [])]
+        if nuevos:
+            return {"final": self._respuesta(
+                s, "aclaracion", f"Mencionas a {ctx.clientes.etiqueta(nuevos[0])}, que no estaba en la respuesta anterior. "
+                                 "Para no mezclar información de clientes, escribe la pregunta completa sobre ese cliente.")}
+        return {"seguimiento": True, "evidencias": u["evidencias"], "notas": u.get("notas") or [], "sin_info": [],
+                "permitidos": u.get("clientes") or [], "hay_sin_vigente": u.get("hay_sin_vigente", False),
+                "usa_calendario": u.get("usa_calendario", False),
+                "pregunta_sintesis": f"{s['pregunta']} (la persona pide esto sobre la respuesta a su pregunta anterior: «{u['pregunta']}»)"}
 
     def n_validar(self, s: Estado) -> dict:
         ctx = self.contexto(s["fecha_ref"])
@@ -291,6 +341,10 @@ class Agente:
         notas = list(s.get("notas_validacion") or []) + res.notas
         out: dict = {"evidencias": [e.model_dump() for e in res.evidencias], "notas": notas, "sin_info": mensajes, "opciones": opciones,
                      "eventos": [asdict(e) for e in res.traza], "hay_sin_vigente": hay_sin_vigente, "usa_calendario": usa_cal}
+        # «¿qué clientes hay?»: la herramienta de catálogo declara qué clientes nombra; solo en esa respuesta se permiten
+        listados = {c for r in res.resultados.values() for c in r.datos.get("clientes_listados", [])}
+        if listados:
+            out["permitidos"] = sorted(set(s.get("permitidos") or []) | listados)
         s2 = {**s, **out}
         evs = res.evidencias
         ses = self._sesion_nueva(s, Sesion.desde_dict(s["sesion"]), False)       # un cliente nombrado pasa a ser el activo
@@ -346,7 +400,8 @@ class Agente:
             reparaciones += 1
             errores = previa["fallos"]
         try:
-            texto = n_sintetizar.sintetizar(self.llm, s["pregunta"], s["fecha_ref"], evs, s["notas"], s["sin_info"], errores)
+            texto = n_sintetizar.sintetizar(self.llm, s.get("pregunta_sintesis") or s["pregunta"], s["fecha_ref"], evs, s["notas"],
+                                            s["sin_info"], errores)
             return {"borrador": texto, "llm_error": "", "reparaciones": reparaciones, "errores_sintesis": errores or []}
         except ErrorLLM as e:
             return {"borrador": "", "llm_error": str(e), "reparaciones": reparaciones, "errores_sintesis": errores or []}
@@ -407,7 +462,7 @@ class Agente:
                                                                 prioridad=accion.prioridad, evidencias=accion.evidencias))}
 
     def _sesion_nueva(self, s: Estado, sesion: Sesion, guardar_tema: bool) -> Sesion:
-        n = Sesion(sesion.cliente_activo, list(sesion.ultimo_tema), sesion.fecha_referencia, sesion.turnos + 1)
+        n = Sesion(sesion.cliente_activo, list(sesion.ultimo_tema), sesion.fecha_referencia, sesion.turnos + 1, sesion.ultima)
         explicito = (s.get("val") or {}).get("cliente_explicito")
         if explicito:
             n.cliente_activo = explicito                      # un cliente nuevo REEMPLAZA al anterior: nada se arrastra
@@ -433,6 +488,12 @@ class Agente:
                          + plantilla_evidencias([{"id": e.id, "titulo": e.titulo, "texto": e.texto} for e in evs], s["sin_info"]))
                 nota_extra = ["La redacción no pasó la verificación (" + "; ".join(v.fallos) + "); se muestran las evidencias sin redactar."]
             sesion = self._sesion_nueva(s, Sesion.desde_dict(s["sesion"]), True)
+            # la respuesta queda disponible para un seguimiento («explícamelo mejor»): sus evidencias, sus clientes y sus banderas
+            previa = (Sesion.desde_dict(s["sesion"]).ultima or {}) if s.get("seguimiento") else {}
+            clientes = sorted(set(s.get("permitidos") or []) | {e.cliente_id for e in evs if e.cliente_id})
+            sesion.ultima = {"pregunta": previa.get("pregunta") or s["pregunta"], "evidencias": [e.model_dump() for e in evs],
+                             "clientes": clientes, "notas": s["notas"], "hay_sin_vigente": s.get("hay_sin_vigente", False),
+                             "usa_calendario": s.get("usa_calendario", False)}
             fin = self._respuesta(s, "respuesta", texto, evidencias=evs, notas=s["notas"] + nota_extra, verificacion=v, sesion=sesion)
             fin["respuesta"]["notas"] = list(dict.fromkeys(fin["respuesta"]["notas"]))
         fin = self._con_sesion_y_traza(s, fin)
@@ -440,6 +501,14 @@ class Agente:
 
     def _con_sesion_y_traza(self, s: Estado, fin: dict) -> dict:
         r = fin["respuesta"]
+        # Una consulta que NO termina en respuesta (aclaración, sin información, fuera de alcance…) descarta la respuesta
+        # anterior guardada: un «explícamelo» posterior no debe referirse a algo que ya no es el tema de la conversación.
+        # Se conserva en los mensajes de cortesía, en la conversación sobre el asistente y en los seguimientos.
+        if r["comportamiento"] != "respuesta" and s.get("intencion") not in (None, "conversacion", "seguimiento"):
+            ses = Sesion.desde_dict(fin["sesion"])
+            ses.ultima = None
+            fin["sesion"] = ses.a_dict()
+        r["cliente_activo"] = Sesion.desde_dict(fin["sesion"]).cliente_activo
         r["notas"] = list(dict.fromkeys(r["notas"] + [f"Fecha de referencia: {s['fecha_ref']}"]))
         r["auditoria"] = self._escribir_traza(s, r)
         return fin

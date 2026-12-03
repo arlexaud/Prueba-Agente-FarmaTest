@@ -47,7 +47,9 @@ class Paso(BaseModel):
 
 
 class Plan(BaseModel):
-    intencion: Literal["consulta", "fuera_de_alcance", "rechazo", "accion"] = "consulta"
+    # conversacion = mensajes sobre el propio asistente («¿qué puedes hacer?»); seguimiento = pedir que se explique, resuma o
+    # amplíe la respuesta ANTERIOR, sin tema nuevo
+    intencion: Literal["consulta", "fuera_de_alcance", "rechazo", "accion", "conversacion", "seguimiento"] = "consulta"
     cliente_texto: str | None = None        # texto crudo; lo resuelve el código
     clientes_texto: list[str] = Field(default_factory=list)
     comparativa: bool = False
@@ -75,7 +77,7 @@ class AccionPropuesta(BaseModel):
 
 class Respuesta(BaseModel):
     comportamiento: Literal["respuesta", "aclaracion", "sin_informacion", "fuera_de_alcance",
-                            "accion_con_aprobacion", "rechazo"]
+                            "accion_con_aprobacion", "rechazo", "conversacion"]
     texto: str
     citas: list[str] = Field(default_factory=list)
     evidencias: list[Evidencia] = Field(default_factory=list)

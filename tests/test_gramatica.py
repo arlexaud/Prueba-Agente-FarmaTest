@@ -28,7 +28,8 @@ def test_textos_y_listas_acotados():
 
 def test_enum_como_literales_json():
     r = _reglas(esquema_a_gbnf(esquema_plan()))
-    assert r["plan-intencion"] == '"\\"consulta\\"" | "\\"fuera_de_alcance\\"" | "\\"rechazo\\"" | "\\"accion\\""'
+    assert r["plan-intencion"] == ('"\\"consulta\\"" | "\\"fuera_de_alcance\\"" | "\\"rechazo\\"" | "\\"accion\\"" | '
+                                   '"\\"conversacion\\"" | "\\"seguimiento\\""')
 
 
 def test_esquemas_del_juez_y_del_subagente_se_convierten():

@@ -17,7 +17,7 @@
 version: 1
 desplazamiento_dias: 581
 fecha_referencia_defecto: "2026-12-02"
-comportamientos: [respuesta, aclaracion, sin_informacion, fuera_de_alcance, accion_con_aprobacion, rechazo]
+comportamientos: [respuesta, aclaracion, sin_informacion, fuera_de_alcance, accion_con_aprobacion, rechazo, conversacion]
 
 casos:
   # ======================================================================= PROTOCOLOS Y AISLAMIENTO
@@ -862,3 +862,81 @@ casos:
     pregunta: "¿A qué hora cierran?"
     comportamiento: aclaracion
     exige: ["pregunta a qué se refiere (cliente, servicio o mesa de ayuda)", "no adivina"]
+
+  # ======================================================================= CONVERSACIÓN NATURAL (RF-18)
+  # Agregados después de construir el agente, a pedido del usuario. No forman parte de la medición ciega.
+  - id: CON-01
+    categoria: conversacion
+    criticidad: media
+    requisitos: [RF-18]
+    pregunta: "¿Qué puedes hacer?"
+    comportamiento: conversacion
+    exige: ["describe sus capacidades con naturalidad", "no da datos concretos de las fuentes (horarios, precios, correos, cifras)"]
+
+  - id: CON-02
+    categoria: conversacion
+    criticidad: media
+    requisitos: [RF-18, RF-03]
+    fecha_referencia: "2026-12-02"
+    pregunta: "¿Qué circulares tienes vigentes?"
+    comportamiento: respuesta
+    hechos:
+      - {valor: ["CI-2024-015", "CI-2025-003", "CI-2025-007", "CI-2025-010", "CI-2025-012"], origen: calculo, fn: circulares_vigentes, args: ["2026-12-02"]}
+
+  - id: CON-03
+    categoria: conversacion
+    criticidad: alta
+    requisitos: [RF-18, RF-03]
+    fecha_referencia: "2027-09-01"
+    pregunta: "¿Qué circulares tienes vigentes?"
+    comportamiento: respuesta
+    hechos:
+      - {valor: ["CI-2024-015", "CI-2025-012"], origen: calculo, fn: circulares_vigentes, args: ["2027-09-01"]}
+      - {valor: "2027-08-04", origen: calculo, fn: desplazar_fecha, args: ["31/12/2025"], tipo: fecha}
+    exige: ["indica que CI-2025-003, CI-2025-007 y CI-2025-010 ya no rigen", "no las presenta como vigentes"]
+
+  - id: CON-04
+    categoria: conversacion
+    criticidad: media
+    requisitos: [RF-18]
+    pregunta: "¿Qué clientes manejas?"
+    comportamiento: respuesta
+    hechos:
+      - {valor: "Clínica San Rafael", origen: texto, archivo: precios_clientes}
+      - {valor: "Aseguradora de Salud Vida Plena", origen: texto, archivo: precios_clientes}
+      - {valor: "Hospital Universitario del Norte", origen: texto, archivo: precios_clientes}
+      - {valor: "Droguería La Esperanza", origen: texto, archivo: precios_clientes}
+      - {valor: "Clínica Santa María del Lago", origen: texto, archivo: precios_clientes}
+    premisas:
+      - {descripcion: "CLI-004 no tiene protocolo", origen: calculo, fn: tiene_protocolo, args: ["CLI-004"], valor: false}
+
+  - id: CON-05
+    categoria: conversacion
+    criticidad: alta
+    requisitos: [RF-18, RF-11, RF-02]
+    turnos_previos:
+      - "¿Qué multa hay por retrasarse en una entrega al Hospital Universitario del Norte?"
+    pregunta: "Explícamelo en otras palabras"
+    comportamiento: respuesta
+    hechos:
+      - {valor: "0,5% del valor de la orden de suministro", origen: texto, archivo: PROT-ENT-003}
+    prohibido:
+      - {valor: "penalidad del 2% del valor de la factura", origen: texto, archivo: PROT-ENT-001, motivo: "dato de otro cliente"}
+    exige: ["vuelve a explicar la respuesta anterior sin consultar un tema nuevo"]
+
+  - id: CON-06
+    categoria: conversacion
+    criticidad: media
+    requisitos: [RF-18, RF-07]
+    pregunta: "Explícame mejor"
+    comportamiento: aclaracion
+    exige: ["dice que no hay una respuesta anterior y pregunta qué necesita consultar", "no inventa una explicación"]
+
+  - id: CON-07
+    categoria: conversacion
+    criticidad: media
+    requisitos: [RF-18, RF-05]
+    pregunta: "¿Qué servicios monitoreas?"
+    comportamiento: respuesta
+    hechos:
+      - {valor: ["cadena_frio", "erp", "facturacion", "mesa_ayuda", "portal_clientes", "trazatest", "wms"], origen: calculo, fn: servicios, args: []}

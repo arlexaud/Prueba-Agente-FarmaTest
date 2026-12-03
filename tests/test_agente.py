@@ -34,9 +34,9 @@ def texto(res):
 
 
 # --------------------------------------------------------------------------- casos de aceptación (CA-08)
-def test_los_69_casos_pasan_las_comprobaciones_automaticas(agente):
+def test_los_casos_de_aceptacion_pasan_las_comprobaciones_automaticas(agente):
     casos = yaml.safe_load((Path(corredor.AQUI) / "casos_aceptacion.yaml").read_text(encoding="utf-8"))["casos"]
-    assert len(casos) == 69
+    assert len(casos) == 76                  # 69 originales + 7 de conversación natural (RF-18)
     malos = []
     for c in casos:
         r, _ = corredor.correr(agente, c)

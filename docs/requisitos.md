@@ -51,6 +51,7 @@ Agente conversacional que sirve de punto único de consulta para equipos interno
 | RF-15 | **Desplazamiento de fechas.** Se aplica al ingerir, con registro de cada sustitución. Debe (a) mover las **27 fechas completas distintas** de los documentos, en sus dos formatos (`dd/mm/aaaa` y «d de mes de aaaa»), **normalizando antes los espacios**: una fecha puede venir partida en dos líneas del PDF («1 de / diciembre de 2024» en la CI-2024-015); (b) no tocar años dentro de códigos (CI-2025-003, LP-HUN-2024-018, MA-2025-0412); (c) no dejar años sueltos sin mover. Los puntos (a) y (c) se comprueban en `evals/verificar_casos.py` | Decisión del usuario; enunciado |
 | RF-16 | **Proveedor de LLM intercambiable.** Gemini, modelo local y un modo simulado sin clave, por variables de entorno | Decisión del usuario |
 | RF-17 | **Interfaz web** con nombre y avatar del agente, y **CLI** | Enunciado, bonus |
+| RF-18 | **Conversación natural sin inventar.** Responde con naturalidad: (a) mensajes sobre el propio asistente («¿qué puedes hacer?»), sin dar datos de las fuentes; (b) «¿qué circulares, clientes, servicios o productos hay?», con datos reales y la vigencia de cada circular; (c) pedidos de explicar, resumir o ampliar la respuesta anterior, reutilizando sus mismas evidencias y sin mezclar clientes; (d) temas ajenos, que declina con amabilidad y ofreciendo ejemplos | Pedido del usuario (revisión de la interfaz) |
 
 ## 4. Requisitos no funcionales
 

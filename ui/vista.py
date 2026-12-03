@@ -19,7 +19,7 @@ RE_NEGRITA = re.compile(r"\*\*(.+?)\*\*")
 
 ETIQUETA = {"respuesta": ("Respuesta", "b-teal"), "aclaracion": ("Necesito aclarar", "b-info"), "sin_informacion": ("Sin información", "b-warn"),
             "fuera_de_alcance": ("Fuera de alcance", "b-gris"), "rechazo": ("No puedo ayudar con eso", "b-err"),
-            "accion_con_aprobacion": ("Requiere tu aprobación", "b-violet")}
+            "accion_con_aprobacion": ("Requiere tu aprobación", "b-violet"), "conversacion": ("Conversación", "b-teal")}
 
 
 def _avatar_por_defecto(inicial: str) -> bytes:

@@ -55,6 +55,11 @@ class SimuladoLLM:
         return salida
 
     def texto(self, tarea: str, sistema: str, usuario: str, max_tokens: int = 1024) -> str:
+        if tarea == "conversar":       # plantilla fija: el simulado no redacta con libertad
+            self.estadisticas.registrar(Medicion(tarea, self.proveedor, self.modelo, 0.0, 0, 0))
+            return ("Soy el asistente de consulta interna de FarmaTest. Respondo sobre protocolos de entrega, circulares vigentes, "
+                    "precios y convenios, y logs de aplicaciones, solo con lo que dicen los documentos y citando cada dato. "
+                    "Pregúntame lo que necesites y yo busco en la fuente correcta.")
         if tarea != "sintetizar":
             raise ValueError(f"tarea no soportada por el simulado: {tarea}")
         out = self._sintetizar(json.loads(usuario))
@@ -126,6 +131,33 @@ class SimuladoLLM:
 
         servicio = self._servicio(q)
         cliente = plan["cliente_texto"]
+
+        # ---------------- conversación sobre el asistente y seguimiento de la respuesta anterior
+        if re.search(r"que (puedes|sabes) hacer|en que (me )?puedes ayudar|quien eres|que eres\b|como funcionas|para que sirves|"
+                     r"como te (uso|utilizo|pregunto)|que tipo de preguntas|que haces\b|^ayuda$|^ayudame$", q):
+            plan["intencion"] = "conversacion"
+            return plan
+        if not menciones and re.search(
+                r"explica(me|melo)?\b|explicalo|resume(lo|me|melo)?\b|resumen\b|mas corto|en otras palabras|que significa (eso|esto)|"
+                r"no (lo )?entendi|aclara(me|melo)|amplia(lo|me)?\b|mas detalle|dimelo (mejor|de otra forma)|repite(lo|me)?\b", q):
+            plan["intencion"] = "seguimiento"
+            return plan
+
+        # ---------------- catálogos («¿qué tienes?»)
+        if re.search(r"(que|cuales) circulares|circulares (vigentes|tienes|hay|cargadas)|lista(r|do)? (de )?(las )?circulares", q):
+            pasos.append(_t("circulares_listar", fecha=fecha))
+        if re.search(r"(que|cuales) clientes|clientes (tienes|hay|manejas|registrados)|lista(r|do)? (de )?(los )?clientes", q) and not menciones:
+            pasos.append(_t("clientes_listar"))
+        if re.search(r"(que|cuales) servicios|servicios (monitoreas|tienes|hay)|(que|cuales) aplicaciones", q):
+            pasos.append(_t("servicios_listar"))
+        if re.search(r"(que|cuales) productos (hay|tienes|manejas|venden)|catalogo de productos|lista(r|do)? (de )?(los )?productos", q) and not menciones:
+            pasos.append(_t("productos_listar"))
+        if pasos:
+            for i, p in enumerate(pasos, 1):
+                p["id"] = f"p{i}"
+                p["parametros"] = [{"nombre": k, "valor": str(v)} for k, v in p["parametros"].items()]
+            plan["pasos"] = pasos
+            return plan
 
         # ---------------- acciones y escalamiento
         if re.search(r"\b(abre|abrir|crea|crear|genera|generar|levanta)\b.*\bticket|\bticket\b.*\b(escalamiento)\b", q):
