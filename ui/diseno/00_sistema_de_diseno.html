@@ -1,0 +1,221 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><style>/* Sistema de diseño del agente (FarmaTest). Se usa en las maquetas y se reutiliza en la interfaz real. */
+:root {
+  --navy-950: #08182a; --navy-900: #0b1f33; --navy-800: #10304f; --navy-700: #174266;
+  --teal-700: #0b7a70; --teal-600: #0e8f83; --teal-500: #14a89a; --teal-100: #d9f3ef; --teal-50: #eefaf8;
+  --bg: #f3f6f9; --card: #ffffff; --line: #e1e8ef; --line-strong: #cbd6e0;
+  --text: #0f2233; --muted: #52657a; --faint: #5f7185; --ref: #0a6f65;
+  --ok: #166534; --ok-bg: #e6f6ec; --ok-line: #b7e3c7;
+  --warn: #8a4b08; --warn-bg: #fff3dc; --warn-line: #f6d28b;
+  --err: #991b1b; --err-bg: #fdecec; --err-line: #f4b8b8;
+  --info: #1e40af; --info-bg: #e8effe; --info-line: #b9ccf8;
+  --violet: #5b21b6; --violet-bg: #f1e9fe; --violet-line: #d5bffa;
+  --r: 14px;
+  --sh1: 0 1px 2px rgba(15,34,51,.06), 0 1px 1px rgba(15,34,51,.04);
+  --sh2: 0 8px 22px rgba(15,34,51,.09), 0 2px 5px rgba(15,34,51,.05);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Segoe UI", "Segoe UI Variable", Arial, sans-serif; font-size: 14px; line-height: 1.45; color: var(--text); background: var(--bg); }
+svg { display: block; }
+
+/* ---------- estructura ---------- */
+.app { display: grid; grid-template-columns: 288px 1fr; height: 900px; width: 1440px; overflow: hidden; }
+.app.con-panel { grid-template-columns: 288px 1fr 372px; }
+.side { background: linear-gradient(185deg, var(--navy-800) 0%, var(--navy-900) 45%, var(--navy-950) 100%); color: #eaf2f8; padding: 22px 18px; display: flex; flex-direction: column; gap: 18px; }
+.main { display: flex; flex-direction: column; min-width: 0; }
+.panel { background: var(--card); border-left: 1px solid var(--line); padding: 20px 20px; overflow: hidden; display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- barra lateral ---------- */
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand .nombre { font-size: 21px; font-weight: 700; letter-spacing: .2px; color: #fff; }
+.brand .sub { font-size: 12px; color: #9fb6c9; margin-top: -2px; }
+.btn-nuevo { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font-weight: 600; font-size: 14px; }
+.sec { font-size: 11px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #8fa8bd; margin-bottom: 8px; }
+.campo { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 9px 12px; margin-bottom: 8px; }
+.campo .et { font-size: 11px; color: #9fb6c9; }
+.campo .val { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; color: #fff; font-size: 14px; }
+.campo .val small { font-weight: 500; color: #9fb6c9; font-size: 12px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 3px; }
+.seg span { text-align: center; padding: 7px 4px; border-radius: 9px; font-size: 12.5px; color: #b7cbdb; font-weight: 600; }
+.seg span.on { background: #fff; color: var(--navy-900); box-shadow: var(--sh1); }
+.fuente { display: flex; align-items: center; gap: 11px; padding: 8px 4px; }
+.fuente .ico { width: 30px; height: 30px; border-radius: 9px; background: rgba(20,168,154,.18); color: #5fe3d3; display: grid; place-items: center; }
+.fuente .t { font-weight: 600; color: #fff; font-size: 13.5px; }
+.fuente .d { font-size: 12px; color: #9fb6c9; }
+.fuente .punto { margin-left: auto; width: 9px; height: 9px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 3px rgba(52,211,153,.2); }
+.pie-side { margin-top: auto; font-size: 12px; color: #9fb6c9; border-top: 1px solid rgba(255,255,255,.12); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.pie-side b { color: #fff; }
+.pie-side svg { display: inline-block; vertical-align: -3px; margin-right: 6px; }
+
+/* ---------- barra superior ---------- */
+.top { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; background: rgba(255,255,255,.85); border-bottom: 1px solid var(--line); }
+.top h1 { font-size: 17px; margin: 0; font-weight: 700; }
+.top .der { display: flex; gap: 10px; align-items: center; }
+
+/* ---------- insignias ---------- */
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid; white-space: nowrap; }
+.b-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-line); }
+.b-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
+.b-err { background: var(--err-bg); color: var(--err); border-color: var(--err-line); }
+.b-info { background: var(--info-bg); color: var(--info); border-color: var(--info-line); }
+.b-violet { background: var(--violet-bg); color: var(--violet); border-color: var(--violet-line); }
+.b-gris { background: #eef2f6; color: var(--muted); border-color: var(--line-strong); }
+.b-teal { background: var(--teal-50); color: var(--teal-700); border-color: #a6e0d9; }
+
+/* ---------- hilo de conversación ---------- */
+.hilo { flex: 1; padding: 26px 40px 10px; display: flex; flex-direction: column; gap: 18px; overflow: hidden; }
+.msg-user { align-self: flex-end; max-width: 620px; background: var(--navy-800); color: #fff; padding: 12px 18px; border-radius: 18px 18px 4px 18px; font-size: 15px; box-shadow: var(--sh1); }
+.msg-agente { display: flex; gap: 14px; align-items: flex-start; }
+.msg-agente .av { flex: none; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh2); padding: 20px 22px; }
+.msg-agente .card { flex: 1; min-width: 0; }
+.card h3 { margin: 0 0 8px; font-size: 15.5px; }
+.card p { margin: 0 0 10px; font-size: 14.5px; }
+.card .lista { margin: 0 0 12px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.card .lista li { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; }
+.card .lista .vineta { flex: none; margin-top: 2px; width: 20px; height: 20px; border-radius: 6px; background: var(--teal-50); color: var(--teal-700); display: grid; place-items: center; }
+.ref { display: inline-block; background: var(--teal-100); color: var(--ref); font-weight: 700; font-size: 11.5px; padding: 0 6px; border-radius: 6px; margin-left: 3px; vertical-align: 1px; }
+.hdr-card { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.hdr-card .quien { font-weight: 700; font-size: 14px; }
+.hdr-card .cuando { color: var(--faint); font-size: 12.5px; }
+.hdr-card .der { margin-left: auto; display: flex; gap: 8px; }
+.callout { display: flex; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid; margin: 4px 0 12px; font-size: 14px; }
+.callout .ic { flex: none; margin-top: 1px; }
+.callout.warn { background: var(--warn-bg); border-color: var(--warn-line); color: #5f3305; }
+.callout.info { background: var(--info-bg); border-color: var(--info-line); color: #1b3a8a; }
+.callout.err { background: var(--err-bg); border-color: var(--err-line); color: #7a1515; }
+.callout b { font-weight: 700; }
+.fuentes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px dashed var(--line-strong); }
+.fuentes .tit { width: 100%; font-size: 11.5px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; color: var(--faint); }
+.chip-f { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line-strong); background: #fafcfd; border-radius: 10px; padding: 6px 10px; font-size: 12.5px; }
+.chip-f .n { background: var(--teal-700); color: #fff; font-weight: 700; font-size: 11px; width: 22px; height: 18px; border-radius: 5px; display: grid; place-items: center; }
+.chip-f .a { color: var(--faint); font-size: 11.5px; }
+.acciones { display: flex; gap: 10px; margin-top: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: 13.5px; border: 1px solid var(--line-strong); background: #fff; color: var(--text); }
+.btn.primario { background: var(--teal-700); border-color: var(--teal-700); color: #fff; box-shadow: 0 4px 12px rgba(11,122,112,.28); }
+.btn.peligro { background: #fff; color: var(--err); border-color: var(--err-line); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn.peq { padding: 6px 12px; font-size: 12.5px; border-radius: 9px; }
+
+/* ---------- entrada ---------- */
+.entrada { padding: 10px 40px 20px; }
+.entrada .caja { background: #fff; border: 1.5px solid var(--line-strong); border-radius: 18px; box-shadow: var(--sh2); display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 20px; }
+.entrada .caja.off { background: #f3f6f9; border-style: dashed; box-shadow: none; }
+.entrada .ph { flex: 1; color: var(--faint); font-size: 15px; }
+.entrada .envio { width: 44px; height: 44px; border-radius: 13px; background: var(--teal-700); color: #fff; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(11,122,112,.3); }
+.entrada .envio.off { background: #c3cfda; box-shadow: none; }
+.entrada .nota { text-align: center; font-size: 12px; color: var(--faint); margin-top: 8px; }
+
+/* ---------- inicio ---------- */
+.hero { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 20px 40px 0; gap: 8px; overflow: hidden; }
+.hero h2 { margin: 6px 0 0; font-size: 30px; letter-spacing: -.3px; }
+.hero .lead { max-width: 700px; text-align: center; color: var(--muted); font-size: 15.5px; margin: 2px 0 12px; }
+.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 900px; }
+.cat { background: #fff; border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh1); padding: 14px 16px; }
+.cat .cab { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 8px; }
+.cat .ico { width: 32px; height: 32px; border-radius: 10px; background: var(--teal-50); color: var(--teal-700); display: grid; place-items: center; }
+.sug { display: block; padding: 8px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--text); font-size: 13.5px; margin-top: 7px; }
+.cruce { width: 100%; max-width: 900px; background: linear-gradient(95deg, var(--navy-800), var(--navy-700)); color: #fff; border-radius: var(--r); padding: 14px 18px; display: flex; align-items: center; gap: 14px; box-shadow: var(--sh2); }
+.cruce .ico { width: 36px; height: 36px; border-radius: 11px; background: rgba(255,255,255,.14); display: grid; place-items: center; flex: none; }
+.cruce .t { font-size: 12px; color: #9fd8d1; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.cruce .q { font-size: 15px; font-weight: 600; }
+
+/* ---------- panel «cómo lo resolví» ---------- */
+.panel h4 { margin: 0; font-size: 15px; }
+.panel .sub { color: var(--muted); font-size: 12.5px; margin-top: -8px; }
+.linea { position: relative; display: flex; flex-direction: column; gap: 0; margin-top: 4px; }
+.paso { display: grid; grid-template-columns: 30px 1fr; gap: 12px; padding-bottom: 14px; position: relative; }
+.paso:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--line); }
+.paso .num { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 13px; z-index: 1; }
+.paso .num.cod { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-line); }
+.paso .num.llm { background: #fff1e0; color: #8f4a05; border: 1px solid #f7cf9b; }
+.paso .num.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-line); }
+.paso .t { font-weight: 700; font-size: 13.5px; }
+.paso .d { color: var(--muted); font-size: 12.5px; margin-top: 1px; }
+.mini { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: #eef2f6; color: var(--muted); margin: 3px 4px 0 0; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 12.5px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.kv span:nth-child(odd) { color: var(--muted); }
+.kv span:nth-child(even) { font-weight: 700; text-align: right; }
+
+/* ---------- aprobación humana ---------- */
+.aprob { border: 2px solid var(--violet-line); background: linear-gradient(180deg, #faf6ff, #fff 60%); }
+.form-f { display: grid; grid-template-columns: 96px 1fr; gap: 8px 12px; margin: 10px 0 12px; align-items: start; }
+.form-f .et { color: var(--muted); font-size: 12.5px; padding-top: 8px; }
+.form-f .in { background: #fff; border: 1px solid var(--line-strong); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+.form-f .in.largo { min-height: 96px; }
+.sello { display: inline-flex; align-items: center; gap: 8px; background: var(--warn-bg); border: 1px dashed #e0a73a; color: var(--warn); border-radius: 10px; padding: 7px 12px; font-weight: 600; font-size: 12.5px; }
+
+/* ---------- auditoría ---------- */
+.rejilla { display: grid; grid-template-columns: 1.1fr 1.4fr; gap: 12px; padding: 16px 28px; flex: 1; overflow: hidden; align-content: start; }
+.rejilla .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.tabs { display: flex; gap: 6px; padding: 0 28px; border-bottom: 1px solid var(--line); background: #fff; }
+.tabs span { padding: 12px 16px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; font-size: 13.5px; }
+.tabs span.on { color: var(--teal-700); border-bottom-color: var(--teal-600); }
+.franja { grid-column: 1 / -1; }
+.franja h3 { margin: 0 0 10px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 18px; }
+.stat .et { color: var(--muted); font-size: 12px; }
+.stat .v { font-weight: 700; font-size: 13.5px; margin-top: 1px; }
+.dag { display: flex; flex-direction: column; gap: 10px; }
+.nodo { border: 1.5px solid var(--info-line); background: var(--info-bg); border-radius: 12px; padding: 10px 14px; }
+.nodo.llm { border-color: #f7cf9b; background: #fff6ea; }
+.nodo .h { font-weight: 700; font-size: 13.5px; display: flex; gap: 8px; align-items: center; }
+.nodo .c { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.flecha-v { width: 2px; height: 14px; background: var(--line-strong); margin: -2px 0 -2px 24px; }
+table.evid { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+table.evid th { text-align: left; color: var(--faint); font-size: 11px; letter-spacing: .8px; text-transform: uppercase; padding: 0 8px 8px; }
+table.evid td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+table.evid td.id { font-weight: 800; color: var(--teal-700); }
+.chk { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.chk b { display: inline; }
+.chk .d { display: inline; margin-left: 6px; }
+.chk .d::before { content: "· "; }
+.rejilla .card { padding: 16px 20px; }
+.rejilla .card h3 { margin-bottom: 6px; }
+.chk:first-of-type { border-top: 0; }
+.chk .ic { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; }
+.chk .ic.ok { background: var(--ok-bg); color: var(--ok); }
+.chk .d { color: var(--muted); font-size: 12px; }
+
+/* ---------- estados ---------- */
+.estados { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 22px; padding: 24px 32px; flex: 1; overflow: hidden; align-content: start; }
+.estados .rot { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
+.opciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.opcion { border: 1.5px solid var(--teal-600); color: var(--teal-700); background: var(--teal-50); border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 13.5px; }
+
+/* ---------- hoja del sistema de diseño ---------- */
+.hoja { width: 1440px; padding: 36px 44px; background: #fff; }
+.hoja h2 { margin: 0 0 4px; font-size: 26px; }
+.hoja .intro { color: var(--muted); margin-bottom: 22px; }
+.hoja h3 { font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--faint); margin: 24px 0 10px; }
+.sw { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.sw .c { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.sw .col { height: 62px; }
+.sw .info { padding: 8px 10px; font-size: 12px; }
+.sw .info b { display: block; font-size: 12.5px; }
+.sw .info .r { color: var(--muted); }
+.fila { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.estados-av { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.estados-av .c { border: 1px solid var(--line); border-radius: 14px; padding: 14px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; background: var(--bg); }
+.estados-av .c b { font-size: 13px; }
+.estados-av .c span { font-size: 11.5px; color: var(--muted); }
+.tipo .l { display: flex; align-items: baseline; gap: 18px; padding: 6px 0; border-top: 1px solid var(--line); }
+.tipo .l small { width: 150px; color: var(--faint); font-size: 12px; flex: none; }
+</style></head><body><div class="hoja">
+  <h2>Sistema de diseño · Nexo (nombre provisional)</h2>
+  <div class="intro">Interfaz del agente conversacional de FarmaTest. Principios: <b>transparencia</b> (cada dato con su fuente y vigencia), <b>sobriedad clínica</b> (colores calmados, jerarquía clara), <b>confianza</b> (lo que no se sabe se dice) y <b>control humano</b> (nada se envía sin aprobación).</div>
+  <h3>Paleta</h3><div class="sw"><div class="c"><div class="col" style="background:#0b1f33"></div><div class="info"><b>Navy 900</b><span class="r">#0b1f33</span><br><span class="r">Barra lateral, títulos</span></div></div><div class="c"><div class="col" style="background:#10304f"></div><div class="info"><b>Navy 800</b><span class="r">#10304f</span><br><span class="r">Mensaje del usuario</span></div></div><div class="c"><div class="col" style="background:#0b7a70"></div><div class="info"><b>Teal 700</b><span class="r">#0b7a70</span><br><span class="r">Acción principal</span></div></div><div class="c"><div class="col" style="background:#14a89a"></div><div class="info"><b>Teal 500</b><span class="r">#14a89a</span><br><span class="r">Acentos del avatar</span></div></div><div class="c"><div class="col" style="background:#d9f3ef"></div><div class="info"><b>Menta 100</b><span class="r">#d9f3ef</span><br><span class="r">Referencias [E#]</span></div></div><div class="c"><div class="col" style="background:#f3f6f9"></div><div class="info"><b>Fondo</b><span class="r">#f3f6f9</span><br><span class="r">Fondo de la app</span></div></div><div class="c"><div class="col" style="background:#166534"></div><div class="info"><b>Vigente</b><span class="r">#166534</span><br><span class="r">Fuente vigente, verificado</span></div></div><div class="c"><div class="col" style="background:#8a4b08"></div><div class="info"><b>Aviso</b><span class="r">#8a4b08</span><br><span class="r">Diferencia entre fuentes</span></div></div><div class="c"><div class="col" style="background:#991b1b"></div><div class="info"><b>Error</b><span class="r">#991b1b</span><br><span class="r">Rechazo, peligro</span></div></div><div class="c"><div class="col" style="background:#1e40af"></div><div class="info"><b>Información</b><span class="r">#1e40af</span><br><span class="r">Pasos de código</span></div></div><div class="c"><div class="col" style="background:#5b21b6"></div><div class="info"><b>Aprobación</b><span class="r">#5b21b6</span><br><span class="r">Humano en el ciclo</span></div></div><div class="c"><div class="col" style="background:#0f2233"></div><div class="info"><b>Texto</b><span class="r">#0f2233</span><br><span class="r">Texto principal</span></div></div></div>
+  <h3>Accesibilidad: contraste de color calculado (WCAG 2.1, mínimo AA = 4,5:1 para texto normal)</h3>
+  <table style="border-collapse:collapse;font-size:13px"><tr><td style="padding:5px 10px 5px 0">Texto principal sobre fondo de la app</td><td style="padding:5px 10px"><span style="background:#f3f6f9;color:#0f2233;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">14.93:1</td><td style="padding:5px 0"><span class="badge b-ok">AA · AAA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Texto principal sobre tarjeta</td><td style="padding:5px 10px"><span style="background:#ffffff;color:#0f2233;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">16.19:1</td><td style="padding:5px 0"><span class="badge b-ok">AA · AAA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Texto secundario sobre tarjeta</td><td style="padding:5px 10px"><span style="background:#ffffff;color:#52657a;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">6.0:1</td><td style="padding:5px 0"><span class="badge b-ok">AA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Texto tenue (fecha, ayudas) sobre tarjeta</td><td style="padding:5px 10px"><span style="background:#ffffff;color:#5f7185;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">5.02:1</td><td style="padding:5px 0"><span class="badge b-ok">AA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Texto tenue sobre fondo de la app</td><td style="padding:5px 10px"><span style="background:#f3f6f9;color:#5f7185;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">4.62:1</td><td style="padding:5px 0"><span class="badge b-ok">AA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Texto tenue sobre sugerencia (gris claro)</td><td style="padding:5px 10px"><span style="background:#f3f6f9;color:#5f7185;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">4.62:1</td><td style="padding:5px 0"><span class="badge b-ok">AA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Número de fuente «E1» (blanco sobre teal 700)</td><td style="padding:5px 10px"><span style="background:#0b7a70;color:#ffffff;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">5.21:1</td><td style="padding:5px 0"><span class="badge b-ok">AA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Blanco sobre botón primario (teal 700)</td><td style="padding:5px 10px"><span style="background:#0b7a70;color:#ffffff;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">5.21:1</td><td style="padding:5px 0"><span class="badge b-ok">AA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Blanco sobre mensaje del usuario (navy 800)</td><td style="padding:5px 10px"><span style="background:#10304f;color:#ffffff;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">13.48:1</td><td style="padding:5px 0"><span class="badge b-ok">AA · AAA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Texto de barra lateral (secundario)</td><td style="padding:5px 10px"><span style="background:#0b1f33;color:#9fb6c9;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">7.96:1</td><td style="padding:5px 0"><span class="badge b-ok">AA · AAA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Títulos de sección de la barra lateral</td><td style="padding:5px 10px"><span style="background:#0b1f33;color:#8fa8bd;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">6.76:1</td><td style="padding:5px 0"><span class="badge b-ok">AA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Insignia «vigente»</td><td style="padding:5px 10px"><span style="background:#e6f6ec;color:#166534;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">6.37:1</td><td style="padding:5px 0"><span class="badge b-ok">AA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Insignia «aviso»</td><td style="padding:5px 10px"><span style="background:#fff3dc;color:#8a4b08;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">6.18:1</td><td style="padding:5px 0"><span class="badge b-ok">AA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Insignia «error»</td><td style="padding:5px 10px"><span style="background:#fdecec;color:#991b1b;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">7.28:1</td><td style="padding:5px 0"><span class="badge b-ok">AA · AAA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Insignia «información»</td><td style="padding:5px 10px"><span style="background:#e8effe;color:#1e40af;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">7.56:1</td><td style="padding:5px 0"><span class="badge b-ok">AA · AAA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Insignia «aprobación humana»</td><td style="padding:5px 10px"><span style="background:#f1e9fe;color:#5b21b6;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">7.63:1</td><td style="padding:5px 0"><span class="badge b-ok">AA · AAA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Referencia [E1] en el texto sobre fondo menta</td><td style="padding:5px 10px"><span style="background:#d9f3ef;color:#0a6f65;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">5.19:1</td><td style="padding:5px 0"><span class="badge b-ok">AA</span></td></tr><tr><td style="padding:5px 10px 5px 0">Insignia «teal» (herramientas)</td><td style="padding:5px 10px"><span style="background:#eefaf8;color:#0b7a70;padding:3px 12px;border-radius:8px;font-weight:600">Aa Texto</span></td><td style="padding:5px 10px;font-weight:700">4.88:1</td><td style="padding:5px 0"><span class="badge b-ok">AA</span></td></tr></table>
+  <h3>Avatar · seis estados (el avatar es un nodo que conecta las cuatro fuentes)</h3><div class="estados-av"><div class="c"><svg width="78" height="78" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19b5a5"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><polygon points="100,8 182,54 182,146 100,192 18,146 18,54" fill="url(#g7)"/><line x1="100" y1="100" x2="55" y2="55" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="145" y2="55" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="55" y2="145" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="145" y2="145" stroke="#fff" stroke-width="5" opacity=".92"/><circle cx="55" cy="55" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="145" cy="55" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="55" cy="145" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="145" cy="145" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="100" cy="100" r="31" fill="#fff"/><circle cx="91" cy="96" r="3.4" fill="#0f2233"/><circle cx="109" cy="96" r="3.4" fill="#0f2233"/><path d="M90,107 Q100,117 110,107" fill="none" stroke="#0f2233" stroke-width="3.2" stroke-linecap="round"/></svg><b>En reposo</b><span>Listo para consultar</span></div><div class="c"><svg width="78" height="78" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19b5a5"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><circle cx="100" cy="100" r="97" fill="none" stroke="#19b5a5" stroke-width="3" stroke-dasharray="5 9" opacity=".7"/><polygon points="100,8 182,54 182,146 100,192 18,146 18,54" fill="url(#g8)"/><line x1="100" y1="100" x2="55" y2="55" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="145" y2="55" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="55" y2="145" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="145" y2="145" stroke="#fff" stroke-width="5" opacity=".92"/><circle cx="55" cy="55" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="145" cy="55" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="55" cy="145" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="145" cy="145" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="100" cy="100" r="31" fill="#fff"/><circle cx="91" cy="92" r="3.4" fill="#0f2233"/><circle cx="109" cy="92" r="3.4" fill="#0f2233"/><circle cx="90" cy="108" r="2.6" fill="#0f2233"/><circle cx="100" cy="108" r="2.6" fill="#0f2233"/><circle cx="110" cy="108" r="2.6" fill="#0f2233"/></svg><b>Pensando</b><span>Planificando y consultando</span></div><div class="c"><svg width="78" height="78" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g9" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#0e7490"/></linearGradient></defs><polygon points="100,8 182,54 182,146 100,192 18,146 18,54" fill="url(#g9)"/><line x1="100" y1="100" x2="55" y2="55" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="145" y2="55" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="55" y2="145" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="145" y2="145" stroke="#fff" stroke-width="5" opacity=".92"/><circle cx="55" cy="55" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="145" cy="55" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="55" cy="145" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="145" cy="145" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="100" cy="100" r="31" fill="#fff"/><path d="M85,101 L96,112 L117,89" fill="none" stroke="#059669" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Verificando</b><span>Comprobando citas y cifras</span></div><div class="c"><svg width="78" height="78" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g10" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><polygon points="100,8 182,54 182,146 100,192 18,146 18,54" fill="url(#g10)"/><line x1="100" y1="100" x2="55" y2="55" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="145" y2="55" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="55" y2="145" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="145" y2="145" stroke="#fff" stroke-width="5" opacity=".92"/><circle cx="55" cy="55" r="15" fill="#fde68a" stroke="#fff" stroke-width="4"/><circle cx="145" cy="55" r="15" fill="#fde68a" stroke="#fff" stroke-width="4"/><circle cx="55" cy="145" r="15" fill="#fde68a" stroke="#fff" stroke-width="4"/><circle cx="145" cy="145" r="15" fill="#fde68a" stroke="#fff" stroke-width="4"/><circle cx="100" cy="100" r="31" fill="#fff"/><rect x="96.5" y="80" width="7" height="24" rx="3.5" fill="#b45309"/><circle cx="100" cy="115" r="4.6" fill="#b45309"/></svg><b>Aviso</b><span>Diferencia entre fuentes</span></div><div class="c"><svg width="78" height="78" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g11" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><polygon points="100,8 182,54 182,146 100,192 18,146 18,54" fill="url(#g11)"/><line x1="100" y1="100" x2="55" y2="55" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="145" y2="55" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="55" y2="145" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="145" y2="145" stroke="#fff" stroke-width="5" opacity=".92"/><circle cx="55" cy="55" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="145" cy="55" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="55" cy="145" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="145" cy="145" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="100" cy="100" r="31" fill="#fff"/><rect x="88" y="85" width="8" height="30" rx="2.5" fill="#6d28d9"/><rect x="104" y="85" width="8" height="30" rx="2.5" fill="#6d28d9"/></svg><b>Esperando</b><span>Aprobación humana</span></div><div class="c"><svg width="78" height="78" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g12" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#475569"/></linearGradient></defs><polygon points="100,8 182,54 182,146 100,192 18,146 18,54" fill="url(#g12)"/><line x1="100" y1="100" x2="55" y2="55" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="145" y2="55" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="55" y2="145" stroke="#fff" stroke-width="5" opacity=".92"/><line x1="100" y1="100" x2="145" y2="145" stroke="#fff" stroke-width="5" opacity=".92"/><circle cx="55" cy="55" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="145" cy="55" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="55" cy="145" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="145" cy="145" r="15" fill="#cfe3ff" stroke="#fff" stroke-width="4"/><circle cx="100" cy="100" r="31" fill="#fff"/><circle cx="91" cy="97" r="3.4" fill="#0f2233"/><circle cx="109" cy="97" r="3.4" fill="#0f2233"/><path d="M103,88 L115,84" fill="none" stroke="#0f2233" stroke-width="3" stroke-linecap="round"/><path d="M92,110 L108,110" fill="none" stroke="#0f2233" stroke-width="3.2" stroke-linecap="round"/></svg><b>Necesita aclarar</b><span>Falta un dato o no hay fuente</span></div></div>
+  <h3>Componentes</h3>
+  <div class="fila" style="margin-bottom:14px"><span class="btn primario">Acción principal</span><span class="btn">Secundaria</span><span class="btn peligro">Rechazar</span><span class="btn ghost">Discreta</span>
+    <span class="badge b-ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Vigente</span><span class="badge b-warn">Aviso</span><span class="badge b-err">Error</span><span class="badge b-info">Código</span><span class="badge b-violet">Aprobación</span><span class="badge b-gris">No vigente</span></div>
+  <div class="fila" style="margin-bottom:14px"><span class="chip-f"><span class="n">E1</span><span><b>CI-2025-003</b> <span class="a">· Canales de atención</span> <span class="badge b-ok" style="padding:1px 8px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Vigente</span></span></span><span class="chip-f"><span class="n">E2</span><span><b>Logs de aplicaciones</b> <span class="a">· facturación</span></span></span><span class="ref" style="margin:0">E1</span><span class="sello"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg> Envío simulado</span></div>
+  <div class="callout warn" style="max-width:640px"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg></span><div><b>Las fuentes no coinciden.</b> Se muestran ambas y no se concilian por cuenta propia.</div></div>
+  <h3>Tipografía (Segoe UI, instalada en Windows; alternativa: Arial)</h3>
+  <div class="tipo"><div class="l"><small>Título 30 / 700</small><span style="font-size:30px;font-weight:700">Hola, soy Nexo</span></div><div class="l"><small>Subtítulo 17 / 700</small><span style="font-size:17px;font-weight:700">Cómo lo resolví</span></div>
+  <div class="l"><small>Texto 14,5 / 400</small><span style="font-size:14.5px">Facturación está caída desde las 17:10 y ya existe el ticket MA-2025-0412.</span></div><div class="l"><small>Etiqueta 12 / 700</small><span style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--faint)">Fuentes citadas</span></div>
+  <div class="l"><small>Código 12,5 / Consolas</small><span style="font-family:Consolas,monospace;font-size:12.5px">circular_vigente("ans", 2026-12-02) → CI-2025-003</span></div></div>
+  <h3>Nota sobre estas maquetas</h3><div class="intro" style="margin:0">Los datos de dominio (horas, correos, tickets, fechas y vigencias) son reales y están desplazados +581 días. Los tiempos de respuesta, las cantidades de llamadas y el nombre del agente son ilustrativos.</div>
+</div></body></html>
