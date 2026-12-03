@@ -109,6 +109,10 @@
       $("t").placeholder = a.placeholder || "";
       if (a.maximo) $("t").maxLength = a.maximo;
       $("nota").textContent = a.nota || "";
+      if (typeof a.mensajes_usuario === "number" && a.mensajes_usuario !== ultimoConteo) {
+        ultimoConteo = a.mensajes_usuario;
+        if (ultimoConteo > 0) irAUltimaPregunta(ultimoConteo);
+      }
     } else if (modo === "fecha") {
       if (!inicializado) { $("f").value = a.valor || ""; inicializado = true; }
       $("fayuda").textContent = a.ayuda || "";
@@ -126,7 +130,29 @@
     if (!texto || $("t").disabled) return;
     valor({ tipo: "chat", texto });
     $("t").value = "";
+    // la tarjeta «Consultando las fuentes…» aparece justo encima de la caja: se baja hasta el final
+    setTimeout(() => { try { window.frameElement.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) {} }, 400);
   });
+
+  // Desplazamiento automático: cuando hay un mensaje nuevo de la persona, se lleva a la vista su ÚLTIMA pregunta (así se ven
+  // la pregunta y el comienzo de la respuesta). Solo ocurre cuando cambia el número de mensajes: si la persona subió a leer
+  // mensajes anteriores, no se la mueve. El iframe es del mismo origen que la app, por eso puede leer su documento.
+  let ultimoConteo = null;
+  function irAUltimaPregunta(esperados) {
+    let intentos = 0;
+    const buscar = () => {
+      let doc;
+      try { doc = window.parent.document; } catch (e) { return; }
+      const burbujas = doc.querySelectorAll(".msg-user");
+      if (burbujas.length >= esperados) {
+        const fila = burbujas[burbujas.length - 1].parentElement || burbujas[burbujas.length - 1];
+        fila.scrollIntoView({ block: "start", behavior: "smooth" });
+      } else if (++intentos < 40) {
+        setTimeout(buscar, 100);         // los mensajes pueden pintarse después que este componente
+      }
+    };
+    setTimeout(buscar, 120);
+  }
   $("modo-fecha").addEventListener("submit", (ev) => {
     ev.preventDefault();
     if ($("f").value) valor({ tipo: "fecha", fecha: $("f").value });

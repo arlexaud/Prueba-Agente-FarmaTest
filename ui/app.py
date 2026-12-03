@@ -189,9 +189,11 @@ def main() -> None:
     ultima: Respuesta | None = None
     with izq:
         zona = st.container()
-        envio = controles.chat(placeholder=f"Escribe tu pregunta para {agente.config.nombre_agente}…",
-                               nota="Respondo solo con las fuentes cargadas y cito cada dato. Las acciones requieren tu aprobación.",
-                               maximo=agente.config.max_largo_pregunta, disabled=ss.pendiente is not None, key="chat")
+        with st.container(key="caja_chat"):          # fija abajo por CSS (ui/assets/app.css, .st-key-caja_chat)
+            envio = controles.chat(placeholder=f"Escribe tu pregunta para {agente.config.nombre_agente}…",
+                                   nota="Respondo solo con las fuentes cargadas y cito cada dato. Las acciones requieren tu aprobación.",
+                                   maximo=agente.config.max_largo_pregunta, disabled=ss.pendiente is not None,
+                                   mensajes_usuario=sum(1 for m in ss.mensajes if m["rol"] == "user"), key="chat")
     with zona:
         st.markdown('<div style="height:10px"></div>', unsafe_allow_html=True)
         if not ss.mensajes:
