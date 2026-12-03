@@ -1,0 +1,73 @@
+{
+  "etiqueta": "base: 1 ranura, contexto 8192, KV f16",
+  "modelo": "qwen3-4b-instruct-2507",
+  "calentamiento_s": null,
+  "preguntas": [
+    {
+      "caso": "PRO-05",
+      "total_s": 142.0,
+      "ok": true,
+      "fallos": [],
+      "llamadas": [
+        {
+          "tarea": "planificar",
+          "s": 122.0,
+          "entrada": 2774,
+          "salida": 170
+        },
+        {
+          "tarea": "sintetizar",
+          "s": 20.0,
+          "entrada": 524,
+          "salida": 55
+        }
+      ],
+      "palabras_respuesta": 33
+    },
+    {
+      "caso": "CIR-01",
+      "total_s": 66.5,
+      "ok": false,
+      "fallos": [
+        "falta el hecho: Horario ampliado: lunes a sábado de 6:00 a.m. a 8:00 p.m."
+      ],
+      "llamadas": [
+        {
+          "tarea": "planificar",
+          "s": 53.9,
+          "entrada": 2772,
+          "salida": 176
+        },
+        {
+          "tarea": "sintetizar",
+          "s": 12.6,
+          "entrada": 575,
+          "salida": 27
+        }
+      ],
+      "palabras_respuesta": 12
+    },
+    {
+      "caso": "LOG-02",
+      "total_s": 143.0,
+      "ok": true,
+      "fallos": [],
+      "llamadas": [
+        {
+          "tarea": "planificar",
+          "s": 44.4,
+          "entrada": 2763,
+          "salida": 121
+        },
+        {
+          "tarea": "sintetizar",
+          "s": 98.6,
+          "entrada": 837,
+          "salida": 352
+        }
+      ],
+      "palabras_respuesta": 176
+    }
+  ],
+  "total_s": 351.5
+}

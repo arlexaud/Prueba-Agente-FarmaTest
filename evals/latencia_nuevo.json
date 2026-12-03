@@ -1,0 +1,79 @@
+{
+  "etiqueta": "nuevo v5: 2 ranuras, KV q8_0, calentamiento, salidas breves, plan sin texto libre, pasos inválidos descartados",
+  "modelo": "qwen3-4b-instruct-2507",
+  "calentamiento_s": 3.0,
+  "preguntas": [
+    {
+      "caso": "PRO-05",
+      "total_s": 100.0,
+      "ok": true,
+      "fallos": [],
+      "llamadas": [
+        {
+          "tarea": "planificar",
+          "s": 77.9,
+          "entrada": 2809,
+          "salida": 227
+        },
+        {
+          "tarea": "sintetizar",
+          "s": 22.1,
+          "entrada": 590,
+          "salida": 74
+        }
+      ],
+      "palabras_respuesta": 39
+    },
+    {
+      "caso": "CIR-01",
+      "total_s": 53.5,
+      "ok": false,
+      "fallos": [
+        "falta el hecho: Horario ampliado: lunes a sábado de 6:00 a.m. a 8:00 p.m."
+      ],
+      "llamadas": [
+        {
+          "tarea": "planificar",
+          "s": 48.3,
+          "entrada": 2807,
+          "salida": 156
+        },
+        {
+          "tarea": "sintetizar",
+          "s": 5.2,
+          "entrada": 641,
+          "salida": 28
+        }
+      ],
+      "palabras_respuesta": 12
+    },
+    {
+      "caso": "LOG-02",
+      "total_s": 273.0,
+      "ok": true,
+      "fallos": [],
+      "llamadas": [
+        {
+          "tarea": "planificar",
+          "s": 128.3,
+          "entrada": 2798,
+          "salida": 103
+        },
+        {
+          "tarea": "sintetizar",
+          "s": 82.4,
+          "entrada": 903,
+          "salida": 304
+        },
+        {
+          "tarea": "sintetizar",
+          "s": 62.2,
+          "entrada": 936,
+          "salida": 278
+        }
+      ],
+      "palabras_respuesta": 120
+    }
+  ],
+  "total_s": 426.5
+}
