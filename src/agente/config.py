@@ -1,0 +1,86 @@
+"""Configuración por variables de entorno. Nada de lo configurable está fijo en el código.
+
+Identidad del agente (configurable, decisión del usuario):
+    AGENTE_NOMBRE        nombre que muestran la interfaz y las respuestas (por defecto «Faro»)
+    AGENTE_AVATAR_DIR    carpeta con un SVG por estado: reposo, pensando, verificando, alerta, esperando, duda
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[2]
+ESTADOS_AVATAR = ("reposo", "pensando", "verificando", "alerta", "esperando", "duda")
+
+
+def _bool(valor: str | None, defecto: bool) -> bool:
+    if valor is None or valor.strip() == "":
+        return defecto
+    return valor.strip().lower() in {"1", "true", "si", "sí", "yes"}
+
+
+@dataclass(frozen=True)
+class Config:
+    # identidad
+    nombre_agente: str = "Faro"
+    avatar_dir: Path = RAIZ / "ui" / "assets" / "avatar"
+    # datos
+    datos_dir: Path = RAIZ / "data" / "procesado"
+    # tiempo: None = fecha del último registro de logs (la «foto» de los datos); «hoy» = reloj del equipo
+    fecha_referencia: str | None = None
+    pais_festivos: str = "CO"
+    sabado_es_habil: bool = False
+    # LLM
+    llm_proveedor: str = "simulado"          # simulado | local | gemini
+    llm_modelo: str | None = None
+    llm_base_url: str = "http://127.0.0.1:8080/v1"
+    llm_api_key: str | None = field(default=None, repr=False)
+    llm_timeout_s: float = 120.0
+    # sub-agentes: reglas | llm, por dominio
+    subagentes: dict = field(default_factory=lambda: {"protocolos": "reglas", "circulares": "reglas",
+                                                       "precios": "reglas", "logs": "reglas"})
+    # grafo
+    max_pasos: int = 4
+    max_largo_pregunta: int = 1000
+    max_reparaciones: int = 1
+    # salidas
+    runs_dir: Path = RAIZ / "runs"
+    bandeja_salida: Path = RAIZ / "runs" / "bandeja_salida"
+
+    @staticmethod
+    def desde_entorno(env: dict | None = None) -> "Config":
+        e = os.environ if env is None else env
+        sub = {d: e.get(f"SUBAGENTE_{d.upper()}", "reglas").lower() for d in ("protocolos", "circulares", "precios", "logs")}
+        for d, v in sub.items():
+            if v not in ("reglas", "llm"):
+                raise ValueError(f"SUBAGENTE_{d.upper()} debe ser «reglas» o «llm», no {v!r}")
+        proveedor = e.get("LLM_PROVIDER", "simulado").strip().lower()
+        if proveedor not in ("simulado", "local", "gemini"):
+            raise ValueError(f"LLM_PROVIDER debe ser simulado, local o gemini, no {proveedor!r}")
+        return Config(
+            nombre_agente=e.get("AGENTE_NOMBRE", "Faro").strip() or "Faro",
+            avatar_dir=Path(e["AGENTE_AVATAR_DIR"]) if e.get("AGENTE_AVATAR_DIR") else RAIZ / "ui" / "assets" / "avatar",
+            datos_dir=Path(e["DATOS_DIR"]) if e.get("DATOS_DIR") else RAIZ / "data" / "procesado",
+            fecha_referencia=(e.get("FECHA_REFERENCIA") or None),
+            pais_festivos=e.get("PAIS_FESTIVOS", "CO").strip().upper(),
+            sabado_es_habil=_bool(e.get("SABADO_ES_HABIL"), False),
+            llm_proveedor=proveedor,
+            llm_modelo=e.get("LLM_MODEL") or None,
+            llm_base_url=e.get("LLM_BASE_URL", "http://127.0.0.1:8080/v1"),
+            llm_api_key=e.get("LLM_API_KEY") or e.get("GEMINI_API_KEY") or None,
+            llm_timeout_s=float(e.get("LLM_TIMEOUT_S", "120")),
+            subagentes=sub,
+            runs_dir=Path(e["RUNS_DIR"]) if e.get("RUNS_DIR") else RAIZ / "runs",
+            bandeja_salida=(Path(e["RUNS_DIR"]) if e.get("RUNS_DIR") else RAIZ / "runs") / "bandeja_salida",
+        )
+
+    def resolver_fecha_referencia(self, ultimo_log: date) -> date:
+        """«Fecha de referencia» por defecto = día del último registro de logs; `hoy` usa el reloj; o AAAA-MM-DD."""
+        v = (self.fecha_referencia or "").strip().lower()
+        if v in ("", "datos"):
+            return ultimo_log
+        if v == "hoy":
+            return date.today()
+        return date.fromisoformat(v)

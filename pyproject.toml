@@ -1,0 +1,33 @@
+[project]
+name = "agente-farmatest"
+version = "0.1.0"
+description = "Agente conversacional multifuente para FarmaTest S.A. (prueba técnica)"
+requires-python = ">=3.12"
+dependencies = [
+    "langgraph",
+    "pydantic>=2",
+    "pypdf==6.21.4",
+    "PyYAML==6.0.4",
+    "holidays==0.110",
+    "httpx",
+    "google-genai",
+    "streamlit",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+faro = "agente.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-q"

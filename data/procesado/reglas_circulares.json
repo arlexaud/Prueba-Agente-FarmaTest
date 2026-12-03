@@ -2,6 +2,7 @@
   {
     "id": "R01",
     "tema": "canales_soporte",
+    "descripcion": "Correos y canales de atención de soporte técnico",
     "circular": "CI-2024-015",
     "secciones": [
       "canales"
@@ -26,6 +27,7 @@
   {
     "id": "R02",
     "tema": "canales_soporte",
+    "descripcion": "Correos y canales de atención de soporte técnico",
     "circular": "CI-2025-003",
     "secciones": [
       "s1",
@@ -52,6 +54,7 @@
   {
     "id": "R03",
     "tema": "horario_mesa_ayuda",
+    "descripcion": "Horario de la Mesa de Ayuda",
     "circular": "CI-2025-003",
     "secciones": [
       "s2"
@@ -76,6 +79,7 @@
   {
     "id": "R04",
     "tema": "horario_mesa_ayuda",
+    "descripcion": "Horario de la Mesa de Ayuda",
     "circular": "CI-2025-012",
     "secciones": [
       "s2"
@@ -100,6 +104,7 @@
   {
     "id": "R05",
     "tema": "equipo_soporte",
+    "descripcion": "Conformación general del equipo de soporte técnico",
     "circular": "CI-2024-015",
     "secciones": [
       "equipo"
@@ -124,6 +129,7 @@
   {
     "id": "R06",
     "tema": "equipo_soporte",
+    "descripcion": "Conformación general del equipo de soporte técnico",
     "circular": "CI-2025-012",
     "secciones": [
       "s1"
@@ -148,6 +154,7 @@
   {
     "id": "R07",
     "tema": "analista_n2_erp_wms",
+    "descripcion": "Analista de soporte N2 para ERP y WMS",
     "circular": "CI-2024-015",
     "secciones": [
       "equipo"
@@ -172,6 +179,7 @@
   {
     "id": "R08",
     "tema": "analista_n2_erp_wms",
+    "descripcion": "Analista de soporte N2 para ERP y WMS",
     "circular": "CI-2025-012",
     "secciones": [
       "s1"
@@ -196,6 +204,7 @@
   {
     "id": "R09",
     "tema": "analista_region_norte",
+    "descripcion": "Analista de soporte de la Región Norte",
     "circular": "CI-2024-015",
     "secciones": [
       "equipo"
@@ -220,6 +229,7 @@
   {
     "id": "R10",
     "tema": "analista_region_norte",
+    "descripcion": "Analista de soporte de la Región Norte",
     "circular": "CI-2025-003",
     "secciones": [
       "s4"
@@ -244,6 +254,7 @@
   {
     "id": "R11",
     "tema": "analista_region_norte",
+    "descripcion": "Analista de soporte de la Región Norte",
     "circular": "CI-2025-012",
     "secciones": [
       "s1"
@@ -268,6 +279,7 @@
   {
     "id": "R12",
     "tema": "ans",
+    "descripcion": "Tiempos de respuesta (ANS) por prioridad",
     "circular": "CI-2025-003",
     "secciones": [
       "s3"
@@ -292,6 +304,7 @@
   {
     "id": "R13",
     "tema": "linea_incidentes_criticos",
+    "descripcion": "Línea de incidentes críticos 24/7",
     "circular": "CI-2025-003",
     "secciones": [
       "s2"
@@ -316,6 +329,7 @@
   {
     "id": "R14",
     "tema": "radicacion_requerimientos",
+    "descripcion": "Forma de radicar requerimientos de soporte",
     "circular": "CI-2024-015",
     "secciones": [
       "disposiciones"
@@ -340,6 +354,7 @@
   {
     "id": "R15",
     "tema": "seguridad_acceso",
+    "descripcion": "Directrices de seguridad de acceso",
     "circular": "CI-2025-012",
     "secciones": [
       "s3"
@@ -364,6 +379,7 @@
   {
     "id": "R16",
     "tema": "corte_despacho",
+    "descripcion": "Corte de pedidos para despacho el mismo día",
     "circular": "CI-2025-007",
     "secciones": [
       "s3"
@@ -388,6 +404,7 @@
   {
     "id": "R17",
     "tema": "registro_entregas_cadena_frio",
+    "descripcion": "Registro de entregas en TrazaTest y manejo de la cadena de frío",
     "circular": "CI-2025-007",
     "secciones": [
       "s1",
@@ -414,6 +431,7 @@
   {
     "id": "R18",
     "tema": "uniforme_identificacion",
+    "descripcion": "Uniforme e identificación del personal de entrega",
     "circular": "CI-2025-007",
     "secciones": [
       "s4"
@@ -438,6 +456,7 @@
   {
     "id": "R19",
     "tema": "precedencia_requisito_mas_exigente",
+    "descripcion": "Las directrices complementan los protocolos; ante diferencia prevalece el requisito más exigente",
     "circular": "CI-2025-007",
     "secciones": [
       "asunto"
@@ -462,6 +481,7 @@
   {
     "id": "R20",
     "tema": "canales_clientes",
+    "descripcion": "Canales de atención a clientes externos",
     "circular": "CI-2025-010",
     "secciones": [
       "s1",
@@ -488,6 +508,7 @@
   {
     "id": "R21",
     "tema": "farmacovigilancia",
+    "descripcion": "Correo y plazo de reporte de farmacovigilancia",
     "circular": "CI-2025-010",
     "secciones": [
       "s3"
@@ -512,6 +533,7 @@
   {
     "id": "R22",
     "tema": "ejecutivos_cuenta",
+    "descripcion": "Ejecutivo de cuenta asignado a cada cliente",
     "circular": "CI-2025-010",
     "secciones": [
       "s4"

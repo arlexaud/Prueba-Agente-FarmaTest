@@ -68,7 +68,7 @@ def resolver_reglas(config: dict, docs: dict[str, dict]) -> list[dict]:
                 if not mencionada:
                     raise ErrorIngesta(f"{contexto}: {reemplaza} no menciona a {circ}; no hay respaldo textual del reemplazo")
             reglas.append({
-                "id": f"R{len(reglas) + 1:02d}", "tema": tema, "circular": circ, "secciones": r["secciones"],
+                "id": f"R{len(reglas) + 1:02d}", "tema": tema, "descripcion": definicion["descripcion"], "circular": circ, "secciones": r["secciones"],
                 "fragmento": r.get("fragmento"),
                 "desde": desplazar_date(desde).isoformat(), "hasta": desplazar_date(hasta).isoformat() if hasta else None,
                 "desde_original": desde.isoformat(), "hasta_original": hasta.isoformat() if hasta else None,
