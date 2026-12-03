@@ -1,0 +1,4 @@
+# Dependencias para ejecutar evals/verificar_casos.py (versiones con las que se verificó; Python 3.12.10)
+pypdf==6.21.4
+PyYAML==6.0.4
+holidays==0.110
