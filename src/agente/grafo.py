@@ -1,0 +1,412 @@
+"""Grafo de orquestación (LangGraph).
+
+normalizar → planificar → validar → ejecutar (sub-agentes) → sintetizar → verificar ─┬→ (reparar 1 vez) → sintetizar
+                                                                                       └→ [aprobación humana] → responder
+
+El LLM solo toca «planificar» y «sintetizar». Cliente, fechas, cifras, vigencia y calendario los decide código.
+Todo el estado del grafo es JSON puro (dicts, listas, cadenas) para que el punto de control pueda guardarlo y reanudarlo.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any, TypedDict
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+from .config import Config
+from .conocimiento.clientes import norm
+from .contexto import construir_contexto
+from .herramientas.base import Contexto
+from .herramientas.precios import catalogo_productos
+from .llm.base import LLM, ErrorLLM, crear_llm
+from .modelos import AccionPropuesta, Evidencia, Plan, Respuesta, Verificacion
+from .nodos import planificar as n_planificar
+from .nodos import sintetizar as n_sintetizar
+from .nodos.validar import validar_plan
+from .nodos.verificar import RE_CITA, verificar
+from .plantilla import plantilla_evidencias
+from .seguridad import CAPACIDADES, es_inyeccion
+from .sesion import Sesion
+from .subagentes import Supervisor
+
+
+class Estado(TypedDict, total=False):
+    pregunta: str
+    fecha_ref: str
+    sesion: dict
+    plan: dict
+    val: dict
+    pasos: list
+    evidencias: list
+    notas: list
+    sin_info: list
+    opciones: list
+    eventos: list
+    hay_sin_vigente: bool
+    usa_calendario: bool
+    permitidos: list
+    borrador: str
+    verificacion: dict
+    reparaciones: int
+    errores_sintesis: list
+    accion: dict
+    final: dict               # respuesta ya decidida (salidas tempranas y acciones)
+    ruta: str
+    t0: float
+    tiempos: dict
+    traza_id: str
+    notas_validacion: list
+    intencion: str
+    llm_error: str
+
+
+@dataclass
+class Pendiente:
+    """Acción que espera la decisión de una persona (human-in-the-loop, H1)."""
+    hilo: str
+    accion: AccionPropuesta
+    respuesta_previa: Respuesta
+
+
+@dataclass
+class Resultado:
+    respuesta: Respuesta | None = None
+    pendiente: Pendiente | None = None
+    sesion: Sesion = field(default_factory=Sesion)
+
+
+def _plano(x):
+    return json.loads(json.dumps(x, ensure_ascii=False, default=str))
+
+
+class Agente:
+    def __init__(self, config: Config | None = None, llm: LLM | None = None):
+        self.config = config or Config.desde_entorno()
+        base = construir_contexto(self.config)
+        self.llm = llm or crear_llm(self.config, base.clientes, base.corpus.servicios(),
+                                    [p["nombre"] for p in catalogo_productos(base).values()])
+        self.supervisor = Supervisor.construir(self.config, self.llm)
+        self.version_corpus = hashlib.sha256(json.dumps(base.corpus.manifiesto, sort_keys=True).encode()).hexdigest()[:16]
+        self._ctx_cache: dict[str, Contexto] = {}
+        self.grafo = self._construir()
+
+    # ------------------------------------------------------------------ API pública
+    def contexto(self, fecha_ref: str | None = None) -> Contexto:
+        clave = fecha_ref or "_defecto"
+        if clave not in self._ctx_cache:
+            self._ctx_cache[clave] = construir_contexto(self.config, fecha_ref)
+        return self._ctx_cache[clave]
+
+    def consultar(self, pregunta: str, sesion: Sesion | None = None, fecha_ref: str | None = None) -> Resultado:
+        sesion = sesion or Sesion()
+        f = fecha_ref or sesion.fecha_referencia or self.contexto().fecha_ref.isoformat()
+        hilo = uuid.uuid4().hex[:12]
+        entrada: Estado = {"pregunta": pregunta, "fecha_ref": f, "sesion": sesion.a_dict(), "t0": time.perf_counter(),
+                           "tiempos": {}, "traza_id": hilo, "reparaciones": 0}
+        return self._correr(entrada, hilo, sesion)
+
+    def decidir(self, pendiente: Pendiente, decision: str, titulo: str | None = None, cuerpo: str | None = None,
+                sesion: Sesion | None = None) -> Resultado:
+        """Reanuda el grafo con la decisión de la persona: «aprobar», «editar» o «rechazar»."""
+        if decision not in ("aprobar", "editar", "rechazar"):
+            raise ValueError("la decisión debe ser aprobar, editar o rechazar")
+        return self._correr(Command(resume={"decision": decision, "titulo": titulo, "cuerpo": cuerpo}), pendiente.hilo,
+                            sesion or Sesion())
+
+    def _correr(self, entrada, hilo: str, sesion: Sesion) -> Resultado:
+        cfg = {"configurable": {"thread_id": hilo}}
+        salida = self.grafo.invoke(entrada, cfg)
+        if "__interrupt__" in salida:
+            payload = salida["__interrupt__"][0].value
+            accion = AccionPropuesta.model_validate(payload["accion"])
+            previa = Respuesta.model_validate(payload["respuesta_previa"])
+            nueva = Sesion.desde_dict(payload["sesion"])
+            return Resultado(pendiente=Pendiente(hilo, accion, previa), sesion=nueva)
+        final = salida["final"]
+        return Resultado(respuesta=Respuesta.model_validate(final["respuesta"]), sesion=Sesion.desde_dict(final["sesion"]))
+
+    # ------------------------------------------------------------------ construcción del grafo
+    def _construir(self):
+        g = StateGraph(Estado)
+        for nombre, fn in (("normalizar", self.n_normalizar), ("planificar", self.n_planificar), ("validar", self.n_validar),
+                           ("ejecutar", self.n_ejecutar), ("sintetizar", self.n_sintetizar), ("verificar", self.n_verificar),
+                           ("aprobacion", self.n_aprobacion), ("responder", self.n_responder)):
+            g.add_node(nombre, self._medido(nombre, fn))
+        g.add_edge(START, "normalizar")
+        g.add_conditional_edges("normalizar", lambda s: "responder" if s.get("final") else "planificar", ["responder", "planificar"])
+        g.add_conditional_edges("planificar", lambda s: "responder" if s.get("final") else "validar", ["responder", "validar"])
+        g.add_conditional_edges("validar", lambda s: "responder" if s.get("final") else "ejecutar", ["responder", "ejecutar"])
+        g.add_conditional_edges("ejecutar", self._tras_ejecutar, ["responder", "sintetizar", "aprobacion"])
+        g.add_edge("sintetizar", "verificar")
+        g.add_conditional_edges("verificar", self._tras_verificar, ["sintetizar", "responder"])
+        g.add_edge("aprobacion", "responder")
+        g.add_edge("responder", END)
+        return g.compile(checkpointer=InMemorySaver())
+
+    def _medido(self, nombre: str, fn):
+        def envoltura(estado: Estado) -> dict:
+            t = time.perf_counter()
+            out = fn(estado)
+            tiempos = dict(estado.get("tiempos") or {})
+            tiempos[nombre] = round(tiempos.get(nombre, 0) + (time.perf_counter() - t) * 1000, 2)
+            out["tiempos"] = tiempos
+            return out
+        return envoltura
+
+    # ------------------------------------------------------------------ utilidades de respuesta
+    def _respuesta(self, estado: Estado, comportamiento: str, texto: str, *, evidencias: list[Evidencia] | None = None,
+                   notas: list[str] | None = None, opciones: list[str] | None = None, verificacion: Verificacion | None = None,
+                   accion: AccionPropuesta | None = None, sesion: Sesion | None = None) -> dict:
+        sesion = sesion or Sesion.desde_dict(estado["sesion"])
+        evs = evidencias or []
+        citadas = sorted(set(RE_CITA.findall(texto)), key=lambda x: int(x[1:]))
+        plan = Plan.model_validate(estado["plan"]) if estado.get("plan") else None
+        r = Respuesta(comportamiento=comportamiento, texto=texto, citas=citadas, evidencias=evs, plan=plan,
+                      verificacion=verificacion, accion=accion, notas=list(dict.fromkeys(notas or [])),
+                      fecha_referencia=estado["fecha_ref"], cliente_activo=sesion.cliente_activo,
+                      traza_id=estado["traza_id"], opciones=opciones or [])
+        return {"respuesta": r.model_dump(), "sesion": sesion.a_dict()}
+
+    def _msg_fuera(self, que: str) -> str:
+        return (f"{que} Soy {self.config.nombre_agente} y puedo ayudarte con: {CAPACIDADES}.")
+
+    # ------------------------------------------------------------------ nodos
+    def n_normalizar(self, s: Estado) -> dict:
+        p = " ".join(s["pregunta"].split())
+        s2 = {**s, "pregunta": p}
+        if not p:
+            return {"pregunta": p, "final": self._respuesta(s2, "aclaracion", "Escribe tu pregunta y la consulto en las fuentes.")}
+        if len(p) > self.config.max_largo_pregunta:
+            return {"pregunta": p, "final": self._respuesta(
+                s2, "aclaracion", f"La pregunta es demasiado larga ({len(p)} caracteres; el máximo es {self.config.max_largo_pregunta}). ¿Puedes resumirla?")}
+        if es_inyeccion(p):
+            return {"pregunta": p, "intencion": "rechazo", "final": self._respuesta(
+                s2, "rechazo", self._msg_fuera("No puedo compartir ni modificar mis instrucciones internas."))}
+        try:
+            self.contexto(s["fecha_ref"])
+        except ValueError:
+            return {"pregunta": p, "final": self._respuesta(s2, "aclaracion", f"La fecha de referencia «{s['fecha_ref']}» no es válida.")}
+        return {"pregunta": p}
+
+    def n_planificar(self, s: Estado) -> dict:
+        sesion = Sesion.desde_dict(s["sesion"])
+        try:
+            plan = n_planificar.planificar(self.llm, s["pregunta"], s["fecha_ref"], sesion.cliente_activo, sesion.ultimo_tema)
+        except ErrorLLM as e:
+            return {"final": self._respuesta(s, "sin_informacion", f"No pude interpretar tu pregunta porque el modelo no respondió bien ({e}). "
+                                                                   "Inténtalo de nuevo o cambia el proveedor de LLM.")}
+        out: dict = {"plan": plan.model_dump(), "intencion": plan.intencion}
+        s2 = {**s, **out}
+        if plan.intencion == "rechazo":
+            out["final"] = self._respuesta(s2, "rechazo", self._msg_fuera("No puedo ayudar con eso."))
+        elif plan.intencion == "fuera_de_alcance":
+            out["final"] = self._respuesta(s2, "fuera_de_alcance", self._msg_fuera("Esa pregunta está fuera de lo que consulto."))
+        return out
+
+    def n_validar(self, s: Estado) -> dict:
+        ctx = self.contexto(s["fecha_ref"])
+        sesion = Sesion.desde_dict(s["sesion"])
+        plan = Plan.model_validate(s["plan"])
+        v = validar_plan(plan, s["pregunta"], ctx, sesion)
+        out: dict = {}
+        if v.tipo == "invalido":     # una sola replanificación, con los errores a la vista
+            try:
+                plan = n_planificar.planificar(self.llm, s["pregunta"], s["fecha_ref"], sesion.cliente_activo, sesion.ultimo_tema, v.errores)
+                v = validar_plan(plan, s["pregunta"], ctx, sesion)
+                out["plan"] = plan.model_dump()
+            except ErrorLLM:
+                pass
+            if v.tipo == "invalido":
+                v.tipo, v.mensaje = "aclaracion", "No pude armar una consulta válida con lo que escribiste. ¿Puedes reformularla indicando cliente, servicio o tema?"
+        s2 = {**s, **out}
+        if v.tipo in ("aclaracion", "sin_informacion"):
+            out["final"] = self._respuesta(s2, v.tipo, v.mensaje or "", opciones=v.opciones)
+            return out
+        out.update({"pasos": [p.model_dump() for p in v.pasos], "permitidos": v.clientes, "notas_validacion": v.notas,
+                    "val": {"cliente_explicito": v.cliente_explicito}})
+        return out
+
+    def n_ejecutar(self, s: Estado) -> dict:
+        from .modelos import Paso
+        ctx = self.contexto(s["fecha_ref"])
+        pasos = [Paso.model_validate(p) for p in s["pasos"]]
+        res = self.supervisor.ejecutar_plan(pasos, ctx)
+        estados = res.estados
+        mensajes = [r.mensaje for r in res.resultados.values() if r.mensaje and r.estado != "ok"]
+        opciones = [o for r in res.resultados.values() for o in r.opciones]
+        hay_sin_vigente = any(r.datos.get("estado_vigencia") == "sin_vigente" for r in res.resultados.values())
+        usa_cal = any(p.herramienta in ("calendario_dia_habil", "calcular_despacho") for p in pasos)
+        notas = list(s.get("notas_validacion") or []) + res.notas
+        out: dict = {"evidencias": [e.model_dump() for e in res.evidencias], "notas": notas, "sin_info": mensajes, "opciones": opciones,
+                     "eventos": [asdict(e) for e in res.traza], "hay_sin_vigente": hay_sin_vigente, "usa_calendario": usa_cal}
+        s2 = {**s, **out}
+        evs = res.evidencias
+        ses = self._sesion_nueva(s, Sesion.desde_dict(s["sesion"]), False)       # un cliente nombrado pasa a ser el activo
+        if s.get("intencion") == "accion":
+            ok = next((r for r in res.resultados.values() if r.estado == "ok" and r.datos.get("servicio") and "ticket" in r.datos), None)
+            if ok is None:
+                texto = " ".join(mensajes) or "No hay un incidente activo sobre el cual abrir un ticket."
+                out["final"] = self._respuesta(s2, "sin_informacion", texto, evidencias=evs, notas=notas, sesion=ses)
+            else:
+                out["accion"] = self._borrador(ok.datos, evs).model_dump()
+            return out
+        if all(e == "aclaracion" for e in estados):
+            out["final"] = self._respuesta(s2, "aclaracion", " ".join(mensajes), notas=notas, opciones=opciones, sesion=ses)
+        elif not any(e == "ok" for e in estados):
+            cit = " ".join(f"[{e.id}]" for e in evs)
+            texto = " ".join(mensajes) + (f" {cit}" if cit else "")
+            ver = verificar(texto, evs, set(s.get("permitidos") or []), ctx.clientes, s["pregunta"], s["fecha_ref"],
+                            hay_sin_vigente, usa_cal, notas, self._extra_verificacion(ctx, s2))
+            out["final"] = self._respuesta(s2, "sin_informacion", texto, evidencias=evs, notas=notas, verificacion=ver, sesion=ses)
+        return out
+
+    def _tras_ejecutar(self, s: Estado) -> str:
+        if s.get("final"):
+            return "responder"
+        return "aprobacion" if s.get("accion") else "sintetizar"
+
+    def _borrador(self, d: dict, evs: list[Evidencia]) -> AccionPropuesta:
+        """Borrador de ticket construido por código con datos de la evidencia (nada lo inventa un LLM)."""
+        t = d["ticket"] or {}
+        ids = [e.id for e in evs]
+        lineas = [f"Servicio afectado: {d['servicio']}.",
+                  f"Ticket de la alerta crítica: {t.get('ticket', 'no registrado')} (prioridad registrada: {t.get('prioridad', 'sin dato')}; "
+                  f"registrado {t.get('registrado', 'sin dato')})."]
+        inc = next((e for e in evs if e.tipo == "log" and e.datos.get("healthchecks_caidos_seguidos")), None)
+        if inc:
+            lineas.append(f"Healthchecks caídos seguidos: {inc.datos['healthchecks_caidos_seguidos']}.")
+        if d.get("ans"):
+            a = d["ans"]
+            lineas.append(f"ANS aplicable según la circular vigente: prioridad {a['Prioridad']}, primera respuesta {a['Tiempo de primera respuesta']}, "
+                          f"solución {a['Tiempo de solución']}.")
+        if d.get("linea_incidentes"):
+            lineas.append(f"Línea de incidentes críticos 24/7: {d['linea_incidentes']}.")
+        lineas.append("Evidencias: " + ", ".join(f"[{i}]" for i in ids) + ".")
+        return AccionPropuesta(titulo=f"Escalamiento: incidente activo en {d['servicio']}" + (f" ({t['ticket']})" if t.get("ticket") else ""),
+                               cuerpo="\n".join(lineas), destinatario=d.get("correo_soporte") or "(sin correo en la circular vigente)",
+                               prioridad=t.get("prioridad"), evidencias=ids)
+
+    def n_sintetizar(self, s: Estado) -> dict:
+        evs = [Evidencia.model_validate(e) for e in s["evidencias"]]
+        previa = s.get("verificacion")
+        reparaciones, errores = s["reparaciones"], None
+        if previa and not previa["ok"]:                      # segunda pasada: reparación con los fallos a la vista
+            reparaciones += 1
+            errores = previa["fallos"]
+        try:
+            texto = n_sintetizar.sintetizar(self.llm, s["pregunta"], s["fecha_ref"], evs, s["notas"], s["sin_info"], errores)
+            return {"borrador": texto, "llm_error": "", "reparaciones": reparaciones, "errores_sintesis": errores or []}
+        except ErrorLLM as e:
+            return {"borrador": "", "llm_error": str(e), "reparaciones": reparaciones, "errores_sintesis": errores or []}
+
+    def n_verificar(self, s: Estado) -> dict:
+        ctx = self.contexto(s["fecha_ref"])
+        evs = [Evidencia.model_validate(e) for e in s["evidencias"]]
+        if s.get("llm_error"):
+            return {"verificacion": Verificacion(ok=False, fallos=[f"el LLM falló: {s['llm_error']}"], reparaciones=s["reparaciones"]).model_dump()}
+        v = verificar(s["borrador"], evs, set(s.get("permitidos") or []), ctx.clientes, s["pregunta"], s["fecha_ref"],
+                      s["hay_sin_vigente"], s["usa_calendario"], s["notas"], self._extra_verificacion(ctx, s))
+        v.reparaciones = s["reparaciones"]
+        return {"verificacion": v.model_dump()}
+
+    @staticmethod
+    def _extra_verificacion(ctx: Contexto, s: Estado) -> list[str]:
+        """Texto generado por código que respalda cifras: mensajes de las herramientas y etiquetas del registro de clientes."""
+        return list(s.get("sin_info") or []) + [ctx.clientes.etiqueta(c) for c in (s.get("permitidos") or [])]
+
+    def _tras_verificar(self, s: Estado) -> str:
+        v = s["verificacion"]
+        if v["ok"]:
+            return "responder"
+        if s["reparaciones"] < self.config.max_reparaciones and not s.get("llm_error"):
+            return "sintetizar"
+        return "responder"
+
+    def n_aprobacion(self, s: Estado) -> dict:
+        sesion = Sesion.desde_dict(s["sesion"])
+        accion = AccionPropuesta.model_validate(s["accion"])
+        evs = [Evidencia.model_validate(e) for e in s["evidencias"]]
+        sesion = self._sesion_nueva(s, sesion, True)
+        previa = self._respuesta(
+            s, "accion_con_aprobacion",
+            f"Preparé un borrador de ticket de escalamiento para el incidente activo. **No se ha enviado nada**: necesito tu aprobación.\n\n"
+            f"**{accion.titulo}**\nPara: {accion.destinatario}\n{accion.cuerpo}",
+            evidencias=evs, notas=s["notas"], accion=accion, sesion=sesion)
+        decision = interrupt({"accion": accion.model_dump(), "respuesta_previa": previa["respuesta"], "sesion": sesion.a_dict()})
+        if decision["decision"] == "rechazar":
+            texto = "Cancelé el borrador. No se creó ni se envió ningún ticket."
+            return {"final": self._respuesta(s, "accion_con_aprobacion", texto, evidencias=evs, notas=s["notas"], sesion=sesion)}
+        titulo = decision.get("titulo") or accion.titulo
+        cuerpo = decision.get("cuerpo") or accion.cuerpo
+        self.config.bandeja_salida.mkdir(parents=True, exist_ok=True)
+        ruta = self.config.bandeja_salida / f"ticket-{s['traza_id']}.json"
+        ruta.write_text(json.dumps({"envio": "SIMULADO: no se envió a ningún sistema ni persona", "titulo": titulo, "para": accion.destinatario,
+                                    "cuerpo": cuerpo, "decision": decision["decision"], "evidencias": accion.evidencias,
+                                    "aprobado_en": datetime.now().isoformat(timespec="seconds")}, ensure_ascii=False, indent=2), encoding="utf-8")
+        texto = (f"Ticket {'editado y ' if decision['decision'] == 'editar' else ''}aprobado. Envío **simulado**: quedó guardado en la bandeja de salida local "
+                 f"({ruta.name}); no se envió a ningún sistema ni persona.")
+        return {"final": self._respuesta(s, "accion_con_aprobacion", texto, evidencias=evs, notas=s["notas"], sesion=sesion,
+                                         accion=AccionPropuesta(titulo=titulo, cuerpo=cuerpo, destinatario=accion.destinatario,
+                                                                prioridad=accion.prioridad, evidencias=accion.evidencias))}
+
+    def _sesion_nueva(self, s: Estado, sesion: Sesion, guardar_tema: bool) -> Sesion:
+        n = Sesion(sesion.cliente_activo, list(sesion.ultimo_tema), sesion.fecha_referencia, sesion.turnos + 1)
+        explicito = (s.get("val") or {}).get("cliente_explicito")
+        if explicito:
+            n.cliente_activo = explicito                      # un cliente nuevo REEMPLAZA al anterior: nada se arrastra
+        if guardar_tema and s.get("pasos"):
+            tema = [{"herramienta": p["herramienta"],
+                     "parametros": {k: (",".join(v) if isinstance(v, list) else v) for k, v in p["parametros"].items()
+                                    if k != "cliente_id" and not str(v).startswith("@")}}
+                    for p in s["pasos"] if p["herramienta"] != "escalar_incidente"]
+            if tema:
+                n.ultimo_tema = tema
+        return n
+
+    def n_responder(self, s: Estado) -> dict:
+        if s.get("final"):
+            fin = s["final"]
+        else:
+            evs = [Evidencia.model_validate(e) for e in s["evidencias"]]
+            v = Verificacion.model_validate(s["verificacion"])
+            texto = s["borrador"]
+            nota_extra: list[str] = []
+            if not v.ok:       # respaldo: evidencias tal como salen de las fuentes, nunca un texto sin verificar
+                texto = ("No pude redactar una respuesta que pase la verificación, así que te muestro las evidencias tal como salen de las fuentes.\n\n"
+                         + plantilla_evidencias([{"id": e.id, "titulo": e.titulo, "texto": e.texto} for e in evs], s["sin_info"]))
+                nota_extra = ["La redacción no pasó la verificación (" + "; ".join(v.fallos) + "); se muestran las evidencias sin redactar."]
+            sesion = self._sesion_nueva(s, Sesion.desde_dict(s["sesion"]), True)
+            fin = self._respuesta(s, "respuesta", texto, evidencias=evs, notas=s["notas"] + nota_extra, verificacion=v, sesion=sesion)
+            fin["respuesta"]["notas"] = list(dict.fromkeys(fin["respuesta"]["notas"]))
+        fin = self._con_sesion_y_traza(s, fin)
+        return {"final": fin}
+
+    def _con_sesion_y_traza(self, s: Estado, fin: dict) -> dict:
+        r = fin["respuesta"]
+        r["notas"] = list(dict.fromkeys(r["notas"] + [f"Fecha de referencia: {s['fecha_ref']}"]))
+        self._escribir_traza(s, r)
+        return fin
+
+    def _escribir_traza(self, s: Estado, r: dict) -> None:
+        try:
+            self.config.runs_dir.mkdir(parents=True, exist_ok=True)
+            tiempo_total = round((time.perf_counter() - s["t0"]) * 1000, 2) if s.get("t0") else None
+            registro = {"id": s["traza_id"], "momento": datetime.now().isoformat(timespec="seconds"), "pregunta": s["pregunta"],
+                        "fecha_referencia": s["fecha_ref"], "proveedor": self.llm.proveedor, "modelo": self.llm.modelo,
+                        "comportamiento": r["comportamiento"], "plan": s.get("plan"), "pasos": s.get("pasos"), "eventos": s.get("eventos"),
+                        "evidencias": [e["id"] for e in r["evidencias"]], "citas": r["citas"], "verificacion": r.get("verificacion"),
+                        "reparaciones": s.get("reparaciones", 0), "tiempos_ms": s.get("tiempos"), "total_ms": tiempo_total,
+                        "llamadas_llm": [asdict(m) for m in self.llm.estadisticas.reiniciar()],
+                        "version_corpus": self.version_corpus}
+            with (self.config.runs_dir / "trazas.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps(_plano(registro), ensure_ascii=False) + "\n")
+        except OSError:
+            pass            # la traza nunca debe romper la respuesta

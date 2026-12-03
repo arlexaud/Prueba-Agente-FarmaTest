@@ -18,6 +18,14 @@ MUTACIONES = [
     ("conocimiento/calendario.py", "return d.weekday() < 5 or self.sabado_es_habil", "return True", "el sábado cuenta como hábil"),
     ("herramientas/logs.py", '"restablecid" in f.mensaje.casefold()', "True", "cualquier evento posterior cuenta como restablecimiento"),
     ("herramientas/logs.py", "if not hcs or clase_healthcheck(hcs[-1]) != \"caido\":", "if not hcs:", "todo servicio con healthchecks es incidente"),
+    ("nodos/verificar.py", "        if cid in permitidos:\n            continue", "        if True:\n            continue", "el verificador no detecta datos de otro cliente"),
+    ("nodos/verificar.py", "        if _digitos(t) in numeros or all(c in numeros for c in comp):", "        if True:", "el verificador no revisa cifras"),
+    ("nodos/verificar.py", "    if hay_sin_vigente:", "    if False:", "el verificador no exige declarar «sin circular vigente»"),
+    ("nodos/validar.py", "elif len(ids) > 1 and not plan.comparativa:", "elif False:", "varios clientes sin comparar se mezclan"),
+    ("grafo.py", "            n.cliente_activo = explicito", "            pass", "un cliente nuevo no reemplaza al activo"),
+    ("grafo.py", "if previa and not previa[\"ok\"]:", "if False:", "no hay reparación del texto"),
+    ("seguridad.py", "prompt de sistema|", "", "no se filtra «prompt de sistema»"),
+    ("subagentes.py", "params[\"cliente_id\"] = paso.parametros[\"cliente_id\"]       # el LLM no decide el cliente", "pass", "el LLM del sub-agente cambia el cliente"),
 ]
 
 

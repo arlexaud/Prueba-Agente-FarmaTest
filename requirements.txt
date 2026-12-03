@@ -1,4 +1,10 @@
-# Dependencias de la ingesta y de la verificación (Python 3.12). Se amplía en el paso de construcción.
+# Dependencias verificadas (Python 3.12.10). Instalar con: pip install -r requirements.txt
+langgraph==1.2.25
+pydantic==2.14.4
 pypdf==6.21.4
 PyYAML==6.0.4
 holidays==0.110
+httpx==0.29.0
+google-genai==3.7.0
+streamlit==1.68.0
+pytest==9.2.0

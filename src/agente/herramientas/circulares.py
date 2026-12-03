@@ -85,11 +85,14 @@ def circular_vigente(ctx: Contexto, tema: str, fecha: str | None = None, servici
     if tema not in temas(ctx.corpus.reglas):
         return ResultadoHerramienta(estado="aclaracion", mensaje=f"No conozco el tema de circular «{tema}».",
                                     opciones=temas(ctx.corpus.reglas))
+    if tema == "ejecutivos_cuenta":
+        # la tabla trae a todos los clientes: solo se muestra la fila del cliente consultado (RF-02)
+        return ResultadoHerramienta(estado="aclaracion", mensaje="Los ejecutivos de cuenta se consultan por cliente (herramienta ejecutivo_cuenta).")
     f = _fecha(ctx, fecha)
     res = vigentes(ctx.corpus.reglas, tema, f)
     if res.estado == "sin_vigente":
         return _sin_vigente(ctx, res)
-    evs, notas = [], []
+    evs, notas, correo_nuevo = [], [], None
     for regla in res.reglas:
         lineas = lineas_regla(ctx, regla)
         if servicio and tema == "canales_soporte":
@@ -97,6 +100,9 @@ def circular_vigente(ctx: Contexto, tema: str, fecha: str | None = None, servici
             if servicio not in TIPO_SOPORTE_POR_SERVICIO:
                 notas.append(f"La CI-2025-003 no tiene un correo propio para «{servicio}»; se muestra el soporte técnico general.")
             lineas = [l for l in lineas if not l.startswith("Tipo de soporte:") or l.startswith(f"Tipo de soporte: {tipo} |")]
+            m = re.search(r"Correo nuevo: (\S+@\S+)", " ".join(lineas))
+            if m:
+                correo_nuevo = m.group(1)
         evs.append(_evidencia_regla(ctx, regla, lineas))
     if res.estado == "conflicto":
         notas.append("Hay más de una circular vigente sobre este tema; se muestran todas y no se decide entre ellas.")
@@ -105,7 +111,7 @@ def circular_vigente(ctx: Contexto, tema: str, fecha: str | None = None, servici
         notas.append(f"Cambio próximo: la {d.regla.circular} {d.motivo}.")
     return ResultadoHerramienta(
         estado="ok", evidencias=evs, notas=notas,
-        datos={"estado_vigencia": res.estado, "circulares": res.circulares, "tema": tema,
+        datos={"estado_vigencia": res.estado, "circulares": res.circulares, "tema": tema, "correo_nuevo": correo_nuevo,
                "descartadas": [{"circular": d.regla.circular, "motivo": d.motivo} for d in res.descartadas]})
 
 

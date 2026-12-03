@@ -258,12 +258,13 @@ _SENSOR = re.compile(r"Sensor (NEV-\d+) sin señal")
 @herramienta(
     "logs_incidentes_activos", "logs",
     "Incidentes activos «ahora»: servicios cuyo último healthcheck está caído sin restablecimiento posterior, con su ticket "
-    "y prioridad, más alertas de sensores de cadena de frío sin señal.",
-    {})
-def logs_incidentes_activos(ctx: Contexto) -> ResultadoHerramienta:
+    "y prioridad, más alertas de sensores de cadena de frío sin señal. `tipo` limita a servicios caídos o a sensores.",
+    {"tipo": {"tipo": "texto", "requerido": False, "enum": ["servicios", "sensores", "todos"],
+              "descripcion": "qué incidentes buscar (defecto: todos)"}})
+def logs_incidentes_activos(ctx: Contexto, tipo: str = "todos") -> ResultadoHerramienta:
     logs = ctx.corpus.logs
     activos, evs, tickets = [], [], {}
-    for s in ctx.corpus.servicios():
+    for s in (ctx.corpus.servicios() if tipo in ("servicios", "todos") else []):
         hcs = [f for f in logs if f.servicio == s and f.tipo_evento == "HEALTHCHECK" and f.dt <= ctx.ahora]
         if not hcs or clase_healthcheck(hcs[-1]) != "caido":
             continue
@@ -289,20 +290,20 @@ def logs_incidentes_activos(ctx: Contexto) -> ResultadoHerramienta:
                              f"filas {seguidos[0].id_log}…{ultimo.id_log} y eventos de sistema",
                              datos={"servicio": s, "healthchecks_caidos_seguidos": len(seguidos), **tickets.get(s, {})}))
     alertas = []
-    for f in logs:
+    for f in (logs if tipo in ("sensores", "todos") else []):
         m = _SENSOR.search(f.mensaje) if f.tipo_evento == "SISTEMA" and f.dt <= ctx.ahora else None
         if m:
             lecturas = [x for x in logs if x.operacion == "leer_temperatura" and m[1] in x.mensaje and x.dt > f.dt]
             if not lecturas:
                 alertas.append({"sensor": m[1], "desde": f"{f.dt:%Y-%m-%d %H:%M:%S}", "servicio": f.servicio})
                 evs.append(evidencia("log", f"Alerta de sensor: {m[1]} sin señal",
-                                     f"El sensor {m[1]} no reporta desde {f.dt:%Y-%m-%d %H:%M:%S} ({f.mensaje}) y no hay lecturas posteriores. "
+                                     f"El sensor {m[1]} no reporta desde {f.dt:%Y-%m-%d %H:%M:%S} ({f.mensaje}); lecturas posteriores a esa hora: {len(lecturas)}. "
                                      "Es una alerta del sensor, no una caída del servicio de cadena de frío.",
-                                     ARCHIVO, f"fila {f.id_log}", datos={"sensor": m[1]}))
+                                     ARCHIVO, f"fila {f.id_log}", datos={"sensor": m[1], "lecturas_posteriores": len(lecturas)}))
     if not evs:
         return ResultadoHerramienta(estado="ok", datos={"servicios": [], "alertas": []},
                                     evidencias=[evidencia("log", "Sin incidentes activos",
-                                                          f"A {ctx.ahora:%Y-%m-%d %H:%M:%S} ningún servicio tiene su último healthcheck caído.",
+                                                          f"A {ctx.ahora:%Y-%m-%d %H:%M:%S} no hay incidentes activos del tipo consultado ({tipo}).",
                                                           ARCHIVO, "healthchecks", datos={"servicios": []})])
     return ResultadoHerramienta(
         estado="ok", evidencias=evs,

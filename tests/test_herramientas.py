@@ -188,7 +188,7 @@ def test_seccion_inexistente_se_rechaza(ctx):
 # ------------------------------------------------------------------ circulares
 CASOS_VIGENCIA = [("canales_soporte", "2026-12-02"), ("horario_mesa_ayuda", "2026-12-02"), ("horario_mesa_ayuda", "2026-12-07"),
                   ("analista_n2_erp_wms", "2026-10-01"), ("analista_n2_erp_wms", "2026-12-02"), ("corte_despacho", "2026-10-01"),
-                  ("corte_despacho", "2026-12-02"), ("ejecutivos_cuenta", "2027-03-01"), ("seguridad_acceso", "2026-11-01"),
+                  ("corte_despacho", "2026-12-02"), ("seguridad_acceso", "2026-11-01"),
                   ("canales_soporte", "2026-06-01"), ("canales_soporte", "2027-09-01")]
 
 
@@ -205,7 +205,7 @@ def test_circular_vigente_igual_al_oraculo(ctx, tema, fecha):
 
 
 def test_circular_vencida_no_muestra_su_contenido_como_vigente(ctx):
-    res = run("circular_vigente", ctx, {"tema": "ejecutivos_cuenta", "fecha": "2027-03-01"})
+    res = run("ejecutivo_cuenta", ctx, {"cliente_id": "CLI-005", "fecha": "2027-03-01"})
     texto = " ".join(e.texto for e in res.evidencias) + (res.mensaje or "")
     assert "Martín Salas" not in texto and "2304" not in texto and "venció el 2027-02-01" in texto
 
@@ -224,6 +224,11 @@ def test_correo_por_servicio(ctx):
     assert "soporte.facturacion@farmatest.example" in t and "soporte.erp@" not in t
     g = run("circular_vigente", ctx, {"tema": "canales_soporte", "servicio": "portal_clientes"})
     assert any("soporte técnico general" in n for n in g.notas)
+
+
+def test_la_tabla_de_ejecutivos_no_se_expone_completa(ctx):
+    res = run("circular_vigente", ctx, {"tema": "ejecutivos_cuenta"})
+    assert res.estado == "aclaracion" and not res.evidencias
 
 
 def test_ejecutivo_solo_de_su_cliente(ctx):
