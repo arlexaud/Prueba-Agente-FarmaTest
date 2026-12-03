@@ -194,24 +194,30 @@ def main() -> None:
                                    nota="Respondo solo con las fuentes cargadas y cito cada dato. Las acciones requieren tu aprobación.",
                                    maximo=agente.config.max_largo_pregunta, disabled=ss.pendiente is not None,
                                    mensajes_usuario=sum(1 for m in ss.mensajes if m["rol"] == "user"), key="chat")
+    pregunta = (envio or {}).get("texto") or ss.cola
+    ss.cola = None
     with zona:
-        st.markdown('<div style="height:10px"></div>', unsafe_allow_html=True)
-        if not ss.mensajes:
+        if not ss.mensajes and not pregunta:
+            st.markdown('<div style="height:10px"></div>', unsafe_allow_html=True)
             inicio(agente)
-        for i, m in enumerate(ss.mensajes):
-            if m["rol"] == "user":
-                st.html(vista.burbuja_usuario(m["texto"]))
-                continue
-            r = Respuesta.model_validate(m["respuesta"])
-            st.html(vista.tarjeta_agente(agente.config.nombre_agente, r, agente.config.avatar_dir))
-            ultima = r
-            if r.opciones and i == len(ss.mensajes) - 1 and ss.pendiente is None:
-                opciones(r, m, i)
-        aprobacion(agente)
-        pregunta = (envio or {}).get("texto") or ss.cola
-        ss.cola = None
-        if pregunta and ss.pendiente is None:
-            procesar(agente, pregunta)
+        else:
+            # La conversación es un panel con desplazamiento propio y ANCLADO AL FINAL (ui/assets/app.css: flex column-reverse
+            # en .st-key-conversacion con un único hijo, .st-key-hilo). Lo último —la tarjeta de espera o la respuesta— queda
+            # siempre a la vista junto a la caja, sin JavaScript; si la persona sube a leer, el navegador conserva su posición.
+            with st.container(key="conversacion"):
+                with st.container(key="hilo"):
+                    for i, m in enumerate(ss.mensajes):
+                        if m["rol"] == "user":
+                            st.html(vista.burbuja_usuario(m["texto"]))
+                            continue
+                        r = Respuesta.model_validate(m["respuesta"])
+                        st.html(vista.tarjeta_agente(agente.config.nombre_agente, r, agente.config.avatar_dir))
+                        ultima = r
+                        if r.opciones and i == len(ss.mensajes) - 1 and ss.pendiente is None:
+                            opciones(r, m, i)
+                    aprobacion(agente)
+                    if pregunta and ss.pendiente is None:
+                        procesar(agente, pregunta)
     if der is not None:
         with der:
             if ultima is not None:

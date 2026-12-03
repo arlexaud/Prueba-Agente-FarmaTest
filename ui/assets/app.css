@@ -47,10 +47,24 @@ div[data-testid="stChatInput"] { max-width: 1020px; margin: 0 auto; border-radiu
 .chip-f .f { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 /* el panel «Cómo lo resolví» acompaña el desplazamiento de la conversación */
 [data-testid="stHorizontalBlock"]:has(.panel-aud) { align-items: flex-start; }
-[data-testid="stColumn"]:has(.panel-aud) { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; }
+/* alto máximo = ventana − barra superior y márgenes (90 px): un panel largo no debe hacer desplazar la página (verificado) */
+[data-testid="stColumn"]:has(.panel-aud) { position: sticky; top: 8px; max-height: calc(100vh - 90px); overflow-y: auto; }
 .hero { padding-top: 8px; }
 iframe[title*="controles_faro"] { border: 0; }
 /* caja de chat fija en la parte inferior de la ventana; el degradado evita que el texto pase por detrás sin transición */
+/* Conversación: panel con desplazamiento propio, anclado al final. «column-reverse» con UN solo hijo (.st-key-hilo) deja el
+   orden visual intacto y hace que la posición inicial del desplazamiento sea el final: lo nuevo siempre queda a la vista
+   sin JavaScript. Alto = ventana menos la barra superior (60 px) y la caja de chat con su nota (~150 px). */
+/* El panel y su envoltorio son elementos flexibles: sin min-height 0 y max-height, el alto mínimo automático los estira hasta
+   el alto del contenido y la página vuelve a desplazarse (verificado en el navegador con ui/verificar_scroll.py). */
+[data-testid="stLayoutWrapper"]:has(> .st-key-conversacion), .st-key-conversacion {
+  height: calc(100vh - 215px) !important; max-height: calc(100vh - 215px) !important; min-height: 0 !important; flex: 0 0 auto !important; }
+/* justify-content: flex-start (no «start»): en column-reverse «flex-start» es el FINAL visual; Streamlit pone «start», que
+   pega el contenido arriba y deja lo que desborda en una zona a la que no se puede desplazar (verificado: scrollHeight =
+   clientHeight con el contenido más alto que el panel). */
+.st-key-conversacion { overflow-y: auto !important; display: flex !important; flex-direction: column-reverse !important;
+  justify-content: flex-start !important; padding: 10px 8px 6px 0; scrollbar-gutter: stable; }
+.st-key-conversacion > * { flex: none !important; }
 /* Se fija el ENVOLTORIO (stLayoutWrapper): Streamlit envuelve el contenedor con clave en un elemento del mismo alto, y un
    elemento «sticky» no puede salir de su padre (verificado en el navegador con ui/verificar_scroll.py). */
 [data-testid="stLayoutWrapper"]:has(> .st-key-caja_chat) { position: sticky; bottom: 0; z-index: 20; padding: 18px 0 4px;
