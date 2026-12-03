@@ -12,7 +12,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-url, salida, tam, *preguntas = sys.argv[1:]
+SUBIR = "--subir" in sys.argv      # antes de cada pregunta (desde la 2.ª) la persona sube a leer con la rueda del ratón
+url, salida, tam, *preguntas = [a for a in sys.argv[1:] if not a.startswith("--")]
 ancho, alto = (int(x) for x in tam.split("x"))
 Path(salida).mkdir(parents=True, exist_ok=True)
 fallos = 0
@@ -23,8 +24,11 @@ MEDIR = """(sel) => {
   const main = document.querySelector('[data-testid="stMain"]');
   const ult = [...document.querySelectorAll(sel)].pop();
   if (!panel || !ult) return {error: 'falta el panel o la tarjeta'};
-  const p = panel.getBoundingClientRect(), u = ult.getBoundingClientRect();
-  return {alto_ventana: window.innerHeight, panel: Math.round(p.top) + '..' + Math.round(p.bottom),
+  const p = panel.getBoundingClientRect();
+  // si hay un formulario de aprobación (iframe de ticket dentro del panel), lo último es ese formulario
+  const ticket = [...panel.querySelectorAll('iframe[title*="controles_faro"]')].pop();
+  const u = (ticket || ult).getBoundingClientRect();
+  return {alto_ventana: window.innerHeight, ultimo: ticket ? 'formulario de aprobación' : 'tarjeta', panel: Math.round(p.top) + '..' + Math.round(p.bottom),
           tarjeta: Math.round(u.top) + '..' + Math.round(u.bottom), caja: Math.round(caja.top) + '..' + Math.round(caja.bottom),
           final_visible: u.bottom <= p.bottom + 2 && u.bottom >= p.top,
           caja_visible: caja.top >= 0 && caja.bottom <= window.innerHeight + 2,
@@ -39,6 +43,11 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(3000)
     for i, q in enumerate(preguntas, 1):
         n = pg.locator(".msg-agente:not(.pensando) .card .quien").count()
+        if SUBIR and i > 1:
+            caja_panel = pg.locator(".st-key-conversacion").bounding_box()
+            pg.mouse.move(caja_panel["x"] + caja_panel["width"] / 2, caja_panel["y"] + 80)
+            pg.mouse.wheel(0, -2500)
+            pg.wait_for_timeout(600)
         chat = pg.frame_locator('iframe[title*="controles_faro"]').last
         chat.locator("#t").wait_for(state="visible", timeout=15000)
         chat.locator("#t").fill(q)

@@ -23,10 +23,10 @@ def nuevo(valor: dict | None, clave: str) -> dict | None:
     return valor
 
 
-def chat(*, placeholder: str, nota: str, maximo: int, disabled: bool, mensajes_usuario: int = 0, key: str = "c_chat") -> dict | None:
-    """`mensajes_usuario`: cuántas preguntas hay en la conversación; cuando aumenta, la página baja hasta la última."""
+def chat(*, placeholder: str, nota: str, maximo: int, disabled: bool, mensajes: int = 0, key: str = "c_chat") -> dict | None:
+    """`mensajes`: total de mensajes de la conversación; cuando cambia, el panel vuelve al final (lo último a la vista)."""
     return nuevo(_componente(modo="chat", placeholder=placeholder, nota=nota, maximo=maximo, disabled=disabled,
-                             mensajes_usuario=mensajes_usuario, key=key, default=None), key)
+                             mensajes=mensajes, key=key, default=None), key)
 
 
 def fecha(*, valor: str, ayuda: str, key: str = "c_fecha") -> dict | None:

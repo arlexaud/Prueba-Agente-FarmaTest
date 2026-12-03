@@ -193,7 +193,7 @@ def main() -> None:
             envio = controles.chat(placeholder=f"Escribe tu pregunta para {agente.config.nombre_agente}…",
                                    nota="Respondo solo con las fuentes cargadas y cito cada dato. Las acciones requieren tu aprobación.",
                                    maximo=agente.config.max_largo_pregunta, disabled=ss.pendiente is not None,
-                                   mensajes_usuario=sum(1 for m in ss.mensajes if m["rol"] == "user"), key="chat")
+                                   mensajes=len(ss.mensajes), key="chat")
     pregunta = (envio or {}).get("texto") or ss.cola
     ss.cola = None
     with zona:

@@ -109,6 +109,10 @@
       $("t").placeholder = a.placeholder || "";
       if (a.maximo) $("t").maxLength = a.maximo;
       $("nota").textContent = a.nota || "";
+      if (typeof a.mensajes === "number" && a.mensajes !== ultimoConteo) {
+        ultimoConteo = a.mensajes;
+        irAlFinal();                       // llegó una respuesta (o cualquier mensaje nuevo): se muestra lo último
+      }
     } else if (modo === "fecha") {
       if (!inicializado) { $("f").value = a.valor || ""; inicializado = true; }
       $("fayuda").textContent = a.ayuda || "";
@@ -126,8 +130,24 @@
     if (!texto || $("t").disabled) return;
     valor({ tipo: "chat", texto });
     $("t").value = "";
-    // El desplazamiento lo resuelve el CSS de la conversación (anclada al final): aquí no hace falta JavaScript.
+    irAlFinal();                           // al enviar: se ve la pregunta y luego «Consultando las fuentes…»
   });
+
+  // La conversación está anclada al final por CSS (flex column-reverse en .st-key-conversacion). Eso basta si la persona no
+  // se movió; pero si subió a leer, el navegador conserva esa posición y lo nuevo queda debajo, fuera de la vista
+  // (reproducido con ui/verificar_scroll.py --subir). Como en cualquier chat, al enviar y al llegar un mensaje nuevo se
+  // vuelve al final. En column-reverse el final es scrollTop = 0. Se repite unas veces porque Streamlit pinta los mensajes
+  // después de este componente. Entre mensajes la persona puede desplazarse libremente.
+  let ultimoConteo = null;
+  function irAlFinal() {
+    const bajar = () => {
+      try {
+        const panel = window.parent.document.querySelector(".st-key-conversacion");
+        if (panel) panel.scrollTop = 0;
+      } catch (e) { /* sin acceso al documento: no se desplaza */ }
+    };
+    [0, 120, 400, 900, 1600].forEach((ms) => setTimeout(bajar, ms));
+  }
 
   $("modo-fecha").addEventListener("submit", (ev) => {
     ev.preventDefault();
