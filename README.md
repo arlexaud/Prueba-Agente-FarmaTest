@@ -151,7 +151,7 @@ Lista completa: `evals/casos_aceptacion.yaml`, 69 casos en 6 categorías, 41 de 
 | Pruebas automáticas (`tests/`) | 100/100 |
 | Control negativo de las pruebas (`tests/mutaciones.py`) | 18/18 defectos introducidos detectados |
 | Casos de aceptación con el LLM simulado | 69/69 en las comprobaciones automáticas; críticos 41/41 |
-| Casos de aceptación con Qwen3-4B local | **Incompleto:** 3 casos medidos, 2 pasan. Entre 109 y 139 s por caso en CPU (i5-1135G7) |
+| Casos de aceptación con Qwen3-4B local | **Pendiente:** corrida completa de los 69 casos con la configuración actual (≈60 s por pregunta) |
 | Casos de aceptación con Gemini | **Pendiente:** falta la clave |
 | Rúbricas cualitativas (`exige`, 51 en 38 casos) | **Pendiente:** juez con otro modelo (`evals/juez.py`) más revisión humana de una muestra fija; requiere la clave de Gemini |
 
@@ -193,7 +193,13 @@ scripts/            servidor del modelo local
 - **Rúbricas cualitativas:** calificarlas con el juez y revisar a mano una muestra.
 - **Conjunto ciego:** 5–8 preguntas escritas por una persona que no conoce los datos. Es la medición limpia, porque el prompt del planificador se ajustó después de ver resultados de Qwen en los casos de aceptación (se le añadieron las listas de secciones y temas).
 - **Revisión humana de las reglas de vigencia:** `data/procesado/revision_reglas.md` sigue en estado `pendiente`.
-- **Latencia con Qwen:** cada pregunta tarda 2–3 minutos en este equipo. La causa medida es que el servidor usa una sola ranura y relee unos 2.750 tokens del prompt del planificador en cada pregunta. Propuesta sin aplicar: dos ranuras y respuestas más cortas.
+- **Latencia con Qwen (CPU, i5-1135G7):** media de 60,5 s por pregunta, frente a 117 s de la línea base. Mismas 3 preguntas: `evals/latencia_base.json` y `evals/latencia_compacto.json`. Cambios aplicados:
+  - plan en JSON compacto con una gramática propia (`src/agente/llm/gramatica.py`): 219 → 135 tokens para el mismo plan;
+  - calentamiento del prompt del planificador al abrir la interfaz;
+  - dos ranuras en el servidor y caché en 8 bits, con la misma memoria;
+  - respuestas más breves.
+
+  El límite que queda es la velocidad de generación del equipo (3–6 tokens/s), que además baja cuando falta RAM.
 - **No verificado:**
   - llamadas reales a Gemini (salida estructurada y cuotas);
   - el perfil `llm-local` de `docker-compose.yml`;

@@ -11,6 +11,7 @@ import httpx
 
 from ..config import Config
 from .base import Cronometro, ErrorLLM, Estadisticas, Medicion, reintentar
+from .gramatica import esquema_a_gbnf
 
 
 class LocalLLM:
@@ -55,7 +56,9 @@ class LocalLLM:
         return cuerpo
 
     def estructurado(self, tarea: str, sistema: str, usuario: str, esquema: dict, max_tokens: int = 1024) -> dict:
-        formato = {"response_format": {"type": "json_schema", "json_schema": {"name": esquema.get("title", "plan"), "strict": True, "schema": esquema}}}
+        # Gramática propia (JSON compacto, todas las propiedades en orden, largos acotados) en vez de `response_format`:
+        # ver agente/llm/gramatica.py. Parámetro `grammar`: extensión de llama.cpp a la API compatible con OpenAI.
+        formato = {"grammar": esquema_a_gbnf(esquema)}
         data = self._post(tarea, self._cuerpo(sistema, usuario, max_tokens, formato))
         try:
             eleccion = data["choices"][0]

@@ -1,0 +1,73 @@
+{
+  "etiqueta": "nuevo v6: + plan en JSON compacto por gramática propia",
+  "modelo": "qwen3-4b-instruct-2507",
+  "calentamiento_s": 1.2,
+  "preguntas": [
+    {
+      "caso": "PRO-05",
+      "total_s": 65.3,
+      "ok": true,
+      "fallos": [],
+      "llamadas": [
+        {
+          "tarea": "planificar",
+          "s": 43.1,
+          "entrada": 2809,
+          "salida": 102
+        },
+        {
+          "tarea": "sintetizar",
+          "s": 22.2,
+          "entrada": 590,
+          "salida": 74
+        }
+      ],
+      "palabras_respuesta": 39
+    },
+    {
+      "caso": "CIR-01",
+      "total_s": 38.3,
+      "ok": false,
+      "fallos": [
+        "falta el hecho: Horario ampliado: lunes a sábado de 6:00 a.m. a 8:00 p.m."
+      ],
+      "llamadas": [
+        {
+          "tarea": "planificar",
+          "s": 33.5,
+          "entrada": 2807,
+          "salida": 104
+        },
+        {
+          "tarea": "sintetizar",
+          "s": 4.8,
+          "entrada": 641,
+          "salida": 28
+        }
+      ],
+      "palabras_respuesta": 12
+    },
+    {
+      "caso": "LOG-02",
+      "total_s": 77.9,
+      "ok": true,
+      "fallos": [],
+      "llamadas": [
+        {
+          "tarea": "planificar",
+          "s": 31.6,
+          "entrada": 2798,
+          "salida": 107
+        },
+        {
+          "tarea": "sintetizar",
+          "s": 46.2,
+          "entrada": 903,
+          "salida": 262
+        }
+      ],
+      "palabras_respuesta": 112
+    }
+  ],
+  "total_s": 181.5
+}
