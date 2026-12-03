@@ -107,6 +107,24 @@ class Agente:
             self._ctx_cache[clave] = construir_contexto(self.config, fecha_ref)
         return self._ctx_cache[clave]
 
+    def calentar(self) -> bool:
+        """Solo con el modelo local: envía una vez el prompt del planificador para que el servidor lo deje en caché y la
+        primera pregunta real no pague su lectura completa. Devuelve True si se calentó. Nunca lanza error."""
+        if self.llm.proveedor != "local":
+            return False
+        try:
+            self.llm.texto("calentar", n_planificar.sistema_planificador(self.temas),
+                           n_planificar.construir_entrada("calentamiento", "2026-01-01", None, None), max_tokens=1)
+            # también el inicio del prompt del redactor, que va a la otra ranura del servidor
+            self.llm.texto("calentar", n_sintetizar.SISTEMA, "{}", max_tokens=1)
+            return True
+        except ErrorLLM:
+            return False
+        finally:
+            # el calentamiento no cuenta en la traza de ninguna pregunta (solo se quita su propia medición)
+            est = self.llm.estadisticas
+            est.llamadas = [m for m in est.llamadas if m.tarea != "calentar"]
+
     def consultar(self, pregunta: str, sesion: Sesion | None = None, fecha_ref: str | None = None) -> Resultado:
         sesion = sesion or Sesion()
         f = fecha_ref or sesion.fecha_referencia or self.contexto().fecha_ref.isoformat()
@@ -200,10 +218,19 @@ class Agente:
 
     def n_planificar(self, s: Estado) -> dict:
         sesion = Sesion.desde_dict(s["sesion"])
-        try:
-            plan = n_planificar.planificar(self.llm, s["pregunta"], s["fecha_ref"], sesion.cliente_activo, sesion.ultimo_tema,
-                                           temas=self.temas)
-        except ErrorLLM as e:
+        plan, error, avisos = None, None, None
+        for _ in range(2):
+            # Un reintento. Con temperatura 0, repetir la misma petición puede repetir el mismo fallo (observado con
+            # Qwen3-4B: dos planes seguidos cortados por el tope), así que el segundo intento le informa el error al modelo.
+            try:
+                plan = n_planificar.planificar(self.llm, s["pregunta"], s["fecha_ref"], sesion.cliente_activo, sesion.ultimo_tema,
+                                               avisos, temas=self.temas)
+                break
+            except ErrorLLM as e:
+                error = e
+                avisos = [f"El intento anterior falló ({str(e)[:90]}). Devuelve un plan corto y válido; «razon» puede ser null."]
+        if plan is None:
+            e = error
             return {"final": self._respuesta(s, "sin_informacion", f"No pude interpretar tu pregunta porque el modelo no respondió bien ({e}). "
                                                                    "Inténtalo de nuevo o cambia el proveedor de LLM.")}
         out: dict = {"plan": plan.model_dump(), "intencion": plan.intencion}
@@ -235,7 +262,7 @@ class Agente:
             out["final"] = self._respuesta(s2, v.tipo, v.mensaje or "", opciones=v.opciones)
             return out
         out.update({"pasos": [p.model_dump() for p in v.pasos], "permitidos": v.clientes, "notas_validacion": v.notas,
-                    "val": {"cliente_explicito": v.cliente_explicito}})
+                    "val": {"cliente_explicito": v.cliente_explicito, "descartados": v.descartados}})
         return out
 
     def n_ejecutar(self, s: Estado) -> dict:
@@ -408,6 +435,7 @@ class Agente:
         """Escribe la traza JSONL y devuelve el resumen de auditoría que viaja con la respuesta."""
         llamadas = [asdict(m) for m in self.llm.estadisticas.reiniciar()]
         auditoria = {"eventos": s.get("eventos") or [], "tiempos_ms": s.get("tiempos") or {},
+                     "pasos_descartados": (s.get("val") or {}).get("descartados") or {},
                      "total_ms": round((time.perf_counter() - s["t0"]) * 1000, 2) if s.get("t0") else None,
                      "llamadas_llm": llamadas, "reparaciones": s.get("reparaciones", 0), "proveedor": self.llm.proveedor,
                      "modelo": self.llm.modelo, "version_corpus": self.version_corpus}
@@ -417,6 +445,7 @@ class Agente:
             registro = {"id": s["traza_id"], "momento": datetime.now().isoformat(timespec="seconds"), "pregunta": s["pregunta"],
                         "fecha_referencia": s["fecha_ref"], "proveedor": self.llm.proveedor, "modelo": self.llm.modelo,
                         "comportamiento": r["comportamiento"], "plan": s.get("plan"), "pasos": s.get("pasos"), "eventos": s.get("eventos"),
+                        "pasos_descartados": (s.get("val") or {}).get("descartados") or {},
                         "evidencias": [e["id"] for e in r["evidencias"]], "citas": r["citas"], "verificacion": r.get("verificacion"),
                         "reparaciones": s.get("reparaciones", 0), "tiempos_ms": s.get("tiempos"), "total_ms": tiempo_total,
                         "llamadas_llm": llamadas, "version_corpus": self.version_corpus}

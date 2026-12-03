@@ -58,8 +58,18 @@ class LocalLLM:
         formato = {"response_format": {"type": "json_schema", "json_schema": {"name": esquema.get("title", "plan"), "strict": True, "schema": esquema}}}
         data = self._post(tarea, self._cuerpo(sistema, usuario, max_tokens, formato))
         try:
-            return json.loads(data["choices"][0]["message"]["content"])
-        except (KeyError, IndexError, json.JSONDecodeError) as e:
+            eleccion = data["choices"][0]
+        except (KeyError, IndexError) as e:
+            raise ErrorLLM("el modelo local no devolvió ninguna respuesta") from e
+        if eleccion.get("finish_reason") == "length":
+            # Observado con Qwen3-4B en el planificador: el plan llega al tope sin cerrar el JSON (no reproducido con la misma
+            # petición enviada aparte). Se informa con el inicio y el final del texto para poder diagnosticarlo en la traza.
+            txt = (eleccion.get("message") or {}).get("content") or ""
+            raise ErrorLLM(f"el modelo local agotó el máximo de {max_tokens} tokens sin terminar el JSON "
+                           f"(inicio: {txt[:120]!r} … final: {txt[-120:]!r})")
+        try:
+            return json.loads(eleccion["message"]["content"])
+        except (KeyError, json.JSONDecodeError) as e:
             raise ErrorLLM("el modelo local no devolvió un JSON válido") from e
 
     def texto(self, tarea: str, sistema: str, usuario: str, max_tokens: int = 1024) -> str:

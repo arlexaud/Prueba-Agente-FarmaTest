@@ -26,6 +26,7 @@ class Validacion:
     cliente_explicito: str | None = None                       # cliente nombrado en esta pregunta (si es solo uno)
     notas: list[str] = field(default_factory=list)
     errores: list[str] = field(default_factory=list)
+    descartados: dict[str, list[str]] = field(default_factory=dict)   # pasos del plan que se omitieron y por qué
 
 
 def _lista_clientes(ctx: Contexto) -> list[str]:
@@ -83,19 +84,27 @@ def validar_plan(plan: Plan, pregunta: str, ctx: Contexto, sesion: Sesion) -> Va
         if m.cliente_id not in ids:
             ids.append(m.cliente_id)
 
-    errores: list[str] = []
+    # Pasos con herramienta conocida e id único. Un paso malo NO invalida el plan entero: se descarta y se sigue con los
+    # válidos (medido con Qwen3-4B: un plan con un paso correcto y otro con un tema inventado se rechazaba completo, la
+    # replanificación tampoco lo arreglaba y la respuesta correcta se perdía). Solo si no queda ningún paso válido se
+    # devuelve «invalido» para replanificar. Lo descartado queda en `descartados` (traza).
+    descartados: dict[str, list[str]] = {}
     vistos: set[str] = set()
+    conocidos: list[Paso] = []
     for p in plan.pasos:
         if p.id in vistos:
-            errores.append(f"id de paso repetido: {p.id}")
+            descartados.setdefault(p.id, []).append(f"id de paso repetido: {p.id}")
+            continue
         vistos.add(p.id)
         if p.herramienta not in REGISTRO:
-            errores.append(f"herramienta desconocida: {p.herramienta}")
-    if errores:
-        return Validacion("invalido", errores=errores)
+            descartados.setdefault(p.id, []).append(f"herramienta desconocida: {p.herramienta}")
+            continue
+        conocidos.append(p)
+    if not conocidos:
+        return Validacion("invalido", errores=[e for es in descartados.values() for e in es])
 
     necesita_cliente = any("cliente_id" in REGISTRO[p.herramienta].parametros and REGISTRO[p.herramienta].parametros["cliente_id"].get("requerido")
-                           for p in plan.pasos)
+                           for p in conocidos)
     desconocidas = reg.entidades_desconocidas(pregunta)
     if desconocidas and not ids:
         return Validacion("sin_informacion",
@@ -118,37 +127,41 @@ def validar_plan(plan: Plan, pregunta: str, ctx: Contexto, sesion: Sesion) -> Va
 
     # 3. resolver parámetros paso a paso y expandir por cliente cuando es una comparación
     temas_validos = {r.tema for r in ctx.corpus.reglas}
+    orden = {p.id: i for i, p in enumerate(plan.pasos)}
     resueltos: list[Paso] = []
-    n = 0
-    for idx, p in enumerate(plan.pasos):
+    for p in conocidos:
         h = REGISTRO[p.herramienta]
         crudos = dict(p.parametros)
+        errs: list[str] = []
         usa_cliente = "cliente_id" in h.parametros
         clientes_paso = ids if (usa_cliente and (h.parametros["cliente_id"].get("requerido") or crudos.get("cliente_id"))) else [None]
         if usa_cliente and not clientes_paso:
             clientes_paso = [None]
+        nuevos: list[Paso] = []
         for cid in clientes_paso:
             par: dict = {}
             for k, v in crudos.items():
                 if k == "cliente_id":
-                    continue
+                    continue                      # el cliente lo decide el código (arriba), nunca el plan
                 if k not in h.parametros:
-                    errores.append(f"{p.herramienta}: parámetro desconocido «{k}»")
+                    errs.append(f"{p.herramienta}: parámetro desconocido «{k}»")
                     continue
                 if isinstance(v, str) and (m := REF.match(v)):
-                    ref_idx = next((i for i, q in enumerate(plan.pasos) if q.id == m.group(1)), None)
-                    if ref_idx is None or ref_idx >= idx:
-                        errores.append(f"{p.id}: la referencia «{v}» apunta a un paso inexistente o posterior")
-                        continue
-                    par[k] = v
+                    ref = m.group(1)
+                    if ref not in orden or orden[ref] >= orden[p.id]:
+                        errs.append(f"{p.id}: la referencia «{v}» apunta a un paso inexistente o posterior")
+                    elif ref in descartados:
+                        errs.append(f"{p.id}: depende del paso {ref}, que se descartó")
+                    else:
+                        par[k] = v
                     continue
                 try:
                     par[k] = _coaccionar(h.parametros[k]["tipo"], str(v))
                 except ValueError:
-                    errores.append(f"{p.herramienta}: «{k}» debe ser {h.parametros[k]['tipo']}")
+                    errs.append(f"{p.herramienta}: «{k}» debe ser {h.parametros[k]['tipo']}")
             if cid:
                 par["cliente_id"] = cid
-            # valores fuera de lo permitido (sección o tema inexistente): el plan vuelve al LLM con el error
+            # valores fuera de lo permitido (sección o tema inexistente)
             for k, v in par.items():
                 spec = h.parametros.get(k, {})
                 if isinstance(v, str) and v.startswith("@"):
@@ -156,11 +169,18 @@ def validar_plan(plan: Plan, pregunta: str, ctx: Contexto, sesion: Sesion) -> Va
                 if spec.get("enum"):
                     malos = [x for x in (v if isinstance(v, list) else [v]) if x not in spec["enum"]]
                     if malos:
-                        errores.append(f"{p.herramienta}: «{k}» tiene valores no permitidos {malos}; permitidos: {spec['enum']}")
+                        errs.append(f"{p.herramienta}: «{k}» tiene valores no permitidos {malos}; permitidos: {spec['enum']}")
                 if k == "tema" and v not in temas_validos:
-                    errores.append(f"{p.herramienta}: el tema «{v}» no existe; temas válidos: {sorted(temas_validos)}")
-            n += 1
-            resueltos.append(Paso(id=p.id if len(clientes_paso) == 1 else f"{p.id}_{cid}", herramienta=p.herramienta, parametros=par))
-    if errores:
-        return Validacion("invalido", errores=errores)
-    return Validacion("ok", pasos=resueltos, clientes=[c for c in ids] if necesita_cliente else ids, cliente_explicito=cliente_explicito, notas=notas)
+                    errs.append(f"{p.herramienta}: el tema «{v}» no existe; temas válidos: {sorted(temas_validos)}")
+            # un parámetro obligatorio que falta NO descarta el paso: la herramienta responde con una aclaración específica
+            nuevos.append(Paso(id=p.id if len(clientes_paso) == 1 else f"{p.id}_{cid}", herramienta=p.herramienta, parametros=par))
+        if errs:
+            descartados[p.id] = list(dict.fromkeys(errs))
+            continue
+        resueltos += nuevos
+    if not resueltos:
+        return Validacion("invalido", errores=[e for es in descartados.values() for e in es])
+    v = Validacion("ok", pasos=resueltos, clientes=list(ids), cliente_explicito=cliente_explicito, notas=notas,
+                   errores=[f"{pid}: {e}" for pid, es in descartados.items() for e in es])
+    v.descartados = descartados
+    return v

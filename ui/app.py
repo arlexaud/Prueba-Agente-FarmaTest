@@ -9,6 +9,7 @@ from __future__ import annotations
 import html
 import re
 import sys
+import threading
 from datetime import date
 from pathlib import Path
 
@@ -41,7 +42,11 @@ st.set_page_config(page_title="Agente FarmaTest", page_icon="🧭", layout="wide
 
 @st.cache_resource(show_spinner="Cargando datos y verificando su integridad…")
 def cargar_agente() -> Agente:
-    return Agente(Config.desde_entorno())
+    agente = Agente(Config.desde_entorno())
+    # Con el modelo local, el prompt del planificador se deja en la caché del servidor en segundo plano: la interfaz
+    # aparece de inmediato y la primera pregunta no paga la lectura completa del prompt. Sin efecto con otros proveedores.
+    threading.Thread(target=agente.calentar, daemon=True, name="calentar-llm").start()
+    return agente
 
 
 def css() -> None:

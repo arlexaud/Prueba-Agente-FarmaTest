@@ -264,6 +264,27 @@ def test_si_el_llm_falla_no_se_inventa_respuesta(cfg, donde):
         assert "2% del valor de la factura" in r.texto and any("LLM falló" in n for n in r.notas)
 
 
+class LLMPlanCortadoUnaVez(SimuladoLLM):
+    """El primer plan se corta (tope de tokens); el reintento sale bien. Reproduce lo observado con Qwen3-4B."""
+    def __init__(self, base):
+        super().__init__(base.clientes, base.servicios, [])
+        self.productos, self.n = base.productos, 0
+
+    def estructurado(self, tarea, sistema, usuario, esquema, max_tokens=1024):
+        if tarea == "planificar":
+            self.n += 1
+            if self.n == 1:
+                raise ErrorLLM("el modelo local agotó el máximo de 450 tokens sin terminar el JSON")
+        return super().estructurado(tarea, sistema, usuario, esquema, max_tokens)
+
+
+def test_plan_cortado_se_reintenta_una_vez(cfg):
+    base = Agente(cfg)
+    llm = LLMPlanCortadoUnaVez(base.llm)
+    r = Agente(cfg, llm=llm).consultar("¿Qué penalidad aplica la Clínica San Rafael si entregamos fuera de la ventana horaria?", Sesion()).respuesta
+    assert r.comportamiento == "respuesta" and "2% del valor de la factura" in r.texto and llm.n == 2
+
+
 class LLMPlanMalo(SimuladoLLM):
     """Primer plan con una herramienta inexistente; el segundo (tras ver los errores) es correcto."""
     def __init__(self, base):
@@ -274,7 +295,7 @@ class LLMPlanMalo(SimuladoLLM):
         if tarea == "planificar":
             self.n += 1
             if not json.loads(usuario)["errores_previos"]:
-                return {"intencion": "consulta", "pasos": [{"id": "p1", "herramienta": "borrar_todo", "parametros": []}]}
+                return {"intencion": "consulta", "cliente_texto": None, "clientes_texto": [], "comparativa": False, "fecha": None, "pasos": [{"id": "p1", "herramienta": "borrar_todo", "parametros": []}], "aclaracion": None}
         return super().estructurado(tarea, sistema, usuario, esquema, max_tokens)
 
 
@@ -288,7 +309,7 @@ def test_plan_invalido_se_replanifica_una_vez(cfg):
 class LLMPlanSiempreMalo(LLMPlanMalo):
     def estructurado(self, tarea, sistema, usuario, esquema, max_tokens=1024):
         if tarea == "planificar":
-            return {"intencion": "consulta", "pasos": [{"id": "p1", "herramienta": "borrar_todo", "parametros": []}]}
+            return {"intencion": "consulta", "cliente_texto": None, "clientes_texto": [], "comparativa": False, "fecha": None, "pasos": [{"id": "p1", "herramienta": "borrar_todo", "parametros": []}], "aclaracion": None}
         return super().estructurado(tarea, sistema, usuario, esquema, max_tokens)
 
 
@@ -391,3 +412,55 @@ def test_cada_consulta_deja_su_traza(agente, cfg):
     for k in ("id", "pregunta", "fecha_referencia", "plan", "eventos", "evidencias", "verificacion", "tiempos_ms", "proveedor", "version_corpus"):
         assert k in t, k
     assert t["verificacion"]["ok"] and t["eventos"][0]["subagente"] == "circulares"
+
+
+# --------------------------------------------------------------------------- esquema del plan
+def test_esquema_del_plan_sin_texto_libre_y_con_todo_obligatorio():
+    """Regresión de lo reproducido con Qwen3-4B: un campo opcional de texto libre («razon») le permitía saltarse «pasos»
+    y repetir frases hasta agotar el tope de tokens."""
+    from agente.nodos.planificar import esquema_plan
+    esq = esquema_plan()
+    assert "razon" not in esq["properties"]
+    assert set(esq["required"]) == set(esq["properties"])
+    assert list(esq["properties"])[:6] == ["intencion", "cliente_texto", "clientes_texto", "comparativa", "fecha", "pasos"]
+
+
+# --------------------------------------------------------------------------- pasos inválidos dentro de un plan válido
+class LLMPlanConPasoMalo(SimuladoLLM):
+    """Reproduce el plan medido con Qwen3-4B para PRO-05: un paso correcto y otro con un tema de circular inventado."""
+    def __init__(self, base):
+        super().__init__(base.clientes, base.servicios, [])
+        self.productos, self.planes = base.productos, 0
+
+    def estructurado(self, tarea, sistema, usuario, esquema, max_tokens=1024):
+        if tarea == "planificar":
+            self.planes += 1
+            return {"intencion": "consulta", "cliente_texto": None, "clientes_texto": [], "comparativa": False, "fecha": "2026-12-02",
+                    "pasos": [{"id": "p1", "herramienta": "protocolo_consultar",
+                               "parametros": [{"nombre": "cliente_id", "valor": "@p1.cliente_texto"}, {"nombre": "secciones", "valor": "penalidades"}]},
+                              {"id": "p2", "herramienta": "circular_vigente",
+                               "parametros": [{"nombre": "tema", "valor": "penalidades"}, {"nombre": "fecha", "valor": "@p2.fecha"}]}],
+                    "aclaracion": None}
+        return super().estructurado(tarea, sistema, usuario, esquema, max_tokens)
+
+
+def test_un_paso_invalido_se_descarta_sin_perder_el_valido(cfg):
+    base = Agente(cfg)
+    llm = LLMPlanConPasoMalo(base.llm)
+    r = Agente(cfg, llm=llm).consultar("¿Qué multa hay por retrasarse en una entrega al Hospital Universitario del Norte?", Sesion()).respuesta
+    assert r.comportamiento == "respuesta" and "0,5%" in r.texto and r.verificacion.ok
+    assert llm.planes == 1                                     # no gasta una replanificación
+    assert {e.cliente_id for e in r.evidencias} == {"CLI-003"}  # el cliente lo resolvió el código, no «@p1.cliente_texto»
+    motivos = " ".join(r.auditoria["pasos_descartados"]["p2"])
+    assert "«penalidades» no existe" in motivos and "@p2.fecha" in motivos     # tema inventado y autorreferencia
+
+
+def test_paso_que_depende_de_uno_descartado_tambien_se_descarta(config):
+    from agente.modelos import Plan
+    from agente.nodos.validar import validar_plan
+    ctx = construir_contexto(config, "2026-12-02")
+    plan = Plan(intencion="consulta", pasos=[Paso(id="p1", herramienta="circular_vigente", parametros={"tema": "inventado"}),
+                                            Paso(id="p2", herramienta="circular_vigente", parametros={"tema": "canales_soporte", "servicio": "@p1.servicio"}),
+                                            Paso(id="p3", herramienta="logs_incidentes_activos", parametros={})])
+    v = validar_plan(plan, "¿hay incidentes?", ctx, Sesion())
+    assert v.tipo == "ok" and [p.id for p in v.pasos] == ["p3"] and set(v.descartados) == {"p1", "p2"}

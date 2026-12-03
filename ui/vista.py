@@ -135,6 +135,9 @@ def panel_auditoria(r: Respuesta) -> str:
         h.append(f"<div class='{clase}'><span class='n'>{html.escape(str(e['paso']))}</span> · sub-agente <b>{html.escape(e['subagente'])}</b> "
                  f"({html.escape(e['implementacion'])}){marca}<br><span class='h'>{html.escape(e['herramienta'])}({html.escape(str(e['parametros']))})</span><br>"
                  f"{html.escape(e['estado'])} · {e['ms']} ms</div>")
+    for pid, errs in (a.get("pasos_descartados") or {}).items():
+        h.append(f"<div class='aud-paso' style='border-color:var(--warn-line);background:var(--warn-bg)'><span class='n'>{html.escape(pid)}</span> · "
+                 f"descartado por el validador<br><span class='h'>{html.escape('; '.join(errs))[:300]}</span></div>")
     if r.verificacion:
         h.append("<div class='aud-sec'>Verificación (código, sin LLM)</div>")
         for c in r.verificacion.chequeos:

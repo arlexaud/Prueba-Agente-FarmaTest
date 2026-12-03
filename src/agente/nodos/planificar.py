@@ -14,6 +14,11 @@ from ..llm.base import LLM, ErrorLLM
 from ..modelos import Paso, Plan
 
 
+# Los planes medidos con Qwen3-4B ocupan 70–180 tokens. Un tope de 450 deja margen para planes de 4 pasos y limita a
+# ~1,5 min (en vez de ~5) el costo de una generación desbocada.
+MAX_TOKENS_PLAN = 450
+
+
 class ParametroLLM(BaseModel):
     nombre: str
     valor: str
@@ -26,15 +31,19 @@ class PasoLLM(BaseModel):
 
 
 class PlanLLM(BaseModel):
-    """Esquema que se le exige al LLM (planas y sin diccionarios abiertos, para que lo acepten Gemini y llama.cpp)."""
+    """Esquema que se le exige al LLM (planas y sin diccionarios abiertos, para que lo acepten Gemini y llama.cpp).
+
+    Todos los campos son OBLIGATORIOS y van en este orden (los vacíos se escriben como null, [] o false), y no hay ningún
+    campo de texto libre para «explicar». Motivo, reproducido con Qwen3-4B: con un campo opcional «razon», el modelo se
+    saltaba «pasos» y repetía las mismas frases en «razon» hasta agotar el tope de tokens (plan inválido y ~2 min perdidos).
+    """
     intencion: Literal["consulta", "fuera_de_alcance", "rechazo", "accion"]
-    cliente_texto: str | None = None
-    clientes_texto: list[str] = Field(default_factory=list)
-    comparativa: bool = False
-    fecha: str | None = None
-    pasos: list[PasoLLM] = Field(default_factory=list)
-    aclaracion: str | None = None
-    razon: str | None = None
+    cliente_texto: str | None
+    clientes_texto: list[str]
+    comparativa: bool
+    fecha: str | None
+    pasos: list[PasoLLM]
+    aclaracion: str | None
 
 
 def esquema_plan() -> dict:
@@ -82,7 +91,8 @@ deja pasos vacíos y escribe la pregunta en "aclaracion". No adivines.
 7. Si la pregunta nombra una fecha, pásala en AAAA-MM-DD en "fecha" (aunque no exista en el calendario; el código la valida).
 8. comparativa=true solo si el usuario pide comparar clientes explícitamente.
 9. Si la pregunta no trae tema pero hay "ultimo_tema" y nombra un cliente nuevo, repite ese tema para el cliente nuevo.
-10. Responde SOLO con el JSON del esquema.
+10. Responde SOLO con el JSON del esquema, con todos sus campos (null, [] o false si no aplican). No escribas explicaciones. \
+Los ids de paso son p1, p2, p3…
 
 CATÁLOGO DE HERRAMIENTAS (* = obligatorio)
 {_catalogo_texto()}
@@ -105,11 +115,13 @@ def planificar(llm: LLM, pregunta: str, fecha_ref: str, cliente_activo: str | No
                errores_previos: list[str] | None = None, temas: dict[str, str] | None = None) -> Plan:
     crudo = llm.estructurado("planificar", sistema_planificador(temas),
                              construir_entrada(pregunta, fecha_ref, cliente_activo, ultimo_tema, errores_previos),
-                             esquema_plan(), max_tokens=900)
+                             esquema_plan(), max_tokens=MAX_TOKENS_PLAN)
     try:
         p = PlanLLM.model_validate(crudo)
     except ValidationError as e:
         raise ErrorLLM(f"el plan del LLM no cumple el esquema: {e.errors()[0]['msg']}") from e
     pasos = [Paso(id=x.id, herramienta=x.herramienta, parametros={q.nombre: q.valor for q in x.parametros}) for x in p.pasos]
+    # «razon» no se le pide al LLM; si un proveedor la trae (el simulado la usa para la traza), se conserva solo como dato
+    razon = crudo.get("razon") if isinstance(crudo, dict) else None
     return Plan(intencion=p.intencion, cliente_texto=p.cliente_texto, clientes_texto=p.clientes_texto, comparativa=p.comparativa,
-                fecha=p.fecha, pasos=pasos, aclaracion=p.aclaracion, razon=p.razon)
+                fecha=p.fecha, pasos=pasos, aclaracion=p.aclaracion or None, razon=razon)
