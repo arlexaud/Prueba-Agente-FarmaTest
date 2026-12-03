@@ -1,0 +1,70 @@
+# Filas críticas transcritas A MANO de los documentos originales (texto con fechas ORIGINALES).
+# Sirven de contraste independiente para la tabla que extrae la ingesta (evals/verificar_ingesta.py).
+# Orden: las filas van en el orden del documento. Los espacios se comparan colapsados.
+tablas:
+  - {doc: CI-2025-003, seccion: s1, columnas: [Tipo de soporte, Correo anterior (deja de funcionar), Correo nuevo], filas: [
+      [Soporte técnico general, soporte.ti@farmatest.example, mesadeayuda@farmatest.example],
+      [ERP y WMS, soporte.erp@farmatest.example, soporte.sistemaslogisticos@farmatest.example],
+      [Cadena de frío (data loggers y sensores), No existía, soporte.cadenafrio@farmatest.example],
+      [Facturación electrónica, facturacion@farmatest.example, soporte.facturacion@farmatest.example]]}
+  - {doc: CI-2025-003, seccion: s3, columnas: [Prioridad, Ejemplo, Tiempo de primera respuesta, Tiempo de solución], filas: [
+      [Crítica, "Caída del WMS, falla de sensores de cadena de frío", 15 minutos, 4 horas],
+      [Alta, Usuario no puede facturar, 1 hora, 8 horas],
+      [Media, Error en reporte, 4 horas, 2 días hábiles],
+      [Baja, Solicitud de software o accesos, 1 día hábil, 5 días hábiles]]}
+  - {doc: CI-2024-015, seccion: equipo, columnas: [Nombre, Rol, Cobertura, Extensión], filas: [
+      [Ing. Natalia Cárdenas, Líder de Soporte Técnico, Nacional, "4501"],
+      [Julián Moreno, Analista de soporte N1, Región Centro, "4502"],
+      [Sofía Arango, Analista de soporte N1, Región Occidente, "4503"],
+      [Kevin Castro, Analista de soporte N2 (ERP y WMS), Nacional, "4504"],
+      [Luis Fernando Ospina, Analista de soporte N1, Región Norte, "4505"]]}
+  - {doc: CI-2025-010, seccion: s4, columnas: [Código cliente, Cliente, Ejecutivo de cuenta, Extensión], filas: [
+      [CLI-001, Clínica San Rafael, Paula Rojas, "2301"],
+      [CLI-002, Aseguradora de Salud Vida Plena, Tomás Vega, "2302"],
+      [CLI-003, Hospital Universitario del Norte, Elena Quintero, "2303"],
+      [CLI-004, Droguería La Esperanza, Martín Salas, "2304"],
+      [CLI-005, Clínica Santa María del Lago, Martín Salas, "2304"]]}
+  - {doc: CLI-001, seccion: condiciones_entrega, columnas: [Concepto, Lineamiento], filas: [
+      [Horario de recepción, "Lunes a viernes de 6:00 a.m. a 2:00 p.m. Sábados de 7:00 a.m. a 11:00 a.m. No se recibe domingos ni festivos."],
+      [Punto de recepción, "Muelle de carga No. 2, Farmacia Central (sótano 1)."],
+      [Agendamiento, Obligatorio con mínimo 24 horas de anticipación a través del portal de proveedores del cliente.],
+      [Tiempo máximo de entrega, "48 horas hábiles desde la confirmación de la orden de compra. Pedidos urgentes: 6 horas."],
+      [Pedido mínimo, No aplica pedido mínimo.]]}
+  - {doc: CLI-002, seccion: condiciones_entrega, columnas: [Concepto, Lineamiento], filas: [
+      [Horario de puntos de dispensación, Lunes a sábado de 7:00 a.m. a 7:00 p.m.],
+      [Horario de entrega domiciliaria, Lunes a sábado de 8:00 a.m. a 6:00 p.m.],
+      [Tiempo máximo de entrega, "Dispensación en punto: inmediata. Domicilio: 24 horas (área urbana) y 72 horas (área rural)."],
+      [Pendientes, "Todo medicamento no entregado en el momento genera un 'pendiente' que debe resolverse en máximo 48 horas."],
+      [Pedido mínimo, No aplica (dispensación individual por fórmula).]]}
+  - {doc: CLI-003, seccion: condiciones_entrega, columnas: [Concepto, Lineamiento], filas: [
+      [Horario de recepción, "Martes y jueves de 8:00 a.m. a 12:00 m. Urgencias vitales: 24/7 previa autorización del Subdirector Científico."],
+      [Punto de recepción, "Almacén General de Insumos, puerta 4."],
+      [Agendamiento, "Correo electrónico al almacén con 48 horas de anticipación, adjuntando la remisión."],
+      [Tiempo máximo de entrega, 5 días hábiles desde la notificación de la orden de suministro.],
+      [Pedido mínimo, "Valor mínimo por entrega: COP 3.000.000 (excepto urgencias vitales)."]]}
+  - {doc: CLI-001, seccion: contactos, columnas: [Rol, Nombre, Contacto], filas: [
+      [Jefe de Farmacia Central, Q.F. Laura Méndez Ortiz, "farmacia.central@clinicasanrafael.example - Ext. 2210"],
+      [Recepción técnica, Carlos Rincón, "recepcion.farmacia@clinicasanrafael.example - Ext. 2214"],
+      [Compras, Diana Pulido, compras@clinicasanrafael.example]]}
+  - {doc: CLI-002, seccion: contactos, columnas: [Rol, Nombre, Contacto], filas: [
+      [Interventoría de dispensación, Andrés Gaviria, interventoria.medicamentos@vidaplena.example],
+      [Línea de afiliados, "-", Línea 800-555-0145],
+      [Auditoría farmacéutica, Q.F. Marcela Restrepo, auditoria.farmacia@vidaplena.example]]}
+  - {doc: CLI-003, seccion: contactos, columnas: [Rol, Nombre, Contacto], filas: [
+      [Almacén General, Jorge Barrios, "almacen.insumos@hun.example - Tel. 555-0120 ext. 140"],
+      [Servicio farmacéutico, Q.F. Patricia Lozano, farmacia@hun.example],
+      [Supervisor del contrato, Ing. Ricardo Peña, supervision.contratos@hun.example]]}
+
+# Encabezado de cada protocolo (las fechas son las ORIGINALES; el verificador las desplaza por su cuenta).
+protocolos:
+  CLI-001: {codigo: PROT-ENT-001, version: "3.0", fecha_vigencia: "01/02/2025", reemplaza_a: "PROT-ENT-001 v2.1 (15/06/2024)", id_tributario: TX-900123456}
+  CLI-002: {codigo: PROT-ENT-002, version: "1.4", fecha_vigencia: "10/01/2025", reemplaza_a: "PROT-ENT-002 v1.3", id_tributario: TX-830987654}
+  CLI-003: {codigo: PROT-ENT-003, version: "2.0", fecha_vigencia: "03/03/2025", reemplaza_a: "PROT-ENT-003 v1.0", id_tributario: TX-890456789}
+
+# Encabezado de cada circular (fechas ORIGINALES). `None` = el documento no trae ese campo.
+circulares:
+  CI-2024-015: {fecha_emision: "18/11/2024", fecha_entrada_vigor: "01/12/2024", vigente_hasta: null}
+  CI-2025-003: {fecha_emision: "20/01/2025", fecha_entrada_vigor: "03/02/2025", vigente_hasta: "31/12/2025"}
+  CI-2025-007: {fecha_emision: "05/03/2025", fecha_entrada_vigor: "17/03/2025", vigente_hasta: "30/09/2025"}
+  CI-2025-010: {fecha_emision: "24/03/2025", fecha_entrada_vigor: "01/04/2025", vigente_hasta: "30/06/2025"}
+  CI-2025-012: {fecha_emision: "14/04/2025", fecha_entrada_vigor: null, vigente_hasta: null}

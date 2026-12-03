@@ -219,6 +219,15 @@ _REGLAS = [
     ("farmacovigilancia", "CI-2025-010", "2025-04-01", "2025-06-30", None),
     ("ans", "CI-2025-003", "2025-02-03", "2025-12-31", None),
     ("linea_incidentes_criticos", "CI-2025-003", "2025-02-03", "2025-12-31", None),
+    # Temas añadidos al construir la ingesta (cobertura completa de las secciones de cada circular):
+    ("equipo_soporte", "CI-2024-015", "2024-12-01", None, "CI-2025-012"),
+    ("equipo_soporte", "CI-2025-012", "2025-04-21", None, None),
+    ("analista_region_norte", "CI-2024-015", "2024-12-01", None, "CI-2025-003"),
+    ("analista_region_norte", "CI-2025-003", "2025-02-03", "2025-12-31", "CI-2025-012"),
+    ("analista_region_norte", "CI-2025-012", "2025-04-21", None, None),
+    ("radicacion_requerimientos", "CI-2024-015", "2024-12-01", None, None),
+    ("uniforme_identificacion", "CI-2025-007", "2025-03-17", "2025-09-30", None),
+    ("precedencia_requisito_mas_exigente", "CI-2025-007", "2025-03-17", "2025-09-30", None),
 ]
 
 
