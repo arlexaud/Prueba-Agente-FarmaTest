@@ -115,7 +115,8 @@ def tarjeta_agente(nombre: str, r: Respuesta, avatar_dir) -> str:
 
 def tarjeta_pensando(nombre: str, avatar_dir, estado: str = "pensando", texto: str = "Consultando las fuentes…") -> str:
     av = img_avatar(avatar_dir, estado, nombre)
-    return (f'<div class="msg-agente"><div class="av">{av}</div><div class="card"><div class="hdr-card"><span class="quien">{html.escape(nombre)}</span>'
+    # clase «pensando»: distingue esta tarjeta provisional de una respuesta (la usan el desplazamiento y las pruebas)
+    return (f'<div class="msg-agente pensando"><div class="av">{av}</div><div class="card"><div class="hdr-card"><span class="quien">{html.escape(nombre)}</span>'
             f'<span class="badge b-gris">{html.escape(texto)}</span></div></div></div>')
 
 

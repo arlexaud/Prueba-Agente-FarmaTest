@@ -130,28 +130,56 @@
     if (!texto || $("t").disabled) return;
     valor({ tipo: "chat", texto });
     $("t").value = "";
-    // la tarjeta «Consultando las fuentes…» aparece justo encima de la caja: se baja hasta el final
-    setTimeout(() => { try { window.frameElement.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) {} }, 400);
+    // Mientras el agente piensa: en cuanto aparece la tarjeta provisional («Consultando las fuentes…», clase «pensando»), se
+    // lleva la pregunta arriba. Bajar solo hasta la caja no bastaba: con la caja fija, la tarjeta quedaba detrás (verificado).
+    let intentos = 0;
+    const esperarTarjeta = () => {
+      let doc;
+      try { doc = window.parent.document; } catch (e) { return; }
+      const tarjeta = doc.querySelector(".msg-agente.pensando");
+      if (tarjeta) {
+        const burbujas = doc.querySelectorAll(".msg-user");
+        const ultima = burbujas[burbujas.length - 1];
+        (ultima ? (ultima.parentElement || ultima) : tarjeta).scrollIntoView({ block: "start", behavior: "smooth" });
+      } else if (++intentos < 80) {
+        setTimeout(esperarTarjeta, 100);
+      }
+    };
+    setTimeout(esperarTarjeta, 150);
   });
 
   // Desplazamiento automático: cuando hay un mensaje nuevo de la persona, se lleva a la vista su ÚLTIMA pregunta (así se ven
   // la pregunta y el comienzo de la respuesta). Solo ocurre cuando cambia el número de mensajes: si la persona subió a leer
   // mensajes anteriores, no se la mueve. El iframe es del mismo origen que la app, por eso puede leer su documento.
   let ultimoConteo = null;
+  // Con un LLM lento, al llegar la respuesta la página todavía muestra la copia provisional de la pregunta (la de la
+  // espera) y Streamlit la reemplaza un instante después: un único desplazamiento queda sobre contenido que luego se
+  // reacomoda (verificado con Qwen: la pregunta quedaba a 582 px de 900). Por eso, durante 3 s se vuelve a alinear cada vez
+  // que la página cambia de tamaño, y se deja de hacerlo en cuanto la persona desplaza por su cuenta.
   function irAUltimaPregunta(esperados) {
-    let intentos = 0;
-    const buscar = () => {
-      let doc;
-      try { doc = window.parent.document; } catch (e) { return; }
+    let doc;
+    try { doc = window.parent.document; } catch (e) { return; }
+    const hasta = Date.now() + 3000;
+    let soltar = false, pendiente = null;
+    const alinear = () => {
+      if (soltar || Date.now() > hasta) return;
       const burbujas = doc.querySelectorAll(".msg-user");
-      if (burbujas.length >= esperados) {
-        const fila = burbujas[burbujas.length - 1].parentElement || burbujas[burbujas.length - 1];
-        fila.scrollIntoView({ block: "start", behavior: "smooth" });
-      } else if (++intentos < 40) {
-        setTimeout(buscar, 100);         // los mensajes pueden pintarse después que este componente
-      }
+      if (burbujas.length < esperados) return;
+      const ultima = burbujas[burbujas.length - 1];
+      (ultima.parentElement || ultima).scrollIntoView({ block: "start", behavior: "auto" });
     };
-    setTimeout(buscar, 120);
+    const programar = () => { clearTimeout(pendiente); pendiente = setTimeout(alinear, 60); };
+    const manual = () => { soltar = true; };
+    ["wheel", "touchmove", "keydown", "mousedown"].forEach((t) => doc.addEventListener(t, manual, { once: true, passive: true }));
+    const objetivo = doc.querySelector('[data-testid="stMain"]') || doc.body;
+    const obs = new ResizeObserver(programar);
+    obs.observe(objetivo);
+    const bloque = doc.querySelector('[data-testid="stMainBlockContainer"]');
+    if (bloque) obs.observe(bloque);
+    const mut = new MutationObserver(programar);
+    mut.observe(objetivo, { childList: true, subtree: true });
+    programar();
+    setTimeout(() => { obs.disconnect(); mut.disconnect(); }, 3100);
   }
   $("modo-fecha").addEventListener("submit", (ev) => {
     ev.preventDefault();
