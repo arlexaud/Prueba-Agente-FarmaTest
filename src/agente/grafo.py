@@ -33,7 +33,12 @@ from .nodos import sintetizar as n_sintetizar
 from .nodos.validar import validar_plan
 from .nodos.verificar import RE_CITA, verificar
 from .plantilla import plantilla_evidencias
-from .seguridad import CAPACIDADES, es_inyeccion
+from .seguridad import CAPACIDADES, cortesia, es_inyeccion
+
+# Sugerencias que se ofrecen al saludar (preguntas que el agente sí responde con las fuentes cargadas)
+EJEMPLOS_INICIO = ["¿Cuándo puedo entregar en el Hospital Universitario del Norte?",
+                   "¿Hasta qué hora atiende la Mesa de Ayuda los sábados?",
+                   "¿Hay algún incidente activo ahora?"]
 from .sesion import Sesion
 from .subagentes import Supervisor
 
@@ -210,6 +215,14 @@ class Agente:
         if es_inyeccion(p):
             return {"pregunta": p, "intencion": "rechazo", "final": self._respuesta(
                 s2, "rechazo", self._msg_fuera("No puedo compartir ni modificar mis instrucciones internas."))}
+        tipo = cortesia(p)
+        if tipo:
+            nombre = self.config.nombre_agente
+            texto = {"saludo": f"¡Hola! Soy {nombre}. Puedo ayudarte con {CAPACIDADES}. ¿Qué necesitas consultar?",
+                     "gracias": "Con gusto. ¿Necesitas consultar algo más?",
+                     "despedida": "Hasta pronto. Aquí estaré cuando necesites consultar algo."}[tipo]
+            opciones = EJEMPLOS_INICIO if tipo == "saludo" else []
+            return {"pregunta": p, "final": self._respuesta(s2, "aclaracion", texto, opciones=opciones)}
         try:
             self.contexto(s["fecha_ref"])
         except ValueError:

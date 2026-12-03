@@ -129,7 +129,9 @@ def opciones(r: Respuesta, m: dict, indice: int) -> None:
         with cols[j % len(cols)]:
             if st.button(op, key=f"op{st.session_state.conversacion}_{indice}_{j}", use_container_width=True):
                 limpia = re.sub(r"\s*\((CLI-\d{3}|MED-\d{4})\)$", "", op)
-                st.session_state.cola = f"{m['pregunta']} — {limpia}"
+                # una opción que ya es una pregunta completa (sugerencias del saludo) se envía tal cual;
+                # una opción corta (un cliente, un producto) completa la pregunta anterior
+                st.session_state.cola = op if op.rstrip().endswith("?") else f"{m['pregunta']} — {limpia}"
                 st.rerun()
 
 
