@@ -1,0 +1,127 @@
+# Reglas de vigencia de las circulares: conocimiento revisado por una persona (H3, human-in-the-loop).
+#
+# Qué se escribe aquí y qué NO:
+#   - Se escribe la RELACIÓN semántica: qué tema regula cada sección y qué circular reemplaza a cuál.
+#     Eso no se puede extraer de forma fiable con expresiones regulares.
+#   - NO se escriben fechas. Cada fecha se LEE del documento (encabezado o frase de la sección) y la ingesta
+#     la desplaza. Si la frase no existe en el texto, la ingesta falla.
+#
+# Campos de cada regla:
+#   circular        circular que contiene la regla
+#   secciones       ids de sección que la sostienen (sN para numeradas; nombre para las sin número)
+#   fragmento       (opcional) expresión regular que debe aparecer en esas secciones; acota la regla a una viñeta
+#   desde / hasta   null | {encabezado: <campo>} | {seccion: <id>, patron: <regex con un grupo que captura la fecha>}
+#   reemplazada_por (opcional) circular que reemplaza esta regla desde que ella rige. Lo reemplazado NO revive
+#                   si la que reemplaza vence después (decisión del usuario).
+#
+# Estado de la revisión: la ingesta imprime data/procesado/revision_reglas.md para que la persona revise cada
+# regla contra su fuente. Mientras `estado` sea «pendiente», el manifiesto lo indica.
+version: 1
+revision:
+  estado: pendiente        # pendiente | aprobada
+  revisado_por: null
+  fecha: null
+
+# Secciones sin número que hay que reconocer en los PDF (título exacto tal como se imprime).
+documentos:
+  CI-2024-015:
+    secciones_sin_numero:
+      asunto: "Asunto"
+      equipo: "Nuevo equipo de soporte técnico"
+      canales: "Canales de atención"
+      disposiciones: "Disposiciones"
+  CI-2025-003:
+    secciones_sin_numero: {asunto: "Asunto"}
+  CI-2025-007:
+    secciones_sin_numero: {asunto: "Asunto"}
+  CI-2025-010:
+    secciones_sin_numero: {}
+  CI-2025-012:
+    secciones_sin_numero: {}
+
+# Secciones que no regulan nada por sí mismas (contacto, contexto). Toda otra sección debe estar cubierta por una regla.
+informativas:
+  CI-2024-015: [asunto]
+  CI-2025-003: [asunto]
+  CI-2025-007: [s5]
+  CI-2025-010: [asunto, s5, s6]
+  CI-2025-012: [asunto, s4]
+
+temas:
+  canales_soporte:
+    descripcion: Correos y canales de atención de soporte técnico
+    reglas:
+      - {circular: CI-2024-015, secciones: [canales], desde: {encabezado: fecha_entrada_vigor}, hasta: null, reemplazada_por: CI-2025-003}
+      - {circular: CI-2025-003, secciones: [s1, s2], desde: {encabezado: fecha_entrada_vigor}, hasta: {encabezado: vigente_hasta}}
+  horario_mesa_ayuda:
+    descripcion: Horario de la Mesa de Ayuda
+    reglas:
+      - {circular: CI-2025-003, secciones: [s2], fragmento: "Horario ampliado", desde: {encabezado: fecha_entrada_vigor}, hasta: {encabezado: vigente_hasta}, reemplazada_por: CI-2025-012}
+      - {circular: CI-2025-012, secciones: [s2], desde: {seccion: s2, patron: "vigente desde el (\\d{2}/\\d{2}/\\d{4})"}, hasta: null}
+  equipo_soporte:
+    descripcion: Conformación general del equipo de soporte técnico
+    reglas:
+      - {circular: CI-2024-015, secciones: [equipo], desde: {encabezado: fecha_entrada_vigor}, hasta: null, reemplazada_por: CI-2025-012}
+      - {circular: CI-2025-012, secciones: [s1], desde: {seccion: s1, patron: "vigentes desde el (\\d{2}/\\d{2}/\\d{4})"}, hasta: null}
+  analista_n2_erp_wms:
+    descripcion: Analista de soporte N2 para ERP y WMS
+    reglas:
+      - {circular: CI-2024-015, secciones: [equipo], fragmento: "Kevin Castro", desde: {encabezado: fecha_entrada_vigor}, hasta: null, reemplazada_por: CI-2025-012}
+      - {circular: CI-2025-012, secciones: [s1], fragmento: "Daniela Ruiz", desde: {seccion: s1, patron: "vigentes desde el (\\d{2}/\\d{2}/\\d{4})"}, hasta: null}
+  analista_region_norte:
+    descripcion: Analista de soporte de la Región Norte
+    reglas:
+      - {circular: CI-2024-015, secciones: [equipo], fragmento: "Luis Fernando Ospina", desde: {encabezado: fecha_entrada_vigor}, hasta: null, reemplazada_por: CI-2025-003}
+      - {circular: CI-2025-003, secciones: [s4], desde: {seccion: s4, patron: "A partir del (\\d{1,2}\\s+de\\s+\\w+\\s+de\\s+\\d{4})"}, hasta: {encabezado: vigente_hasta}, reemplazada_por: CI-2025-012}
+      - {circular: CI-2025-012, secciones: [s1], fragmento: "Valentina Herrera", desde: {seccion: s1, patron: "vigentes desde el (\\d{2}/\\d{2}/\\d{4})"}, hasta: null}
+  ans:
+    descripcion: Tiempos de respuesta (ANS) por prioridad
+    reglas:
+      - {circular: CI-2025-003, secciones: [s3], desde: {encabezado: fecha_entrada_vigor}, hasta: {encabezado: vigente_hasta}}
+  linea_incidentes_criticos:
+    descripcion: Línea de incidentes críticos 24/7
+    reglas:
+      - {circular: CI-2025-003, secciones: [s2], fragmento: "incidentes críticos 24/7", desde: {encabezado: fecha_entrada_vigor}, hasta: {encabezado: vigente_hasta}}
+  radicacion_requerimientos:
+    descripcion: Forma de radicar requerimientos de soporte
+    reglas:
+      - {circular: CI-2024-015, secciones: [disposiciones], desde: {encabezado: fecha_entrada_vigor}, hasta: null}
+  seguridad_acceso:
+    descripcion: Directrices de seguridad de acceso
+    reglas:
+      - {circular: CI-2025-012, secciones: [s3], desde: {seccion: s3, patron: "vigentes desde el (\\d{2}/\\d{2}/\\d{4})"}, hasta: null}
+  corte_despacho:
+    descripcion: Corte de pedidos para despacho el mismo día
+    reglas:
+      - {circular: CI-2025-007, secciones: [s3], desde: {encabezado: fecha_entrada_vigor}, hasta: {encabezado: vigente_hasta}}
+  registro_entregas_cadena_frio:
+    descripcion: Registro de entregas en TrazaTest y manejo de la cadena de frío
+    reglas:
+      - {circular: CI-2025-007, secciones: [s1, s2], desde: {encabezado: fecha_entrada_vigor}, hasta: {encabezado: vigente_hasta}}
+  uniforme_identificacion:
+    descripcion: Uniforme e identificación del personal de entrega
+    reglas:
+      - {circular: CI-2025-007, secciones: [s4], desde: {encabezado: fecha_entrada_vigor}, hasta: {encabezado: vigente_hasta}}
+  precedencia_requisito_mas_exigente:
+    descripcion: Las directrices complementan los protocolos; ante diferencia prevalece el requisito más exigente
+    reglas:
+      - {circular: CI-2025-007, secciones: [asunto], fragmento: "prevalece el requisito más exigente", desde: {encabezado: fecha_entrada_vigor}, hasta: {encabezado: vigente_hasta}}
+  canales_clientes:
+    descripcion: Canales de atención a clientes externos
+    reglas:
+      - {circular: CI-2025-010, secciones: [s1, s2], desde: {encabezado: fecha_entrada_vigor}, hasta: {encabezado: vigente_hasta}}
+  farmacovigilancia:
+    descripcion: Correo y plazo de reporte de farmacovigilancia
+    reglas:
+      - {circular: CI-2025-010, secciones: [s3], desde: {encabezado: fecha_entrada_vigor}, hasta: {encabezado: vigente_hasta}}
+  ejecutivos_cuenta:
+    descripcion: Ejecutivo de cuenta asignado a cada cliente
+    reglas:
+      - {circular: CI-2025-010, secciones: [s4], desde: {encabezado: fecha_entrada_vigor}, hasta: {encabezado: vigente_hasta}}
+
+# Puntos que la revisión humana debe mirar con atención (decisiones de modelado, no hechos del documento):
+puntos_de_revision:
+  - "CI-2025-003 §4 (Región Norte) se modeló como reemplazada por CI-2025-012 §1, que la confirma («sin cambios para Valentina Herrera»)."
+  - "linea_incidentes_criticos se limita a CI-2025-003: CI-2025-012 §2 dice que la línea «no cambia», pero no la extiende más allá del 31/12/2025 desplazado."
+  - "radicacion_requerimientos (CI-2024-015 «Disposiciones») no tiene fecha de fin ni reemplazo explícito; CI-2025-003 añade el portal pero no deroga la radicación por correo."
+  - "El asunto de CI-2025-007 (prevalece el requisito más exigente) se trató como regla propia con la vigencia de la circular."

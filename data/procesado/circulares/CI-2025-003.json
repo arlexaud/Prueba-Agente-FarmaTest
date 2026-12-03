@@ -1,0 +1,138 @@
+{
+  "archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf",
+  "formato": "pdf",
+  "titulo": "Circular Interna CI-2025-003: Cambio de correos de soporte especializado y nuevos canales de atención",
+  "encabezado": {
+    "numero": "CI-2025-003",
+    "fecha_emision": "24/08/2026",
+    "fecha_entrada_vigor": "07/09/2026",
+    "vigente_hasta": "04/08/2027",
+    "emitida_por": "Dirección de Tecnología y Sistemas de Información",
+    "dirigida_a": "Todos los colaboradores",
+    "modifica": "Sección 'Canales de atención' de la CI-2024-015"
+  },
+  "secciones": [
+    {
+      "id": "asunto",
+      "numero": null,
+      "titulo": "Asunto",
+      "texto": "Con el fin de mejorar los tiempos de respuesta, a partir del 7 de septiembre de 2026 se implementa la nueva Mesa de Ayuda centralizada. Esta circular reemplaza los canales de atención publicados en la CI-2024-015. El equipo de soporte allí indicado se mantiene, con la novedad descrita en la sección 4. Esta circular es válida hasta el 4 de agosto de 2027, salvo que una circular posterior modifique alguno de sus puntos.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s1",
+      "numero": 1,
+      "titulo": "Nuevos correos de soporte especializado",
+      "texto": "Tipo de soporte: Soporte técnico general | Correo anterior (deja de funcionar): soporte.ti@farmatest.example | Correo nuevo: mesadeayuda@farmatest.example\nTipo de soporte: ERP y WMS | Correo anterior (deja de funcionar): soporte.erp@farmatest.example | Correo nuevo: soporte.sistemaslogisticos@farmatest.example\nTipo de soporte: Cadena de frío (data loggers y sensores) | Correo anterior (deja de funcionar): No existía | Correo nuevo: soporte.cadenafrio@farmatest.example\nTipo de soporte: Facturación electrónica | Correo anterior (deja de funcionar): facturacion@farmatest.example | Correo nuevo: soporte.facturacion@farmatest.example\nLos correos anteriores tendrán respuesta automática de redirección hasta el 2 de octubre de 2026; después de esa fecha serán desactivados.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": [
+        {
+          "columnas": [
+            "Tipo de soporte",
+            "Correo anterior (deja de funcionar)",
+            "Correo nuevo"
+          ],
+          "filas": [
+            {
+              "Tipo de soporte": "Soporte técnico general",
+              "Correo anterior (deja de funcionar)": "soporte.ti@farmatest.example",
+              "Correo nuevo": "mesadeayuda@farmatest.example"
+            },
+            {
+              "Tipo de soporte": "ERP y WMS",
+              "Correo anterior (deja de funcionar)": "soporte.erp@farmatest.example",
+              "Correo nuevo": "soporte.sistemaslogisticos@farmatest.example"
+            },
+            {
+              "Tipo de soporte": "Cadena de frío (data loggers y sensores)",
+              "Correo anterior (deja de funcionar)": "No existía",
+              "Correo nuevo": "soporte.cadenafrio@farmatest.example"
+            },
+            {
+              "Tipo de soporte": "Facturación electrónica",
+              "Correo anterior (deja de funcionar)": "facturacion@farmatest.example",
+              "Correo nuevo": "soporte.facturacion@farmatest.example"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "numero": 2,
+      "titulo": "Nuevos canales de atención",
+      "texto": "- Portal de autogestión de tickets: https://mesadeayuda.farmatest.example (ingreso con usuario de red).\n- Mensajería corporativa de Mesa de Ayuda: 555-0199 (solo mensajes de texto, no llamadas).\n- Extensión telefónica 4500 se mantiene. Horario ampliado: lunes a sábado de 6:00 a.m. a 8:00 p.m.\n- El celular de guardia 555-0101 se reemplaza por la línea de incidentes críticos 24/7: 555-0400.",
+      "vinetas": [
+        "Portal de autogestión de tickets: https://mesadeayuda.farmatest.example (ingreso con usuario de red).",
+        "Mensajería corporativa de Mesa de Ayuda: 555-0199 (solo mensajes de texto, no llamadas).",
+        "Extensión telefónica 4500 se mantiene. Horario ampliado: lunes a sábado de 6:00 a.m. a 8:00 p.m.",
+        "El celular de guardia 555-0101 se reemplaza por la línea de incidentes críticos 24/7: 555-0400."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s3",
+      "numero": 3,
+      "titulo": "Tiempos de respuesta (ANS)",
+      "texto": "Prioridad: Crítica | Ejemplo: Caída del WMS, falla de sensores de cadena de frío | Tiempo de primera respuesta: 15 minutos | Tiempo de solución: 4 horas\nPrioridad: Alta | Ejemplo: Usuario no puede facturar | Tiempo de primera respuesta: 1 hora | Tiempo de solución: 8 horas\nPrioridad: Media | Ejemplo: Error en reporte | Tiempo de primera respuesta: 4 horas | Tiempo de solución: 2 días hábiles\nPrioridad: Baja | Ejemplo: Solicitud de software o accesos | Tiempo de primera respuesta: 1 día hábil | Tiempo de solución: 5 días hábiles",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": [
+        {
+          "columnas": [
+            "Prioridad",
+            "Ejemplo",
+            "Tiempo de primera respuesta",
+            "Tiempo de solución"
+          ],
+          "filas": [
+            {
+              "Prioridad": "Crítica",
+              "Ejemplo": "Caída del WMS, falla de sensores de cadena de frío",
+              "Tiempo de primera respuesta": "15 minutos",
+              "Tiempo de solución": "4 horas"
+            },
+            {
+              "Prioridad": "Alta",
+              "Ejemplo": "Usuario no puede facturar",
+              "Tiempo de primera respuesta": "1 hora",
+              "Tiempo de solución": "8 horas"
+            },
+            {
+              "Prioridad": "Media",
+              "Ejemplo": "Error en reporte",
+              "Tiempo de primera respuesta": "4 horas",
+              "Tiempo de solución": "2 días hábiles"
+            },
+            {
+              "Prioridad": "Baja",
+              "Ejemplo": "Solicitud de software o accesos",
+              "Tiempo de primera respuesta": "1 día hábil",
+              "Tiempo de solución": "5 días hábiles"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "numero": 4,
+      "titulo": "Novedad en el personal de soporte",
+      "texto": "El analista Luis Fernando Ospina (Región Norte) es trasladado al área de Infraestructura. A partir del 7 de septiembre de 2026 la cobertura de la Región Norte la asume Valentina Herrera, extensión 4506.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    }
+  ],
+  "codigo": "CI-2025-003",
+  "sha256_original": "b8aafe0c48574149ca744a5e7ec0fe4f8a341bb6769f8b39cdf33bbc59874bb4",
+  "vigencia": {
+    "emision": "2026-08-24",
+    "entrada_vigor": "2026-09-07",
+    "hasta": "2027-08-04"
+  }
+}

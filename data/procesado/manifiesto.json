@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "desplazamiento_dias": 581,
+  "originales": {
+    "estructurada/logs_aplicaciones.csv": "083d63d3f19ea790ea5e73fb9ddd0f3a5a187a1b775c69e007b28c05aff3da4e",
+    "estructurada/precios_clientes.csv": "695ccbab964ad12cac1b34238264194bd159cab7a0c4ea2e8a480095376a6a0a",
+    "semantica/circulares/CI-2024-015_Actualizacion_equipo_soporte_tecnico.pdf": "2e805e0c94fdab3e67247acee7fe055f4710b9401965a384b33651d5c4d1f025",
+    "semantica/circulares/CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf": "b8aafe0c48574149ca744a5e7ec0fe4f8a341bb6769f8b39cdf33bbc59874bb4",
+    "semantica/circulares/CI-2025-007_Directrices_registro_entregas_y_cadena_frio.pdf": "a9ec8a0d949e1bfd8473249919535e2b17ac0fe573eaf5b54fcd3219ca2a863a",
+    "semantica/circulares/CI-2025-010_Nuevos_canales_atencion_clientes_y_farmacovigilancia.txt": "2edf5ac125e0574ca7fec66ec2b0bf28d5fe62eca05849f9d9146ea925b2b7df",
+    "semantica/circulares/CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt": "008eb7f0bfb374c7f266ce5d765ed055316da0be3329799bc654915d41d26c25",
+    "semantica/protocolos/PROT-ENT-001_CLI-001_Clinica_San_Rafael.pdf": "26b4d9de408fc26599c99ca789f4a66d6ca28821c6975c94a98883d8876aa24e",
+    "semantica/protocolos/PROT-ENT-002_CLI-002_Aseguradora_Vida_Plena.pdf": "e4552db3e0b06bf0f966fe7ed507a3bb6afd81b2b8b63c6c21afeb8ab671b92e",
+    "semantica/protocolos/PROT-ENT-003_CLI-003_Hospital_Universitario_del_Norte.pdf": "aa0b0655be8c5d42706215b6e599842fdd44726fd0c8fdc8e4106964834d2c27"
+  },
+  "procesados": {
+    "circulares/CI-2024-015.json": "032d9955310c6f12b86fc84f1410e053b9f2d4e86455ede9098507fdc1578a6e",
+    "circulares/CI-2025-003.json": "25ccfb9ef96f3b96295cc2608398d2eef951006c662adad0c1f38a0e2d68f14e",
+    "circulares/CI-2025-007.json": "6444e02b9d833adf23954d32e41287e3f24c48dca43fc78aeb4587b32e56dbe7",
+    "circulares/CI-2025-010.json": "5be9d5db877a1f1eed0ad13a847d671f3d07a8c69d809c064cb574a0935416be",
+    "circulares/CI-2025-012.json": "245b2316b79b766b8bbeff9d366cce1c65286d55069cc18057cb292c263be9f9",
+    "clientes.json": "d6447c14f79d52ea5687ee972426148bdeb72045a9a7967ca0cab445d2110b06",
+    "desplazamiento.jsonl": "868a6f00f3e4c1e6123cfa8ae89b13e4ca913787dcd16218b80434b5b676fb7b",
+    "logs.csv": "d134fece4650e8775ebc751488b4678cfae42c949a07e3b0b641bfa70d31deac",
+    "precios.csv": "b5ae03357f93f355e4c15e1b1d8ba2cfcebeed6a24d852f6f799b199221ee6f7",
+    "protocolos/CLI-001.json": "cfff24656b5887d60fa9e2b2c0be4f545d2274ba4ca09166b88d12eeb94881e7",
+    "protocolos/CLI-002.json": "aeb2aa9f2664394650fdabe2a96bb7e5ddacf7e52a4ca447006f6b7d191ec1cb",
+    "protocolos/CLI-003.json": "654046bb9a4b45bc1144c093361acd792afcee9e462567b843b8c429bf8618a5",
+    "reglas_circulares.json": "841b6e2bf38cd48edf496f104b8c5aef000db5f65225e66795a56ade0a96dc2f",
+    "revision_reglas.md": "5c8d564ee31cf033fc21dce265c5d8dcc5c6ee5c36630daf6cb39e810694b517"
+  },
+  "conteos": {
+    "protocolos": 3,
+    "circulares": 5,
+    "reglas": 22,
+    "clientes": 5,
+    "fechas_sustituidas": 30,
+    "fechas_distintas": 27,
+    "precios": {
+      "filas": 39,
+      "clientes": 5,
+      "productos": 25,
+      "advertencias": []
+    },
+    "logs": {
+      "filas": 2211,
+      "desde": "2026-12-01 18:00:00",
+      "hasta": "2026-12-02 17:59:34",
+      "servicios": [
+        "cadena_frio",
+        "erp",
+        "facturacion",
+        "mesa_ayuda",
+        "portal_clientes",
+        "trazatest",
+        "wms"
+      ]
+    }
+  },
+  "revision_reglas": "pendiente"
+}

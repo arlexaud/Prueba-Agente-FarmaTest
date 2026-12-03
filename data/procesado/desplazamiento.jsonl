@@ -1,0 +1,31 @@
+{"archivo": "PROT-ENT-001_CLI-001_Clinica_San_Rafael.pdf", "ubicacion": "encabezado.fecha_vigencia", "original": "01/02/2025", "nuevo": "05/09/2026"}
+{"archivo": "PROT-ENT-001_CLI-001_Clinica_San_Rafael.pdf", "ubicacion": "encabezado.reemplaza_a", "original": "15/06/2024", "nuevo": "17/01/2026"}
+{"archivo": "PROT-ENT-002_CLI-002_Aseguradora_Vida_Plena.pdf", "ubicacion": "encabezado.fecha_vigencia", "original": "10/01/2025", "nuevo": "14/08/2026"}
+{"archivo": "PROT-ENT-003_CLI-003_Hospital_Universitario_del_Norte.pdf", "ubicacion": "encabezado.fecha_vigencia", "original": "03/03/2025", "nuevo": "05/10/2026"}
+{"archivo": "CI-2024-015_Actualizacion_equipo_soporte_tecnico.pdf", "ubicacion": "encabezado.fecha_emision", "original": "18/11/2024", "nuevo": "22/06/2026"}
+{"archivo": "CI-2024-015_Actualizacion_equipo_soporte_tecnico.pdf", "ubicacion": "encabezado.fecha_entrada_vigor", "original": "01/12/2024", "nuevo": "05/07/2026"}
+{"archivo": "CI-2024-015_Actualizacion_equipo_soporte_tecnico.pdf", "ubicacion": "secciones[0].texto", "original": "1 de diciembre de 2024", "nuevo": "5 de julio de 2026"}
+{"archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf", "ubicacion": "encabezado.fecha_emision", "original": "20/01/2025", "nuevo": "24/08/2026"}
+{"archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf", "ubicacion": "encabezado.fecha_entrada_vigor", "original": "03/02/2025", "nuevo": "07/09/2026"}
+{"archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf", "ubicacion": "encabezado.vigente_hasta", "original": "31/12/2025", "nuevo": "04/08/2027"}
+{"archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf", "ubicacion": "secciones[0].texto", "original": "3 de febrero de 2025", "nuevo": "7 de septiembre de 2026"}
+{"archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf", "ubicacion": "secciones[0].texto", "original": "31 de diciembre de 2025", "nuevo": "4 de agosto de 2027"}
+{"archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf", "ubicacion": "secciones[1].texto", "original": "28 de febrero de 2025", "nuevo": "2 de octubre de 2026"}
+{"archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf", "ubicacion": "secciones[4].texto", "original": "3 de febrero de 2025", "nuevo": "7 de septiembre de 2026"}
+{"archivo": "CI-2025-007_Directrices_registro_entregas_y_cadena_frio.pdf", "ubicacion": "encabezado.fecha_emision", "original": "05/03/2025", "nuevo": "07/10/2026"}
+{"archivo": "CI-2025-007_Directrices_registro_entregas_y_cadena_frio.pdf", "ubicacion": "encabezado.fecha_entrada_vigor", "original": "17/03/2025", "nuevo": "19/10/2026"}
+{"archivo": "CI-2025-007_Directrices_registro_entregas_y_cadena_frio.pdf", "ubicacion": "encabezado.vigente_hasta", "original": "30/09/2025", "nuevo": "04/05/2027"}
+{"archivo": "CI-2025-007_Directrices_registro_entregas_y_cadena_frio.pdf", "ubicacion": "secciones[0].texto", "original": "30 de septiembre de 2025", "nuevo": "4 de mayo de 2027"}
+{"archivo": "CI-2025-007_Directrices_registro_entregas_y_cadena_frio.pdf", "ubicacion": "secciones[3].texto", "original": "17 de marzo de 2025", "nuevo": "19 de octubre de 2026"}
+{"archivo": "CI-2025-010_Nuevos_canales_atencion_clientes_y_farmacovigilancia.txt", "ubicacion": "encabezado.fecha_emision", "original": "24/03/2025", "nuevo": "26/10/2026"}
+{"archivo": "CI-2025-010_Nuevos_canales_atencion_clientes_y_farmacovigilancia.txt", "ubicacion": "encabezado.fecha_entrada_vigor", "original": "01/04/2025", "nuevo": "03/11/2026"}
+{"archivo": "CI-2025-010_Nuevos_canales_atencion_clientes_y_farmacovigilancia.txt", "ubicacion": "encabezado.vigente_hasta", "original": "30/06/2025", "nuevo": "01/02/2027"}
+{"archivo": "CI-2025-010_Nuevos_canales_atencion_clientes_y_farmacovigilancia.txt", "ubicacion": "secciones[1].texto", "original": "1 de abril de 2025", "nuevo": "3 de noviembre de 2026"}
+{"archivo": "CI-2025-010_Nuevos_canales_atencion_clientes_y_farmacovigilancia.txt", "ubicacion": "secciones[5].texto", "original": "30 de junio de 2025", "nuevo": "1 de febrero de 2027"}
+{"archivo": "CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt", "ubicacion": "encabezado.fecha_emision", "original": "14/04/2025", "nuevo": "16/11/2026"}
+{"archivo": "CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt", "ubicacion": "secciones[1].titulo", "original": "21/04/2025", "nuevo": "23/11/2026"}
+{"archivo": "CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt", "ubicacion": "secciones[2].titulo", "original": "05/05/2025", "nuevo": "07/12/2026"}
+{"archivo": "CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt", "ubicacion": "secciones[2].texto", "original": "4 de mayo de 2025", "nuevo": "6 de diciembre de 2026"}
+{"archivo": "CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt", "ubicacion": "secciones[2].vinetas[2]", "original": "4 de mayo de 2025", "nuevo": "6 de diciembre de 2026"}
+{"archivo": "CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt", "ubicacion": "secciones[3].titulo", "original": "21/04/2025", "nuevo": "23/11/2026"}
+{"archivo": "logs_aplicaciones.csv", "columna": "fecha_hora", "filas": 2211, "original": "2025-04-29 18:00:00 .. 2025-04-30 17:59:34", "nuevo": "2026-12-01 18:00:00 .. 2026-12-02 17:59:34"}

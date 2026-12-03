@@ -1,0 +1,137 @@
+{
+  "archivo": "CI-2025-010_Nuevos_canales_atencion_clientes_y_farmacovigilancia.txt",
+  "formato": "txt",
+  "titulo": "FarmaTest S.A. CIRCULAR INTERNA CI-2025-010",
+  "encabezado": {
+    "asunto": "Nuevos canales de atención a clientes, correo de farmacovigilancia y asignación de ejecutivos de cuenta",
+    "numero": "CI-2025-010",
+    "fecha_emision": "26/10/2026",
+    "fecha_entrada_vigor": "03/11/2026",
+    "vigente_hasta": "01/02/2027",
+    "emitida_por": "Dirección Comercial y Dirección Técnica",
+    "dirigida_a": "Todos los colaboradores, en especial el equipo comercial, servicio al cliente y químicos farmacéuticos"
+  },
+  "secciones": [
+    {
+      "id": "asunto",
+      "numero": null,
+      "titulo": "Asunto",
+      "texto": "Nuevos canales de atención a clientes, correo de farmacovigilancia y asignación de ejecutivos de cuenta",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s1",
+      "numero": 1,
+      "titulo": "CONTEXTO",
+      "texto": "A partir del 3 de noviembre de 2026 FarmaTest S.A. centraliza la atención de clientes externos en canales oficiales. Desde esa fecha no se deben recibir pedidos ni reclamaciones de clientes en correos o teléfonos personales de los asesores.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s2",
+      "numero": 2,
+      "titulo": "NUEVOS CANALES DE ATENCIÓN A CLIENTES",
+      "texto": "- Línea de Servicio al Cliente: 800-555-0177, lunes a viernes de 7:00 a.m. a 7:00 p.m.\n- Correo único para recepción de pedidos: pedidos@farmatest.example\n- Correo para reclamaciones y devoluciones: servicioalcliente@farmatest.example\n- Chat en el portal de clientes: https://clientes.farmatest.example (lunes a sábado, 8:00 a.m. a 5:00 p.m.)\nLos pedidos recibidos en pedidos@farmatest.example después de las 10:00 a.m. se despachan al día hábil siguiente, según el corte definido en la CI-2025-007.",
+      "vinetas": [
+        "Línea de Servicio al Cliente: 800-555-0177, lunes a viernes de 7:00 a.m. a 7:00 p.m.",
+        "Correo único para recepción de pedidos: pedidos@farmatest.example",
+        "Correo para reclamaciones y devoluciones: servicioalcliente@farmatest.example",
+        "Chat en el portal de clientes: https://clientes.farmatest.example (lunes a sábado, 8:00 a.m. a 5:00 p.m.)"
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s3",
+      "numero": 3,
+      "titulo": "NUEVO CORREO DE SOPORTE ESPECIALIZADO: FARMACOVIGILANCIA",
+      "texto": "Se habilita el correo farmacovigilancia@farmatest.example para reportar sospechas de eventos adversos, errores de medicación y quejas de calidad de producto.\n- Plazo interno de reporte: máximo 24 horas desde que se conoce el evento.\n- Responsable: Q.F. Gabriela Montoya, Coordinadora de Farmacovigilancia, extensión 3205.\n- Este reporte interno es adicional a cualquier reporte que exija el protocolo de entrega del cliente. No lo reemplaza.",
+      "vinetas": [
+        "Plazo interno de reporte: máximo 24 horas desde que se conoce el evento.",
+        "Responsable: Q.F. Gabriela Montoya, Coordinadora de Farmacovigilancia, extensión 3205.",
+        "Este reporte interno es adicional a cualquier reporte que exija el protocolo de entrega del cliente. No lo reemplaza."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s4",
+      "numero": 4,
+      "titulo": "EJECUTIVOS DE CUENTA ASIGNADOS POR CLIENTE",
+      "texto": "Código cliente: CLI-001 | Cliente: Clínica San Rafael | Ejecutivo de cuenta: Paula Rojas | Extensión: 2301\nCódigo cliente: CLI-002 | Cliente: Aseguradora de Salud Vida Plena | Ejecutivo de cuenta: Tomás Vega | Extensión: 2302\nCódigo cliente: CLI-003 | Cliente: Hospital Universitario del Norte | Ejecutivo de cuenta: Elena Quintero | Extensión: 2303\nCódigo cliente: CLI-004 | Cliente: Droguería La Esperanza | Ejecutivo de cuenta: Martín Salas | Extensión: 2304\nCódigo cliente: CLI-005 | Cliente: Clínica Santa María del Lago | Ejecutivo de cuenta: Martín Salas | Extensión: 2304\nLas consultas sobre precios, tarifas y convenios de un cliente se escalan a su ejecutivo de cuenta.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": [
+        {
+          "columnas": [
+            "Código cliente",
+            "Cliente",
+            "Ejecutivo de cuenta",
+            "Extensión"
+          ],
+          "filas": [
+            {
+              "Código cliente": "CLI-001",
+              "Cliente": "Clínica San Rafael",
+              "Ejecutivo de cuenta": "Paula Rojas",
+              "Extensión": "2301"
+            },
+            {
+              "Código cliente": "CLI-002",
+              "Cliente": "Aseguradora de Salud Vida Plena",
+              "Ejecutivo de cuenta": "Tomás Vega",
+              "Extensión": "2302"
+            },
+            {
+              "Código cliente": "CLI-003",
+              "Cliente": "Hospital Universitario del Norte",
+              "Ejecutivo de cuenta": "Elena Quintero",
+              "Extensión": "2303"
+            },
+            {
+              "Código cliente": "CLI-004",
+              "Cliente": "Droguería La Esperanza",
+              "Ejecutivo de cuenta": "Martín Salas",
+              "Extensión": "2304"
+            },
+            {
+              "Código cliente": "CLI-005",
+              "Cliente": "Clínica Santa María del Lago",
+              "Ejecutivo de cuenta": "Martín Salas",
+              "Extensión": "2304"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "numero": 5,
+      "titulo": "VIGENCIA",
+      "texto": "Esta circular es válida hasta el 1 de febrero de 2027. La asignación de ejecutivos de cuenta se revisará al cierre del primer semestre y se comunicará en una nueva circular.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s6",
+      "numero": 6,
+      "titulo": "CONTACTO",
+      "texto": "Dudas sobre esta circular: Dirección Comercial, comercial@farmatest.example, extensión 2300.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    }
+  ],
+  "firmante": "Mónica Duarte Directora Comercial",
+  "codigo": "CI-2025-010",
+  "sha256_original": "2edf5ac125e0574ca7fec66ec2b0bf28d5fe62eca05849f9d9146ea925b2b7df",
+  "vigencia": {
+    "emision": "2026-10-26",
+    "entrada_vigor": "2026-11-03",
+    "hasta": "2027-02-01"
+  }
+}

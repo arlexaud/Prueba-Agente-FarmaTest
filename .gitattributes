@@ -1,3 +1,5 @@
 # Los anexos originales se conservan byte a byte (sin conversión de finales de línea),
 # para que las sumas de data/original/SHA256SUMS.txt coincidan en cualquier equipo.
 data/original/** -text
+# La salida de la ingesta se genera con finales de línea LF y tampoco se convierte, para que los hashes del manifiesto sean estables.
+data/procesado/** -text

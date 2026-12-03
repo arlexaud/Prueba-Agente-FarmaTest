@@ -1,0 +1,4 @@
+# Dependencias de la ingesta y de la verificación (Python 3.12). Se amplía en el paso de construcción.
+pypdf==6.21.4
+PyYAML==6.0.4
+holidays==0.110

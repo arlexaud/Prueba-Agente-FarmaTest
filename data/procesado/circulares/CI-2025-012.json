@@ -1,0 +1,83 @@
+{
+  "archivo": "CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt",
+  "formato": "txt",
+  "titulo": "FarmaTest S.A. CIRCULAR INTERNA CI-2025-012",
+  "encabezado": {
+    "asunto": "Actualización del personal de soporte técnico, horario de la Mesa de Ayuda y directrices de seguridad de acceso",
+    "numero": "CI-2025-012",
+    "fecha_emision": "16/11/2026",
+    "emitida_por": "Dirección de Tecnología y Sistemas de Información",
+    "dirigida_a": "Todos los colaboradores",
+    "modifica": "Equipo de soporte de la CI-2024-015 y horario de la Mesa de Ayuda de la CI-2025-003"
+  },
+  "secciones": [
+    {
+      "id": "asunto",
+      "numero": null,
+      "titulo": "Asunto",
+      "texto": "Actualización del personal de soporte técnico, horario de la Mesa de Ayuda y directrices de seguridad de acceso",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s1",
+      "numero": 1,
+      "titulo": "CAMBIOS EN EL PERSONAL DE SOPORTE (vigentes desde el 23/11/2026)",
+      "texto": "- Kevin Castro deja el cargo de Analista de soporte N2 (ERP y WMS) y asume como Coordinador de Sistemas Logísticos. Conserva la extensión 4504, pero solo atiende escalamientos enviados por la Mesa de Ayuda.\n- Daniela Ruiz se incorpora como nueva Analista de soporte N2 (ERP y WMS), cobertura nacional, extensión 4507.\n- La Ing. Natalia Cárdenas continúa como Líder de Soporte Técnico (ext. 4501).\n- Sin cambios para Julián Moreno (Región Centro, ext. 4502), Sofía Arango (Región Occidente, ext. 4503) y Valentina Herrera (Región Norte, ext. 4506).",
+      "vinetas": [
+        "Kevin Castro deja el cargo de Analista de soporte N2 (ERP y WMS) y asume como Coordinador de Sistemas Logísticos. Conserva la extensión 4504, pero solo atiende escalamientos enviados por la Mesa de Ayuda.",
+        "Daniela Ruiz se incorpora como nueva Analista de soporte N2 (ERP y WMS), cobertura nacional, extensión 4507.",
+        "La Ing. Natalia Cárdenas continúa como Líder de Soporte Técnico (ext. 4501).",
+        "Sin cambios para Julián Moreno (Región Centro, ext. 4502), Sofía Arango (Región Occidente, ext. 4503) y Valentina Herrera (Región Norte, ext. 4506)."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s2",
+      "numero": 2,
+      "titulo": "CAMBIO DE HORARIO DE LA MESA DE AYUDA (vigente desde el 07/12/2026)",
+      "texto": "- Lunes a viernes: se mantiene de 6:00 a.m. a 8:00 p.m.\n- Sábados: pasa a ser de 7:00 a.m. a 1:00 p.m.\n- Hasta el 6 de diciembre de 2026 aplica el horario de la CI-2025-003 (lunes a sábado de 6:00 a.m. a 8:00 p.m.).\n- La línea de incidentes críticos 24/7 (555-0400) no cambia.",
+      "vinetas": [
+        "Lunes a viernes: se mantiene de 6:00 a.m. a 8:00 p.m.",
+        "Sábados: pasa a ser de 7:00 a.m. a 1:00 p.m.",
+        "Hasta el 6 de diciembre de 2026 aplica el horario de la CI-2025-003 (lunes a sábado de 6:00 a.m. a 8:00 p.m.).",
+        "La línea de incidentes críticos 24/7 (555-0400) no cambia."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s3",
+      "numero": 3,
+      "titulo": "DIRECTRICES DE SEGURIDAD DE ACCESO (vigentes desde el 23/11/2026)",
+      "texto": "- La autenticación de doble factor es obligatoria para ingresar al portal de la Mesa de Ayuda, al ERP y al WMS.\n- Las contraseñas de red deben cambiarse cada 90 días y tener mínimo 12 caracteres.\n- Está prohibido compartir usuarios. Las cuentas compartidas detectadas serán bloqueadas sin previo aviso.\n- Solicitudes de desbloqueo de cuenta: portal de la Mesa de Ayuda o mesadeayuda@farmatest.example, con prioridad Alta según los ANS de la CI-2025-003.",
+      "vinetas": [
+        "La autenticación de doble factor es obligatoria para ingresar al portal de la Mesa de Ayuda, al ERP y al WMS.",
+        "Las contraseñas de red deben cambiarse cada 90 días y tener mínimo 12 caracteres.",
+        "Está prohibido compartir usuarios. Las cuentas compartidas detectadas serán bloqueadas sin previo aviso.",
+        "Solicitudes de desbloqueo de cuenta: portal de la Mesa de Ayuda o mesadeayuda@farmatest.example, con prioridad Alta según los ANS de la CI-2025-003."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s4",
+      "numero": 4,
+      "titulo": "CONTACTO",
+      "texto": "Dudas sobre esta circular: mesadeayuda@farmatest.example o extensión 4500.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    }
+  ],
+  "firmante": "Ing. Natalia Cárdenas Líder de Soporte Técnico",
+  "codigo": "CI-2025-012",
+  "sha256_original": "008eb7f0bfb374c7f266ce5d765ed055316da0be3329799bc654915d41d26c25",
+  "vigencia": {
+    "emision": "2026-11-16",
+    "entrada_vigor": null,
+    "hasta": null
+  }
+}

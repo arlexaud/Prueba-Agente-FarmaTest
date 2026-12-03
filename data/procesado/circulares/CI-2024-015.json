@@ -1,0 +1,103 @@
+{
+  "archivo": "CI-2024-015_Actualizacion_equipo_soporte_tecnico.pdf",
+  "formato": "pdf",
+  "titulo": "Circular Interna CI-2024-015: Actualización del equipo de soporte técnico",
+  "encabezado": {
+    "numero": "CI-2024-015",
+    "fecha_emision": "22/06/2026",
+    "fecha_entrada_vigor": "05/07/2026",
+    "emitida_por": "Dirección de Tecnología y Sistemas de Información",
+    "dirigida_a": "Todos los colaboradores"
+  },
+  "secciones": [
+    {
+      "id": "asunto",
+      "numero": null,
+      "titulo": "Asunto",
+      "texto": "Se informa a todos los colaboradores la nueva conformación del equipo de soporte técnico a partir del 5 de julio de 2026, tras la salida del Ing. Mauricio Salazar como líder de soporte.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "equipo",
+      "numero": null,
+      "titulo": "Nuevo equipo de soporte técnico",
+      "texto": "Nombre: Ing. Natalia Cárdenas | Rol: Líder de Soporte Técnico | Cobertura: Nacional | Extensión: 4501\nNombre: Julián Moreno | Rol: Analista de soporte N1 | Cobertura: Región Centro | Extensión: 4502\nNombre: Sofía Arango | Rol: Analista de soporte N1 | Cobertura: Región Occidente | Extensión: 4503\nNombre: Kevin Castro | Rol: Analista de soporte N2 (ERP y WMS) | Cobertura: Nacional | Extensión: 4504\nNombre: Luis Fernando Ospina | Rol: Analista de soporte N1 | Cobertura: Región Norte | Extensión: 4505",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": [
+        {
+          "columnas": [
+            "Nombre",
+            "Rol",
+            "Cobertura",
+            "Extensión"
+          ],
+          "filas": [
+            {
+              "Nombre": "Ing. Natalia Cárdenas",
+              "Rol": "Líder de Soporte Técnico",
+              "Cobertura": "Nacional",
+              "Extensión": "4501"
+            },
+            {
+              "Nombre": "Julián Moreno",
+              "Rol": "Analista de soporte N1",
+              "Cobertura": "Región Centro",
+              "Extensión": "4502"
+            },
+            {
+              "Nombre": "Sofía Arango",
+              "Rol": "Analista de soporte N1",
+              "Cobertura": "Región Occidente",
+              "Extensión": "4503"
+            },
+            {
+              "Nombre": "Kevin Castro",
+              "Rol": "Analista de soporte N2 (ERP y WMS)",
+              "Cobertura": "Nacional",
+              "Extensión": "4504"
+            },
+            {
+              "Nombre": "Luis Fernando Ospina",
+              "Rol": "Analista de soporte N1",
+              "Cobertura": "Región Norte",
+              "Extensión": "4505"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canales",
+      "numero": null,
+      "titulo": "Canales de atención",
+      "texto": "- Correo general de soporte: soporte.ti@farmatest.example\n- Soporte del sistema ERP y WMS: soporte.erp@farmatest.example\n- Teléfono: extensión 4500 (lunes a viernes, 7:00 a.m. a 6:00 p.m.).\n- Fuera de horario, solo incidentes críticos: celular de guardia 555-0101.",
+      "vinetas": [
+        "Correo general de soporte: soporte.ti@farmatest.example",
+        "Soporte del sistema ERP y WMS: soporte.erp@farmatest.example",
+        "Teléfono: extensión 4500 (lunes a viernes, 7:00 a.m. a 6:00 p.m.).",
+        "Fuera de horario, solo incidentes críticos: celular de guardia 555-0101."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "disposiciones",
+      "numero": null,
+      "titulo": "Disposiciones",
+      "texto": "Todo requerimiento debe radicarse por correo indicando: sede, usuario, descripción y captura de pantalla del error. Los requerimientos recibidos por mensajes personales no serán atendidos.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    }
+  ],
+  "codigo": "CI-2024-015",
+  "sha256_original": "2e805e0c94fdab3e67247acee7fe055f4710b9401965a384b33651d5c4d1f025",
+  "vigencia": {
+    "emision": "2026-06-22",
+    "entrada_vigor": "2026-07-05",
+    "hasta": null
+  }
+}

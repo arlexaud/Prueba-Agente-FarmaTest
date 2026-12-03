@@ -1,0 +1,212 @@
+{
+  "archivo": "PROT-ENT-001_CLI-001_Clinica_San_Rafael.pdf",
+  "formato": "pdf",
+  "titulo": "Protocolo de Entrega y Dispensación - Clínica San Rafael",
+  "encabezado": {
+    "codigo": "PROT-ENT-001",
+    "cliente": "Clínica San Rafael (CLI-001) - ID tributario TX-900123456",
+    "version": "3.0",
+    "fecha_vigencia": "05/09/2026",
+    "reemplaza_a": "PROT-ENT-001 v2.1 (17/01/2026)",
+    "responsable": "Coordinación de Operaciones Logísticas - Región Centro"
+  },
+  "secciones": [
+    {
+      "id": "objetivo",
+      "numero": 1,
+      "titulo": "Objetivo",
+      "texto": "Establecer los lineamientos que FarmaTest S.A. debe cumplir para la entrega y dispensación de medicamentos en la Clínica San Rafael, garantizando la trazabilidad, la integridad del producto y el cumplimiento de los acuerdos de nivel de servicio pactados con el cliente.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "alcance",
+      "numero": 2,
+      "titulo": "Alcance",
+      "texto": "Aplica a todos los despachos con destino a la sede principal de la Clínica San Rafael (Avenida Los Cedros 1240, Ciudad Central) y a su sede satélite de urgencias (Calle del Roble 318, Ciudad Central). No aplica a entregas en otras clínicas del mismo grupo empresarial.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "condiciones_entrega",
+      "numero": 3,
+      "titulo": "Ventanas y punto de recepción",
+      "texto": "Horario de recepción: Lunes a viernes de 6:00 a.m. a 2:00 p.m. Sábados de 7:00 a.m. a 11:00 a.m. No se recibe domingos ni festivos.\nPunto de recepción: Muelle de carga No. 2, Farmacia Central (sótano 1).\nAgendamiento: Obligatorio con mínimo 24 horas de anticipación a través del portal de proveedores del cliente.\nTiempo máximo de entrega: 48 horas hábiles desde la confirmación de la orden de compra. Pedidos urgentes: 6 horas.\nPedido mínimo: No aplica pedido mínimo.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": [
+        {
+          "columnas": [
+            "Concepto",
+            "Lineamiento"
+          ],
+          "filas": [
+            {
+              "Concepto": "Horario de recepción",
+              "Lineamiento": "Lunes a viernes de 6:00 a.m. a 2:00 p.m. Sábados de 7:00 a.m. a 11:00 a.m. No se recibe domingos ni festivos."
+            },
+            {
+              "Concepto": "Punto de recepción",
+              "Lineamiento": "Muelle de carga No. 2, Farmacia Central (sótano 1)."
+            },
+            {
+              "Concepto": "Agendamiento",
+              "Lineamiento": "Obligatorio con mínimo 24 horas de anticipación a través del portal de proveedores del cliente."
+            },
+            {
+              "Concepto": "Tiempo máximo de entrega",
+              "Lineamiento": "48 horas hábiles desde la confirmación de la orden de compra. Pedidos urgentes: 6 horas."
+            },
+            {
+              "Concepto": "Pedido mínimo",
+              "Lineamiento": "No aplica pedido mínimo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "documentacion",
+      "numero": 4,
+      "titulo": "Documentación requerida",
+      "texto": "- Factura electrónica con el número de orden de compra (OC) del cliente.\n- Remisión en original y dos (2) copias.\n- Certificado de análisis (CoA) del lote para medicamentos biológicos.\n- Registro de temperatura (data logger) para productos de cadena de frío.\n- Copia del registro sanitario vigente cuando el producto sea de primera entrega.",
+      "vinetas": [
+        "Factura electrónica con el número de orden de compra (OC) del cliente.",
+        "Remisión en original y dos (2) copias.",
+        "Certificado de análisis (CoA) del lote para medicamentos biológicos.",
+        "Registro de temperatura (data logger) para productos de cadena de frío.",
+        "Copia del registro sanitario vigente cuando el producto sea de primera entrega."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "procedimiento",
+      "numero": 5,
+      "titulo": "Procedimiento de entrega",
+      "texto": "1. Confirmar la cita de entrega en el portal de proveedores y registrar placa del vehículo y nombre del conductor.\n2. Presentarse en el muelle No. 2 con 15 minutos de anticipación a la cita.\n3. Entregar la documentación al auxiliar de recepción técnica de Farmacia Central.\n4. Realizar la verificación conjunta (ciega) de cantidades, lotes y fechas de vencimiento.\n5. Para cadena de frío: verificar la temperatura de llegada (rango permitido 2 °C a 8 °C) y entregar el data logger.\n6. Obtener la firma y sello del acta de recepción por parte del Químico Farmacéutico de turno.\n7. Cargar el acta firmada en el sistema de trazabilidad de FarmaTest S.A. dentro de las 4 horas siguientes.",
+      "vinetas": [],
+      "pasos": [
+        {
+          "numero": 1,
+          "texto": "Confirmar la cita de entrega en el portal de proveedores y registrar placa del vehículo y nombre del conductor."
+        },
+        {
+          "numero": 2,
+          "texto": "Presentarse en el muelle No. 2 con 15 minutos de anticipación a la cita."
+        },
+        {
+          "numero": 3,
+          "texto": "Entregar la documentación al auxiliar de recepción técnica de Farmacia Central."
+        },
+        {
+          "numero": 4,
+          "texto": "Realizar la verificación conjunta (ciega) de cantidades, lotes y fechas de vencimiento."
+        },
+        {
+          "numero": 5,
+          "texto": "Para cadena de frío: verificar la temperatura de llegada (rango permitido 2 °C a 8 °C) y entregar el data logger."
+        },
+        {
+          "numero": 6,
+          "texto": "Obtener la firma y sello del acta de recepción por parte del Químico Farmacéutico de turno."
+        },
+        {
+          "numero": 7,
+          "texto": "Cargar el acta firmada en el sistema de trazabilidad de FarmaTest S.A. dentro de las 4 horas siguientes."
+        }
+      ],
+      "tablas": []
+    },
+    {
+      "id": "requisitos_tecnicos",
+      "numero": 6,
+      "titulo": "Requisitos técnicos del producto",
+      "texto": "- Vida útil mínima remanente al momento de la entrega: 12 meses. Excepción: biológicos, mínimo 6 meses.\n- No se aceptan entregas con más de dos (2) lotes por referencia.\n- Los medicamentos de control especial se entregan únicamente al Químico Farmacéutico Director Técnico, en sobre sellado y con el formato CE-03 (Entrega de medicamentos de control especial) diligenciado.",
+      "vinetas": [
+        "Vida útil mínima remanente al momento de la entrega: 12 meses. Excepción: biológicos, mínimo 6 meses.",
+        "No se aceptan entregas con más de dos (2) lotes por referencia.",
+        "Los medicamentos de control especial se entregan únicamente al Químico Farmacéutico Director Técnico, en sobre sellado y con el formato CE-03 (Entrega de medicamentos de control especial) diligenciado."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "devoluciones",
+      "numero": 7,
+      "titulo": "Devoluciones y novedades",
+      "texto": "Las novedades (faltantes, averías, producto fuera de rango de temperatura) deben reportarse al cliente en un plazo máximo de 2 horas. El cliente podrá solicitar devoluciones hasta 5 días calendario después de la recepción. La recogida de la devolución la realiza FarmaTest S.A. en un plazo de 72 horas.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "penalidades",
+      "numero": 8,
+      "titulo": "Penalidades",
+      "texto": "Por cada entrega fuera de la ventana horaria se aplica una penalidad del 2% del valor de la factura. Tres (3) incumplimientos en un mismo mes facultan al cliente para suspender temporalmente las órdenes de compra.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "contactos",
+      "numero": 9,
+      "titulo": "Contactos del cliente",
+      "texto": "Rol: Jefe de Farmacia Central | Nombre: Q.F. Laura Méndez Ortiz | Contacto: farmacia.central@clinicasanrafael.example - Ext. 2210\nRol: Recepción técnica | Nombre: Carlos Rincón | Contacto: recepcion.farmacia@clinicasanrafael.example - Ext. 2214\nRol: Compras | Nombre: Diana Pulido | Contacto: compras@clinicasanrafael.example",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": [
+        {
+          "columnas": [
+            "Rol",
+            "Nombre",
+            "Contacto"
+          ],
+          "filas": [
+            {
+              "Rol": "Jefe de Farmacia Central",
+              "Nombre": "Q.F. Laura Méndez Ortiz",
+              "Contacto": "farmacia.central@clinicasanrafael.example - Ext. 2210"
+            },
+            {
+              "Rol": "Recepción técnica",
+              "Nombre": "Carlos Rincón",
+              "Contacto": "recepcion.farmacia@clinicasanrafael.example - Ext. 2214"
+            },
+            {
+              "Rol": "Compras",
+              "Nombre": "Diana Pulido",
+              "Contacto": "compras@clinicasanrafael.example"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "codigo": "PROT-ENT-001",
+  "cliente_id": "CLI-001",
+  "cliente_nombre": "Clínica San Rafael",
+  "id_tributario": "TX-900123456",
+  "sha256_original": "26b4d9de408fc26599c99ca789f4a66d6ca28821c6975c94a98883d8876aa24e",
+  "vigencia_documento": "2026-09-05",
+  "contactos": [
+    {
+      "Rol": "Jefe de Farmacia Central",
+      "Nombre": "Q.F. Laura Méndez Ortiz",
+      "Contacto": "farmacia.central@clinicasanrafael.example - Ext. 2210"
+    },
+    {
+      "Rol": "Recepción técnica",
+      "Nombre": "Carlos Rincón",
+      "Contacto": "recepcion.farmacia@clinicasanrafael.example - Ext. 2214"
+    },
+    {
+      "Rol": "Compras",
+      "Nombre": "Diana Pulido",
+      "Contacto": "compras@clinicasanrafael.example"
+    }
+  ]
+}

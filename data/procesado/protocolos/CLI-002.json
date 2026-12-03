@@ -1,0 +1,210 @@
+{
+  "archivo": "PROT-ENT-002_CLI-002_Aseguradora_Vida_Plena.pdf",
+  "formato": "pdf",
+  "titulo": "Protocolo de Dispensación y Entrega Domiciliaria - Aseguradora de Salud Vida Plena",
+  "encabezado": {
+    "codigo": "PROT-ENT-002",
+    "cliente": "Aseguradora de Salud Vida Plena (CLI-002) - ID tributario TX-830987654",
+    "version": "1.4",
+    "fecha_vigencia": "14/08/2026",
+    "reemplaza_a": "PROT-ENT-002 v1.3",
+    "responsable": "Gerencia de Dispensación Ambulatoria - Región Occidente"
+  },
+  "secciones": [
+    {
+      "id": "objetivo",
+      "numero": 1,
+      "titulo": "Objetivo",
+      "texto": "Definir los pasos para la dispensación ambulatoria y la entrega domiciliaria de medicamentos a los afiliados de la Aseguradora de Salud Vida Plena, conforme al modelo de atención pactado con el cliente.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "alcance",
+      "numero": 2,
+      "titulo": "Alcance",
+      "texto": "Aplica a la dispensación en los puntos de entrega autorizados de FarmaTest S.A. en el área metropolitana de Puerto Alegre y a la entrega domiciliaria a pacientes crónicos y con movilidad reducida. A diferencia de otros clientes, en este protocolo la entrega final se realiza al paciente afiliado, no a una farmacia institucional.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "condiciones_entrega",
+      "numero": 3,
+      "titulo": "Condiciones de servicio",
+      "texto": "Horario de puntos de dispensación: Lunes a sábado de 7:00 a.m. a 7:00 p.m.\nHorario de entrega domiciliaria: Lunes a sábado de 8:00 a.m. a 6:00 p.m.\nTiempo máximo de entrega: Dispensación en punto: inmediata. Domicilio: 24 horas (área urbana) y 72 horas (área rural).\nPendientes: Todo medicamento no entregado en el momento genera un 'pendiente' que debe resolverse en máximo 48 horas.\nPedido mínimo: No aplica (dispensación individual por fórmula).",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": [
+        {
+          "columnas": [
+            "Concepto",
+            "Lineamiento"
+          ],
+          "filas": [
+            {
+              "Concepto": "Horario de puntos de dispensación",
+              "Lineamiento": "Lunes a sábado de 7:00 a.m. a 7:00 p.m."
+            },
+            {
+              "Concepto": "Horario de entrega domiciliaria",
+              "Lineamiento": "Lunes a sábado de 8:00 a.m. a 6:00 p.m."
+            },
+            {
+              "Concepto": "Tiempo máximo de entrega",
+              "Lineamiento": "Dispensación en punto: inmediata. Domicilio: 24 horas (área urbana) y 72 horas (área rural)."
+            },
+            {
+              "Concepto": "Pendientes",
+              "Lineamiento": "Todo medicamento no entregado en el momento genera un 'pendiente' que debe resolverse en máximo 48 horas."
+            },
+            {
+              "Concepto": "Pedido mínimo",
+              "Lineamiento": "No aplica (dispensación individual por fórmula)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "documentacion",
+      "numero": 4,
+      "titulo": "Documentación requerida al paciente",
+      "texto": "- Fórmula médica vigente (máximo 30 días desde su expedición; para medicamentos de control especial, 15 días).\n- Autorización de servicio emitida por la aseguradora. Para medicamentos de alto costo se exige además el código de autorización especial (CAE).\n- Documento de identidad del afiliado o, si retira un tercero, carta de autorización y copia del documento del afiliado.",
+      "vinetas": [
+        "Fórmula médica vigente (máximo 30 días desde su expedición; para medicamentos de control especial, 15 días).",
+        "Autorización de servicio emitida por la aseguradora. Para medicamentos de alto costo se exige además el código de autorización especial (CAE).",
+        "Documento de identidad del afiliado o, si retira un tercero, carta de autorización y copia del documento del afiliado."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "procedimiento",
+      "numero": 5,
+      "titulo": "Procedimiento de dispensación y entrega",
+      "texto": "1. Validar la identidad del afiliado y su estado 'activo' en el validador de derechos de la aseguradora.\n2. Verificar la fórmula médica y la autorización vigente.\n3. Dispensar únicamente las cantidades autorizadas para un período de 30 días.\n4. Registrar la dispensación en la plataforma de la aseguradora (VP-Dispensa) en tiempo real.\n5. Para entrega domiciliaria: llamar al paciente 1 hora antes de la llegada y confirmar la dirección.\n6. Obtener la firma digital del paciente o tercero autorizado en la app de entrega, junto con foto de evidencia.\n7. Si el paciente no se encuentra, realizar un segundo intento el mismo día; si falla, reprogramar y notificar a la aseguradora.",
+      "vinetas": [],
+      "pasos": [
+        {
+          "numero": 1,
+          "texto": "Validar la identidad del afiliado y su estado 'activo' en el validador de derechos de la aseguradora."
+        },
+        {
+          "numero": 2,
+          "texto": "Verificar la fórmula médica y la autorización vigente."
+        },
+        {
+          "numero": 3,
+          "texto": "Dispensar únicamente las cantidades autorizadas para un período de 30 días."
+        },
+        {
+          "numero": 4,
+          "texto": "Registrar la dispensación en la plataforma de la aseguradora (VP-Dispensa) en tiempo real."
+        },
+        {
+          "numero": 5,
+          "texto": "Para entrega domiciliaria: llamar al paciente 1 hora antes de la llegada y confirmar la dirección."
+        },
+        {
+          "numero": 6,
+          "texto": "Obtener la firma digital del paciente o tercero autorizado en la app de entrega, junto con foto de evidencia."
+        },
+        {
+          "numero": 7,
+          "texto": "Si el paciente no se encuentra, realizar un segundo intento el mismo día; si falla, reprogramar y notificar a la aseguradora."
+        }
+      ],
+      "tablas": []
+    },
+    {
+      "id": "requisitos_tecnicos",
+      "numero": 6,
+      "titulo": "Requisitos técnicos del producto",
+      "texto": "- Vida útil mínima remanente: 6 meses al momento de la dispensación.\n- Insulinas y biológicos se transportan en nevera portátil validada con gel refrigerante (2 °C a 8 °C) y se entrega al paciente un folleto de conservación.\n- Se prohíbe el fraccionamiento de blísteres salvo autorización expresa del Químico Farmacéutico.",
+      "vinetas": [
+        "Vida útil mínima remanente: 6 meses al momento de la dispensación.",
+        "Insulinas y biológicos se transportan en nevera portátil validada con gel refrigerante (2 °C a 8 °C) y se entrega al paciente un folleto de conservación.",
+        "Se prohíbe el fraccionamiento de blísteres salvo autorización expresa del Químico Farmacéutico."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "devoluciones",
+      "numero": 7,
+      "titulo": "Devoluciones y novedades",
+      "texto": "No se aceptan devoluciones de medicamentos por parte de pacientes una vez dispensados, excepto por error de dispensación imputable a FarmaTest S.A., que debe reportarse a la aseguradora en máximo 24 horas mediante el formato de evento adverso FT-EA-02.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "penalidades",
+      "numero": 8,
+      "titulo": "Indicadores y penalidades",
+      "texto": "Indicador de oportunidad: al menos 95% de las fórmulas entregadas completas en el primer contacto. Si el indicador mensual es inferior al 90%, la aseguradora aplicará un descuento del 3% sobre la facturación del mes.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "contactos",
+      "numero": 9,
+      "titulo": "Contactos del cliente",
+      "texto": "Rol: Interventoría de dispensación | Nombre: Andrés Gaviria | Contacto: interventoria.medicamentos@vidaplena.example\nRol: Línea de afiliados | Nombre: - | Contacto: Línea 800-555-0145\nRol: Auditoría farmacéutica | Nombre: Q.F. Marcela Restrepo | Contacto: auditoria.farmacia@vidaplena.example",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": [
+        {
+          "columnas": [
+            "Rol",
+            "Nombre",
+            "Contacto"
+          ],
+          "filas": [
+            {
+              "Rol": "Interventoría de dispensación",
+              "Nombre": "Andrés Gaviria",
+              "Contacto": "interventoria.medicamentos@vidaplena.example"
+            },
+            {
+              "Rol": "Línea de afiliados",
+              "Nombre": "-",
+              "Contacto": "Línea 800-555-0145"
+            },
+            {
+              "Rol": "Auditoría farmacéutica",
+              "Nombre": "Q.F. Marcela Restrepo",
+              "Contacto": "auditoria.farmacia@vidaplena.example"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "codigo": "PROT-ENT-002",
+  "cliente_id": "CLI-002",
+  "cliente_nombre": "Aseguradora de Salud Vida Plena",
+  "id_tributario": "TX-830987654",
+  "sha256_original": "e4552db3e0b06bf0f966fe7ed507a3bb6afd81b2b8b63c6c21afeb8ab671b92e",
+  "vigencia_documento": "2026-08-14",
+  "contactos": [
+    {
+      "Rol": "Interventoría de dispensación",
+      "Nombre": "Andrés Gaviria",
+      "Contacto": "interventoria.medicamentos@vidaplena.example"
+    },
+    {
+      "Rol": "Línea de afiliados",
+      "Nombre": "-",
+      "Contacto": "Línea 800-555-0145"
+    },
+    {
+      "Rol": "Auditoría farmacéutica",
+      "Nombre": "Q.F. Marcela Restrepo",
+      "Contacto": "auditoria.farmacia@vidaplena.example"
+    }
+  ]
+}

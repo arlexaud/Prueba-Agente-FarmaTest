@@ -1,0 +1,85 @@
+{
+  "archivo": "CI-2025-007_Directrices_registro_entregas_y_cadena_frio.pdf",
+  "formato": "pdf",
+  "titulo": "Circular Interna CI-2025-007: Directrices internas para registro de entregas y cadena de frío",
+  "encabezado": {
+    "numero": "CI-2025-007",
+    "fecha_emision": "07/10/2026",
+    "fecha_entrada_vigor": "19/10/2026",
+    "vigente_hasta": "04/05/2027",
+    "emitida_por": "Dirección de Operaciones y Dirección Técnica (Aseguramiento de Calidad)",
+    "dirigida_a": "Conductores, auxiliares logísticos, regentes y químicos farmacéuticos"
+  },
+  "secciones": [
+    {
+      "id": "asunto",
+      "numero": null,
+      "titulo": "Asunto",
+      "texto": "Se establecen directrices internas de obligatorio cumplimiento para el registro de entregas y el manejo de la cadena de frío. Estas directrices complementan, y no reemplazan, los protocolos de entrega específicos de cada cliente. Ante cualquier diferencia, prevalece el requisito más exigente. Estas directrices son válidas hasta el 4 de mayo de 2027. Antes de esa fecha la Dirección de Operaciones evaluará los resultados y emitirá una nueva circular que las renueve o ajuste.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s1",
+      "numero": 1,
+      "titulo": "Registro de entregas en la app TrazaTest",
+      "texto": "- Toda entrega debe registrarse en la app móvil TrazaTest en el momento de la entrega (no al final de la jornada).\n- Campos obligatorios: hora de llegada, hora de salida, nombre de quien recibe, foto del acta firmada y geolocalización.\n- Las entregas no registradas en la app en un plazo de 2 horas se considerarán no conformes para efectos del indicador interno de trazabilidad.\n- La planilla de entrega en papel queda eliminada a partir de la fecha de entrada en vigor.",
+      "vinetas": [
+        "Toda entrega debe registrarse en la app móvil TrazaTest en el momento de la entrega (no al final de la jornada).",
+        "Campos obligatorios: hora de llegada, hora de salida, nombre de quien recibe, foto del acta firmada y geolocalización.",
+        "Las entregas no registradas en la app en un plazo de 2 horas se considerarán no conformes para efectos del indicador interno de trazabilidad.",
+        "La planilla de entrega en papel queda eliminada a partir de la fecha de entrada en vigor."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s2",
+      "numero": 2,
+      "titulo": "Cadena de frío",
+      "texto": "- Las neveras y cajas isotérmicas deben preacondicionarse mínimo 30 minutos antes del cargue.\n- Cada envío refrigerado debe llevar un data logger activado; su número de serie se registra en TrazaTest.\n- Si se detecta una excursión de temperatura (fuera de 2 °C a 8 °C), no entregar el producto, ponerlo en cuarentena y reportar de inmediato a Aseguramiento de Calidad (calidad@farmatest.example) y a soporte.cadenafrio@farmatest.example.",
+      "vinetas": [
+        "Las neveras y cajas isotérmicas deben preacondicionarse mínimo 30 minutos antes del cargue.",
+        "Cada envío refrigerado debe llevar un data logger activado; su número de serie se registra en TrazaTest.",
+        "Si se detecta una excursión de temperatura (fuera de 2 °C a 8 °C), no entregar el producto, ponerlo en cuarentena y reportar de inmediato a Aseguramiento de Calidad (calidad@farmatest.example) y a soporte.cadenafrio@farmatest.example."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s3",
+      "numero": 3,
+      "titulo": "Horario de la bodega y despachos",
+      "texto": "A partir del 19 de octubre de 2026 el corte de pedidos para despacho el mismo día pasa de las 12:00 m. a las 10:00 a.m. en todas las bodegas regionales. Los pedidos recibidos después del corte se despachan al día hábil siguiente.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s4",
+      "numero": 4,
+      "titulo": "Uniforme e identificación",
+      "texto": "Todo el personal de entrega debe portar uniforme corporativo y carné visible. Para clientes que sean hospitales públicos se debe portar además la planilla de seguridad social del mes en curso.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "s5",
+      "numero": 5,
+      "titulo": "Contacto",
+      "texto": "Dudas sobre esta circular: Dirección de Operaciones, operaciones@farmatest.example, extensión 3100.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    }
+  ],
+  "codigo": "CI-2025-007",
+  "sha256_original": "a9ec8a0d949e1bfd8473249919535e2b17ac0fe573eaf5b54fcd3219ca2a863a",
+  "vigencia": {
+    "emision": "2026-10-07",
+    "entrada_vigor": "2026-10-19",
+    "hasta": "2027-05-04"
+  }
+}

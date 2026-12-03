@@ -1,0 +1,68 @@
+[
+  {
+    "id": "CLI-001",
+    "nombre": "Clínica San Rafael",
+    "alias": [
+      "Clínica San Rafael",
+      "San Rafael"
+    ],
+    "id_tributario": "TX-900123456",
+    "dominios_correo": [
+      "clinicasanrafael.example"
+    ],
+    "tiene_protocolo": true,
+    "protocolo": "PROT-ENT-001"
+  },
+  {
+    "id": "CLI-002",
+    "nombre": "Aseguradora de Salud Vida Plena",
+    "alias": [
+      "Aseguradora de Salud Vida Plena",
+      "Vida Plena"
+    ],
+    "id_tributario": "TX-830987654",
+    "dominios_correo": [
+      "vidaplena.example"
+    ],
+    "tiene_protocolo": true,
+    "protocolo": "PROT-ENT-002"
+  },
+  {
+    "id": "CLI-003",
+    "nombre": "Hospital Universitario del Norte",
+    "alias": [
+      "Hospital Universitario del Norte",
+      "Universitario del Norte"
+    ],
+    "id_tributario": "TX-890456789",
+    "dominios_correo": [
+      "hun.example"
+    ],
+    "tiene_protocolo": true,
+    "protocolo": "PROT-ENT-003"
+  },
+  {
+    "id": "CLI-004",
+    "nombre": "Droguería La Esperanza",
+    "alias": [
+      "Droguería La Esperanza",
+      "La Esperanza"
+    ],
+    "id_tributario": null,
+    "dominios_correo": [],
+    "tiene_protocolo": false,
+    "protocolo": null
+  },
+  {
+    "id": "CLI-005",
+    "nombre": "Clínica Santa María del Lago",
+    "alias": [
+      "Clínica Santa María del Lago",
+      "Santa María del Lago"
+    ],
+    "id_tributario": null,
+    "dominios_correo": [],
+    "tiene_protocolo": false,
+    "protocolo": null
+  }
+]

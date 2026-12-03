@@ -1,0 +1,40 @@
+codigo_cliente,nombre_cliente,codigo_producto,nombre_producto,precio_normal_cop,precio_convenio_cop
+CLI-001,Clínica San Rafael,MED-0001,Acetaminofén 500 mg x 100 tabletas,12500,11200
+CLI-001,Clínica San Rafael,MED-0003,Amoxicilina 500 mg x 50 cápsulas,18400,16900
+CLI-001,Clínica San Rafael,MED-0008,Enoxaparina 40 mg x 10 jeringas,215000,189500
+CLI-001,Clínica San Rafael,MED-0009,Insulina glargina 100 UI/mL x 5 plumas,289000,268000
+CLI-001,Clínica San Rafael,MED-0011,Adalimumab 40 mg x 2 jeringas,4850000,4510000
+CLI-001,Clínica San Rafael,MED-0013,Ceftriaxona 1 g x 10 viales,68000,61500
+CLI-001,Clínica San Rafael,MED-0014,Morfina 10 mg/mL x 10 ampollas,52000,49900
+CLI-001,Clínica San Rafael,MED-0018,Dipirona 1 g/2 mL x 10 ampollas,23400,21000
+CLI-001,Clínica San Rafael,MED-0022,Ondansetrón 8 mg/4 mL x 5 ampollas,31600,28400
+CLI-001,Clínica San Rafael,MED-0025,Vancomicina 500 mg vial,29500,26800
+CLI-002,Aseguradora de Salud Vida Plena,MED-0004,Losartán 50 mg x 30 tabletas,8900,7400
+CLI-002,Aseguradora de Salud Vida Plena,MED-0005,Metformina 850 mg x 30 tabletas,7600,6100
+CLI-002,Aseguradora de Salud Vida Plena,MED-0006,Atorvastatina 20 mg x 30 tabletas,24300,20900
+CLI-002,Aseguradora de Salud Vida Plena,MED-0007,Omeprazol 20 mg x 30 cápsulas,6500,5600
+CLI-002,Aseguradora de Salud Vida Plena,MED-0009,Insulina glargina 100 UI/mL x 5 plumas,289000,251000
+CLI-002,Aseguradora de Salud Vida Plena,MED-0010,Insulina asparta 100 UI/mL x 5 plumas,245000,219000
+CLI-002,Aseguradora de Salud Vida Plena,MED-0011,Adalimumab 40 mg x 2 jeringas,4850000,4390000
+CLI-002,Aseguradora de Salud Vida Plena,MED-0015,Clonazepam 2 mg x 30 tabletas,21500,19400
+CLI-002,Aseguradora de Salud Vida Plena,MED-0017,Levotiroxina 100 mcg x 50 tabletas,19700,16800
+CLI-002,Aseguradora de Salud Vida Plena,MED-0020,Sertralina 50 mg x 30 tabletas,27800,23900
+CLI-002,Aseguradora de Salud Vida Plena,MED-0021,Hidroclorotiazida 25 mg x 30 tabletas,4200,3500
+CLI-002,Aseguradora de Salud Vida Plena,MED-0023,Etanercept 50 mg x 4 jeringas,3980000,3610000
+CLI-003,Hospital Universitario del Norte,MED-0003,Amoxicilina 500 mg x 50 cápsulas,18400,15800
+CLI-003,Hospital Universitario del Norte,MED-0008,Enoxaparina 40 mg x 10 jeringas,215000,182000
+CLI-003,Hospital Universitario del Norte,MED-0012,Vacuna influenza tetravalente x 10 jeringas,412000,365000
+CLI-003,Hospital Universitario del Norte,MED-0013,Ceftriaxona 1 g x 10 viales,68000,57900
+CLI-003,Hospital Universitario del Norte,MED-0014,Morfina 10 mg/mL x 10 ampollas,52000,47500
+CLI-003,Hospital Universitario del Norte,MED-0018,Dipirona 1 g/2 mL x 10 ampollas,23400,19800
+CLI-003,Hospital Universitario del Norte,MED-0019,Rituximab 500 mg vial,5320000,4980000
+CLI-003,Hospital Universitario del Norte,MED-0022,Ondansetrón 8 mg/4 mL x 5 ampollas,31600,27100
+CLI-003,Hospital Universitario del Norte,MED-0024,"Suero fisiológico 0,9% bolsa 500 mL",3900,3300
+CLI-003,Hospital Universitario del Norte,MED-0025,Vancomicina 500 mg vial,29500,25400
+CLI-004,Droguería La Esperanza,MED-0001,Acetaminofén 500 mg x 100 tabletas,12500,11900
+CLI-004,Droguería La Esperanza,MED-0002,Ibuprofeno 400 mg x 50 tabletas,9800,9100
+CLI-004,Droguería La Esperanza,MED-0007,Omeprazol 20 mg x 30 cápsulas,6500,5900
+CLI-004,Droguería La Esperanza,MED-0016,Salbutamol inhalador 100 mcg x 200 dosis,15900,14700
+CLI-005,Clínica Santa María del Lago,MED-0012,Vacuna influenza tetravalente x 10 jeringas,412000,389000
+CLI-005,Clínica Santa María del Lago,MED-0019,Rituximab 500 mg vial,5320000,5150000
+CLI-005,Clínica Santa María del Lago,MED-0024,"Suero fisiológico 0,9% bolsa 500 mL",3900,3600

@@ -1,0 +1,213 @@
+{
+  "archivo": "PROT-ENT-003_CLI-003_Hospital_Universitario_del_Norte.pdf",
+  "formato": "pdf",
+  "titulo": "Protocolo de Entrega de Medicamentos - Hospital Universitario del Norte",
+  "encabezado": {
+    "codigo": "PROT-ENT-003",
+    "cliente": "Hospital Universitario del Norte (CLI-003) - ID tributario TX-890456789",
+    "version": "2.0",
+    "fecha_vigencia": "05/10/2026",
+    "reemplaza_a": "PROT-ENT-003 v1.0",
+    "responsable": "Coordinación Regional Norte"
+  },
+  "secciones": [
+    {
+      "id": "objetivo",
+      "numero": 1,
+      "titulo": "Objetivo",
+      "texto": "Establecer el procedimiento de entrega de medicamentos al Hospital Universitario del Norte bajo el contrato de suministro derivado de la licitación pública LP-HUN-2024-018, incluyendo las exigencias propias de un hospital público.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "alcance",
+      "numero": 2,
+      "titulo": "Alcance",
+      "texto": "Aplica a entregas en el Almacén General de Insumos del hospital (Avenida Universitaria 720, Monteclaro). Todas las entregas, incluidas las de cadena de frío, se reciben en este único punto.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "condiciones_entrega",
+      "numero": 3,
+      "titulo": "Ventanas y punto de recepción",
+      "texto": "Horario de recepción: Martes y jueves de 8:00 a.m. a 12:00 m. Urgencias vitales: 24/7 previa autorización del Subdirector Científico.\nPunto de recepción: Almacén General de Insumos, puerta 4.\nAgendamiento: Correo electrónico al almacén con 48 horas de anticipación, adjuntando la remisión.\nTiempo máximo de entrega: 5 días hábiles desde la notificación de la orden de suministro.\nPedido mínimo: Valor mínimo por entrega: COP 3.000.000 (excepto urgencias vitales).",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": [
+        {
+          "columnas": [
+            "Concepto",
+            "Lineamiento"
+          ],
+          "filas": [
+            {
+              "Concepto": "Horario de recepción",
+              "Lineamiento": "Martes y jueves de 8:00 a.m. a 12:00 m. Urgencias vitales: 24/7 previa autorización del Subdirector Científico."
+            },
+            {
+              "Concepto": "Punto de recepción",
+              "Lineamiento": "Almacén General de Insumos, puerta 4."
+            },
+            {
+              "Concepto": "Agendamiento",
+              "Lineamiento": "Correo electrónico al almacén con 48 horas de anticipación, adjuntando la remisión."
+            },
+            {
+              "Concepto": "Tiempo máximo de entrega",
+              "Lineamiento": "5 días hábiles desde la notificación de la orden de suministro."
+            },
+            {
+              "Concepto": "Pedido mínimo",
+              "Lineamiento": "Valor mínimo por entrega: COP 3.000.000 (excepto urgencias vitales)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "documentacion",
+      "numero": 4,
+      "titulo": "Documentación requerida",
+      "texto": "- Factura electrónica con referencia al contrato LP-HUN-2024-018 y al número de orden de suministro.\n- Remisión en original y una (1) copia.\n- Certificado de análisis (CoA) de TODOS los lotes entregados, sin excepción.\n- Certificado de buenas prácticas de almacenamiento y distribución vigente de FarmaTest S.A. (una vez al año o cuando se renueve).\n- Planilla de pago de seguridad social del personal que realiza la entrega (requisito para hospitales públicos).",
+      "vinetas": [
+        "Factura electrónica con referencia al contrato LP-HUN-2024-018 y al número de orden de suministro.",
+        "Remisión en original y una (1) copia.",
+        "Certificado de análisis (CoA) de TODOS los lotes entregados, sin excepción.",
+        "Certificado de buenas prácticas de almacenamiento y distribución vigente de FarmaTest S.A. (una vez al año o cuando se renueve).",
+        "Planilla de pago de seguridad social del personal que realiza la entrega (requisito para hospitales públicos)."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "procedimiento",
+      "numero": 5,
+      "titulo": "Procedimiento de entrega",
+      "texto": "1. Enviar el correo de agendamiento a almacen.insumos@hun.example con 48 horas de anticipación.\n2. Presentarse en la puerta 4 con carné de la empresa y elementos de protección personal.\n3. Entregar documentación al almacenista, quien verifica contra la orden de suministro.\n4. Realizar inspección técnica conjunta con el Químico Farmacéutico del servicio farmacéutico (muestreo del 10% de unidades por lote).\n5. Para cadena de frío: temperatura de llegada entre 2 °C y 8 °C; los productos se entregan directamente al refrigerador del almacén en presencia del almacenista.\n6. Firmar el acta de recepción provisional. El acta de recepción definitiva se emite en un plazo de 3 días hábiles tras la inspección técnica.\n7. Radicar la factura en la oficina de cartera del hospital únicamente con el acta de recepción definitiva.",
+      "vinetas": [],
+      "pasos": [
+        {
+          "numero": 1,
+          "texto": "Enviar el correo de agendamiento a almacen.insumos@hun.example con 48 horas de anticipación."
+        },
+        {
+          "numero": 2,
+          "texto": "Presentarse en la puerta 4 con carné de la empresa y elementos de protección personal."
+        },
+        {
+          "numero": 3,
+          "texto": "Entregar documentación al almacenista, quien verifica contra la orden de suministro."
+        },
+        {
+          "numero": 4,
+          "texto": "Realizar inspección técnica conjunta con el Químico Farmacéutico del servicio farmacéutico (muestreo del 10% de unidades por lote)."
+        },
+        {
+          "numero": 5,
+          "texto": "Para cadena de frío: temperatura de llegada entre 2 °C y 8 °C; los productos se entregan directamente al refrigerador del almacén en presencia del almacenista."
+        },
+        {
+          "numero": 6,
+          "texto": "Firmar el acta de recepción provisional. El acta de recepción definitiva se emite en un plazo de 3 días hábiles tras la inspección técnica."
+        },
+        {
+          "numero": 7,
+          "texto": "Radicar la factura en la oficina de cartera del hospital únicamente con el acta de recepción definitiva."
+        }
+      ],
+      "tablas": []
+    },
+    {
+      "id": "requisitos_tecnicos",
+      "numero": 6,
+      "titulo": "Requisitos técnicos del producto",
+      "texto": "- Vida útil mínima remanente: 18 meses. Biológicos: 9 meses.\n- Un único lote por referencia en cada entrega.\n- El empaque secundario debe llevar la leyenda 'Uso institucional - Prohibida su venta'.\n- Los medicamentos de control especial se entregan con el formato HUN-CE-01 del servicio farmacéutico del hospital.",
+      "vinetas": [
+        "Vida útil mínima remanente: 18 meses. Biológicos: 9 meses.",
+        "Un único lote por referencia en cada entrega.",
+        "El empaque secundario debe llevar la leyenda 'Uso institucional - Prohibida su venta'.",
+        "Los medicamentos de control especial se entregan con el formato HUN-CE-01 del servicio farmacéutico del hospital."
+      ],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "devoluciones",
+      "numero": 7,
+      "titulo": "Devoluciones y novedades",
+      "texto": "El hospital dispone de 10 días hábiles para notificar no conformidades. FarmaTest S.A. debe reponer el producto no conforme en máximo 5 días hábiles, sin costo adicional.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "penalidades",
+      "numero": 8,
+      "titulo": "Penalidades",
+      "texto": "Se aplican multas contractuales del 0,5% del valor de la orden de suministro por cada día hábil de retraso, hasta un máximo del 10%.",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": []
+    },
+    {
+      "id": "contactos",
+      "numero": 9,
+      "titulo": "Contactos del cliente",
+      "texto": "Rol: Almacén General | Nombre: Jorge Barrios | Contacto: almacen.insumos@hun.example - Tel. 555-0120 ext. 140\nRol: Servicio farmacéutico | Nombre: Q.F. Patricia Lozano | Contacto: farmacia@hun.example\nRol: Supervisor del contrato | Nombre: Ing. Ricardo Peña | Contacto: supervision.contratos@hun.example",
+      "vinetas": [],
+      "pasos": [],
+      "tablas": [
+        {
+          "columnas": [
+            "Rol",
+            "Nombre",
+            "Contacto"
+          ],
+          "filas": [
+            {
+              "Rol": "Almacén General",
+              "Nombre": "Jorge Barrios",
+              "Contacto": "almacen.insumos@hun.example - Tel. 555-0120 ext. 140"
+            },
+            {
+              "Rol": "Servicio farmacéutico",
+              "Nombre": "Q.F. Patricia Lozano",
+              "Contacto": "farmacia@hun.example"
+            },
+            {
+              "Rol": "Supervisor del contrato",
+              "Nombre": "Ing. Ricardo Peña",
+              "Contacto": "supervision.contratos@hun.example"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "codigo": "PROT-ENT-003",
+  "cliente_id": "CLI-003",
+  "cliente_nombre": "Hospital Universitario del Norte",
+  "id_tributario": "TX-890456789",
+  "sha256_original": "aa0b0655be8c5d42706215b6e599842fdd44726fd0c8fdc8e4106964834d2c27",
+  "vigencia_documento": "2026-10-05",
+  "contactos": [
+    {
+      "Rol": "Almacén General",
+      "Nombre": "Jorge Barrios",
+      "Contacto": "almacen.insumos@hun.example - Tel. 555-0120 ext. 140"
+    },
+    {
+      "Rol": "Servicio farmacéutico",
+      "Nombre": "Q.F. Patricia Lozano",
+      "Contacto": "farmacia@hun.example"
+    },
+    {
+      "Rol": "Supervisor del contrato",
+      "Nombre": "Ing. Ricardo Peña",
+      "Contacto": "supervision.contratos@hun.example"
+    }
+  ]
+}

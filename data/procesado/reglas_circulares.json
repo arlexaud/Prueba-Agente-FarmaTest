@@ -1,0 +1,536 @@
+[
+  {
+    "id": "R01",
+    "tema": "canales_soporte",
+    "circular": "CI-2024-015",
+    "secciones": [
+      "canales"
+    ],
+    "fragmento": null,
+    "desde": "2026-07-05",
+    "hasta": null,
+    "desde_original": "2024-12-01",
+    "hasta_original": null,
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": null
+    },
+    "reemplazada_por": "CI-2025-003",
+    "fuente": {
+      "archivo": "CI-2024-015_Actualizacion_equipo_soporte_tecnico.pdf",
+      "secciones": [
+        "canales"
+      ]
+    }
+  },
+  {
+    "id": "R02",
+    "tema": "canales_soporte",
+    "circular": "CI-2025-003",
+    "secciones": [
+      "s1",
+      "s2"
+    ],
+    "fragmento": null,
+    "desde": "2026-09-07",
+    "hasta": "2027-08-04",
+    "desde_original": "2025-02-03",
+    "hasta_original": "2025-12-31",
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": "encabezado"
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf",
+      "secciones": [
+        "s1",
+        "s2"
+      ]
+    }
+  },
+  {
+    "id": "R03",
+    "tema": "horario_mesa_ayuda",
+    "circular": "CI-2025-003",
+    "secciones": [
+      "s2"
+    ],
+    "fragmento": "Horario ampliado",
+    "desde": "2026-09-07",
+    "hasta": "2027-08-04",
+    "desde_original": "2025-02-03",
+    "hasta_original": "2025-12-31",
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": "encabezado"
+    },
+    "reemplazada_por": "CI-2025-012",
+    "fuente": {
+      "archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf",
+      "secciones": [
+        "s2"
+      ]
+    }
+  },
+  {
+    "id": "R04",
+    "tema": "horario_mesa_ayuda",
+    "circular": "CI-2025-012",
+    "secciones": [
+      "s2"
+    ],
+    "fragmento": null,
+    "desde": "2026-12-07",
+    "hasta": null,
+    "desde_original": "2025-05-05",
+    "hasta_original": null,
+    "origen_fecha": {
+      "desde": "seccion",
+      "hasta": null
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt",
+      "secciones": [
+        "s2"
+      ]
+    }
+  },
+  {
+    "id": "R05",
+    "tema": "equipo_soporte",
+    "circular": "CI-2024-015",
+    "secciones": [
+      "equipo"
+    ],
+    "fragmento": null,
+    "desde": "2026-07-05",
+    "hasta": null,
+    "desde_original": "2024-12-01",
+    "hasta_original": null,
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": null
+    },
+    "reemplazada_por": "CI-2025-012",
+    "fuente": {
+      "archivo": "CI-2024-015_Actualizacion_equipo_soporte_tecnico.pdf",
+      "secciones": [
+        "equipo"
+      ]
+    }
+  },
+  {
+    "id": "R06",
+    "tema": "equipo_soporte",
+    "circular": "CI-2025-012",
+    "secciones": [
+      "s1"
+    ],
+    "fragmento": null,
+    "desde": "2026-11-23",
+    "hasta": null,
+    "desde_original": "2025-04-21",
+    "hasta_original": null,
+    "origen_fecha": {
+      "desde": "seccion",
+      "hasta": null
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt",
+      "secciones": [
+        "s1"
+      ]
+    }
+  },
+  {
+    "id": "R07",
+    "tema": "analista_n2_erp_wms",
+    "circular": "CI-2024-015",
+    "secciones": [
+      "equipo"
+    ],
+    "fragmento": "Kevin Castro",
+    "desde": "2026-07-05",
+    "hasta": null,
+    "desde_original": "2024-12-01",
+    "hasta_original": null,
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": null
+    },
+    "reemplazada_por": "CI-2025-012",
+    "fuente": {
+      "archivo": "CI-2024-015_Actualizacion_equipo_soporte_tecnico.pdf",
+      "secciones": [
+        "equipo"
+      ]
+    }
+  },
+  {
+    "id": "R08",
+    "tema": "analista_n2_erp_wms",
+    "circular": "CI-2025-012",
+    "secciones": [
+      "s1"
+    ],
+    "fragmento": "Daniela Ruiz",
+    "desde": "2026-11-23",
+    "hasta": null,
+    "desde_original": "2025-04-21",
+    "hasta_original": null,
+    "origen_fecha": {
+      "desde": "seccion",
+      "hasta": null
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt",
+      "secciones": [
+        "s1"
+      ]
+    }
+  },
+  {
+    "id": "R09",
+    "tema": "analista_region_norte",
+    "circular": "CI-2024-015",
+    "secciones": [
+      "equipo"
+    ],
+    "fragmento": "Luis Fernando Ospina",
+    "desde": "2026-07-05",
+    "hasta": null,
+    "desde_original": "2024-12-01",
+    "hasta_original": null,
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": null
+    },
+    "reemplazada_por": "CI-2025-003",
+    "fuente": {
+      "archivo": "CI-2024-015_Actualizacion_equipo_soporte_tecnico.pdf",
+      "secciones": [
+        "equipo"
+      ]
+    }
+  },
+  {
+    "id": "R10",
+    "tema": "analista_region_norte",
+    "circular": "CI-2025-003",
+    "secciones": [
+      "s4"
+    ],
+    "fragmento": null,
+    "desde": "2026-09-07",
+    "hasta": "2027-08-04",
+    "desde_original": "2025-02-03",
+    "hasta_original": "2025-12-31",
+    "origen_fecha": {
+      "desde": "seccion",
+      "hasta": "encabezado"
+    },
+    "reemplazada_por": "CI-2025-012",
+    "fuente": {
+      "archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf",
+      "secciones": [
+        "s4"
+      ]
+    }
+  },
+  {
+    "id": "R11",
+    "tema": "analista_region_norte",
+    "circular": "CI-2025-012",
+    "secciones": [
+      "s1"
+    ],
+    "fragmento": "Valentina Herrera",
+    "desde": "2026-11-23",
+    "hasta": null,
+    "desde_original": "2025-04-21",
+    "hasta_original": null,
+    "origen_fecha": {
+      "desde": "seccion",
+      "hasta": null
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt",
+      "secciones": [
+        "s1"
+      ]
+    }
+  },
+  {
+    "id": "R12",
+    "tema": "ans",
+    "circular": "CI-2025-003",
+    "secciones": [
+      "s3"
+    ],
+    "fragmento": null,
+    "desde": "2026-09-07",
+    "hasta": "2027-08-04",
+    "desde_original": "2025-02-03",
+    "hasta_original": "2025-12-31",
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": "encabezado"
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf",
+      "secciones": [
+        "s3"
+      ]
+    }
+  },
+  {
+    "id": "R13",
+    "tema": "linea_incidentes_criticos",
+    "circular": "CI-2025-003",
+    "secciones": [
+      "s2"
+    ],
+    "fragmento": "incidentes críticos 24/7",
+    "desde": "2026-09-07",
+    "hasta": "2027-08-04",
+    "desde_original": "2025-02-03",
+    "hasta_original": "2025-12-31",
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": "encabezado"
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-003_Cambio_correos_soporte_y_nuevos_canales.pdf",
+      "secciones": [
+        "s2"
+      ]
+    }
+  },
+  {
+    "id": "R14",
+    "tema": "radicacion_requerimientos",
+    "circular": "CI-2024-015",
+    "secciones": [
+      "disposiciones"
+    ],
+    "fragmento": null,
+    "desde": "2026-07-05",
+    "hasta": null,
+    "desde_original": "2024-12-01",
+    "hasta_original": null,
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": null
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2024-015_Actualizacion_equipo_soporte_tecnico.pdf",
+      "secciones": [
+        "disposiciones"
+      ]
+    }
+  },
+  {
+    "id": "R15",
+    "tema": "seguridad_acceso",
+    "circular": "CI-2025-012",
+    "secciones": [
+      "s3"
+    ],
+    "fragmento": null,
+    "desde": "2026-11-23",
+    "hasta": null,
+    "desde_original": "2025-04-21",
+    "hasta_original": null,
+    "origen_fecha": {
+      "desde": "seccion",
+      "hasta": null
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-012_Actualizacion_personal_soporte_y_horario_mesa_ayuda.txt",
+      "secciones": [
+        "s3"
+      ]
+    }
+  },
+  {
+    "id": "R16",
+    "tema": "corte_despacho",
+    "circular": "CI-2025-007",
+    "secciones": [
+      "s3"
+    ],
+    "fragmento": null,
+    "desde": "2026-10-19",
+    "hasta": "2027-05-04",
+    "desde_original": "2025-03-17",
+    "hasta_original": "2025-09-30",
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": "encabezado"
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-007_Directrices_registro_entregas_y_cadena_frio.pdf",
+      "secciones": [
+        "s3"
+      ]
+    }
+  },
+  {
+    "id": "R17",
+    "tema": "registro_entregas_cadena_frio",
+    "circular": "CI-2025-007",
+    "secciones": [
+      "s1",
+      "s2"
+    ],
+    "fragmento": null,
+    "desde": "2026-10-19",
+    "hasta": "2027-05-04",
+    "desde_original": "2025-03-17",
+    "hasta_original": "2025-09-30",
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": "encabezado"
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-007_Directrices_registro_entregas_y_cadena_frio.pdf",
+      "secciones": [
+        "s1",
+        "s2"
+      ]
+    }
+  },
+  {
+    "id": "R18",
+    "tema": "uniforme_identificacion",
+    "circular": "CI-2025-007",
+    "secciones": [
+      "s4"
+    ],
+    "fragmento": null,
+    "desde": "2026-10-19",
+    "hasta": "2027-05-04",
+    "desde_original": "2025-03-17",
+    "hasta_original": "2025-09-30",
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": "encabezado"
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-007_Directrices_registro_entregas_y_cadena_frio.pdf",
+      "secciones": [
+        "s4"
+      ]
+    }
+  },
+  {
+    "id": "R19",
+    "tema": "precedencia_requisito_mas_exigente",
+    "circular": "CI-2025-007",
+    "secciones": [
+      "asunto"
+    ],
+    "fragmento": "prevalece el requisito más exigente",
+    "desde": "2026-10-19",
+    "hasta": "2027-05-04",
+    "desde_original": "2025-03-17",
+    "hasta_original": "2025-09-30",
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": "encabezado"
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-007_Directrices_registro_entregas_y_cadena_frio.pdf",
+      "secciones": [
+        "asunto"
+      ]
+    }
+  },
+  {
+    "id": "R20",
+    "tema": "canales_clientes",
+    "circular": "CI-2025-010",
+    "secciones": [
+      "s1",
+      "s2"
+    ],
+    "fragmento": null,
+    "desde": "2026-11-03",
+    "hasta": "2027-02-01",
+    "desde_original": "2025-04-01",
+    "hasta_original": "2025-06-30",
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": "encabezado"
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-010_Nuevos_canales_atencion_clientes_y_farmacovigilancia.txt",
+      "secciones": [
+        "s1",
+        "s2"
+      ]
+    }
+  },
+  {
+    "id": "R21",
+    "tema": "farmacovigilancia",
+    "circular": "CI-2025-010",
+    "secciones": [
+      "s3"
+    ],
+    "fragmento": null,
+    "desde": "2026-11-03",
+    "hasta": "2027-02-01",
+    "desde_original": "2025-04-01",
+    "hasta_original": "2025-06-30",
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": "encabezado"
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-010_Nuevos_canales_atencion_clientes_y_farmacovigilancia.txt",
+      "secciones": [
+        "s3"
+      ]
+    }
+  },
+  {
+    "id": "R22",
+    "tema": "ejecutivos_cuenta",
+    "circular": "CI-2025-010",
+    "secciones": [
+      "s4"
+    ],
+    "fragmento": null,
+    "desde": "2026-11-03",
+    "hasta": "2027-02-01",
+    "desde_original": "2025-04-01",
+    "hasta_original": "2025-06-30",
+    "origen_fecha": {
+      "desde": "encabezado",
+      "hasta": "encabezado"
+    },
+    "reemplazada_por": null,
+    "fuente": {
+      "archivo": "CI-2025-010_Nuevos_canales_atencion_clientes_y_farmacovigilancia.txt",
+      "secciones": [
+        "s4"
+      ]
+    }
+  }
+]
