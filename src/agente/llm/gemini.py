@@ -24,6 +24,26 @@ def esquema_para_gemini(esquema):
     return esquema
 
 
+def leer_cuota(detalle) -> tuple[float | None, bool]:
+    """De la respuesta de error de Gemini: (segundos que pide esperar, ¿es la cuota diaria?).
+    Formato de google.rpc: `RetryInfo.retryDelay` («37s») y `QuotaFailure.violations[].quotaId` («…PerDay…»).
+    Verificado solo con errores construidos a mano; el formato real se confirma con la primera cuota agotada."""
+    espera, diaria = None, False
+    error = (detalle or {}).get("error", detalle) if isinstance(detalle, dict) else {}
+    for d in (error or {}).get("details", []) or []:
+        if not isinstance(d, dict):
+            continue
+        tipo = d.get("@type", "")
+        if tipo.endswith("RetryInfo"):
+            try:
+                espera = float(str(d.get("retryDelay", "")).rstrip("s"))
+            except ValueError:
+                pass
+        if tipo.endswith("QuotaFailure"):
+            diaria = diaria or any("PerDay" in str(v.get("quotaId", "")) for v in d.get("violations", []) if isinstance(v, dict))
+    return espera, diaria
+
+
 class GeminiLLM:
     proveedor = "gemini"
 
@@ -48,8 +68,16 @@ class GeminiLLM:
                                                            config=types.GenerateContentConfig(**cfg))
             except errors.APIError as e:
                 codigo = getattr(e, "code", 0)
+                espera, diaria = leer_cuota(getattr(e, "details", None))
+                if codigo == 429 and diaria:
+                    # la cuota DIARIA no se recupera esperando segundos: se avisa de inmediato y no se reintenta
+                    err = ErrorLLM(f"se agotó la cuota diaria de Gemini para el modelo {self.modelo}. Cambia a «Local» o "
+                                   "«Simulado» en la barra lateral, o espera a que la cuota se renueve")
+                    err.reintentable = False
+                    raise err from e
                 err = ErrorLLM(f"Gemini respondió {codigo or '?'}: {str(e)[:200]}")
                 err.reintentable = codigo in (429, 500, 502, 503, 504)
+                err.espera_s = espera            # Gemini dice cuánto esperar ante un pico (RetryInfo.retryDelay)
                 # 400 al pedir salida estructurada = el servicio no acepta ESE esquema (tamaño, anidación, palabra clave);
                 # el planificador lo usa para volver al esquema genérico
                 err.esquema_rechazado = codigo == 400 and esquema is not None

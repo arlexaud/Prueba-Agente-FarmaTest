@@ -182,7 +182,7 @@ Lista completa: `evals/casos_aceptacion.yaml`, 76 casos en 7 categorías, 43 de 
 |---|---|
 | Ingesta contra elementos independientes (tablas anotadas a mano, oráculo de vigencia, CSV fila a fila, completitud de palabras, reproducibilidad) | 11/11 comprobaciones; control negativo 9/9 alteraciones detectadas |
 | Casos de aceptación contra las fuentes | 188 elementos verificados (103 de texto literal y 85 de cálculo) |
-| Pruebas automáticas (`tests/`) | 204/204. La instalación en un entorno nuevo desde `requirements.txt` se verificó con una versión anterior (147/147) |
+| Pruebas automáticas (`tests/`) | 207/207. La instalación en un entorno nuevo desde `requirements.txt` se verificó con una versión anterior (147/147) |
 | Control negativo de las pruebas (`tests/mutaciones.py`) | 28/28 defectos introducidos detectados |
 | Casos de aceptación con el LLM simulado | 76/76 en las comprobaciones automáticas; críticos 43/43. Las reglas del simulado se escribieron viendo los casos: prueba el flujo, no la calidad de un LLM |
 | Planificador de Qwen3-4B, esquema genérico frente a estricto (`evals/sondear_plan.py`) | Mismas 8 preguntas, planes con los pasos y parámetros correctos: 2 de 8 con el esquema genérico (`evals/plan_esquema_generico.json`; en 6 dejó vacíos todos los parámetros) y 7 de 8 con el estricto (`evals/plan_esquema_estricto_v2.json`, que trae 4 preguntas más: 10 de 12). Los fallos restantes traían el paso correcto y una «aclaración» sin sentido, que el validador ahora ignora |

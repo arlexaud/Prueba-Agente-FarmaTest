@@ -80,3 +80,53 @@ def test_otros_errores_de_gemini_no_activan_el_respaldo():
     with pytest.raises(ErrorLLM, match="403"):
         planificar(g, "¿Hay incidentes?", "2026-12-02", None, None, temas=TEMAS)
     assert not getattr(g, "rechaza_esquema_estricto", False)
+
+
+# --------------------------------------------------------------------------- picos de uso y cuota agotada
+def _error_429(retry=None, por_dia=False):
+    detalles = []
+    if retry:
+        detalles.append({"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": retry})
+    if por_dia:
+        detalles.append({"@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                         "violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]})
+    return errors.APIError(429, {"error": {"code": 429, "message": "quota", "status": "RESOURCE_EXHAUSTED", "details": detalles}})
+
+
+class ClientePico(ClienteFalso):
+    """Falla con 429 las primeras `fallos` veces y después responde."""
+    def __init__(self, fallos, error):
+        super().__init__()
+        self.fallos, self.error, self.llamadas = fallos, error, 0
+
+    def generate_content(self, model, contents, config):
+        self.llamadas += 1
+        if self.llamadas <= self.fallos:
+            raise self.error
+        return super().generate_content(model, contents, config)
+
+
+def test_un_pico_por_minuto_espera_lo_que_pide_gemini_y_responde(monkeypatch):
+    esperas = []
+    monkeypatch.setattr("agente.llm.base.time.sleep", esperas.append)
+    cliente = ClientePico(2, _error_429("7s"))
+    p = planificar(_gemini(cliente), "¿Hasta qué hora atiende la Mesa de Ayuda?", "2026-12-02", None, None, temas=TEMAS)
+    assert p.pasos and cliente.llamadas == 3 and esperas == [8.0, 8.0]       # retryDelay + 1 s de margen
+
+
+def test_la_cuota_diaria_agotada_no_se_reintenta_y_lo_dice_claro(monkeypatch):
+    esperas = []
+    monkeypatch.setattr("agente.llm.base.time.sleep", esperas.append)
+    cliente = ClientePico(99, _error_429("30s", por_dia=True))
+    with pytest.raises(ErrorLLM, match="cuota diaria"):
+        planificar(_gemini(cliente), "¿Hay incidentes?", "2026-12-02", None, None, temas=TEMAS)
+    assert cliente.llamadas == 1 and esperas == []
+
+
+def test_una_espera_mayor_al_tope_no_se_hace_en_pantalla(monkeypatch):
+    esperas = []
+    monkeypatch.setattr("agente.llm.base.time.sleep", esperas.append)
+    cliente = ClientePico(99, _error_429("300s"))
+    with pytest.raises(ErrorLLM, match="429"):
+        planificar(_gemini(cliente), "¿Hay incidentes?", "2026-12-02", None, None, temas=TEMAS)
+    assert cliente.llamadas == 1 and esperas == []

@@ -267,8 +267,12 @@ class Agente:
                 avisos = [f"El intento anterior falló ({str(e)[:90]}). Devuelve un plan corto y válido."]
         if plan is None:
             e = error
-            return {"final": self._respuesta(s, "sin_informacion", f"No pude interpretar tu pregunta porque el modelo no respondió bien ({e}). "
-                                                                   "Inténtalo de nuevo o cambia el proveedor de LLM.")}
+            if "cuota diaria" in str(e):
+                texto = f"Ahora no puedo responder: {e}."
+            else:
+                texto = (f"No pude interpretar tu pregunta porque el modelo no respondió bien ({e}). "
+                         "Inténtalo de nuevo o cambia el modelo de lenguaje en la barra lateral.")
+            return {"final": self._respuesta(s, "sin_informacion", texto)}
         out: dict = {"plan": plan.model_dump(), "intencion": plan.intencion}
         s2 = {**s, **out}
         if plan.intencion in ("rechazo", "fuera_de_alcance"):

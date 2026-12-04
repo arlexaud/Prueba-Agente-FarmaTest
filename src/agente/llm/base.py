@@ -56,8 +56,13 @@ class Cronometro:
         self.s = time.perf_counter() - self.t0
 
 
+ESPERA_MAXIMA_S = 65.0       # un pico por minuto se recupera en menos de un minuto; más que eso no se espera en pantalla
+
+
 def reintentar(fn, intentos: int = 3, espera: float = 1.5):
-    """Reintenta ante 429 y errores 5xx con espera creciente. `fn` debe lanzar ErrorLLM con atributo `reintentable`."""
+    """Reintenta ante 429 y errores 5xx. Espera lo que pida el proveedor (`espera_s`, por ejemplo el `retryDelay` de
+    Gemini ante un pico por minuto), con un tope de ESPERA_MAXIMA_S; si no lo dice, espera creciente (1,5 s, 3 s).
+    `fn` debe lanzar ErrorLLM con atributo `reintentable`. Si el proveedor pide esperar más que el tope, no se espera."""
     ultimo = None
     for i in range(intentos):
         try:
@@ -66,7 +71,10 @@ def reintentar(fn, intentos: int = 3, espera: float = 1.5):
             ultimo = e
             if not getattr(e, "reintentable", False) or i == intentos - 1:
                 raise
-            time.sleep(espera * (2 ** i))
+            pedido = getattr(e, "espera_s", None)
+            if pedido is not None and pedido > ESPERA_MAXIMA_S:
+                raise
+            time.sleep(pedido + 1.0 if pedido is not None else espera * (2 ** i))
     raise ultimo  # pragma: no cover
 
 
