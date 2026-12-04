@@ -34,6 +34,7 @@ Extras incluidos:
 - **Aprobación humana:** las acciones (borrador de ticket de escalamiento) esperan aprobar, editar o rechazar. El envío es simulado: se guarda en una bandeja local.
 - **Revisión humana de las reglas de vigencia:** las reglas extraídas en la ingesta quedan pendientes de revisión.
 - **Sub-agentes intercambiables:** cada dominio puede funcionar con reglas o con LLM, por configuración.
+- **Selector de LLM en la interfaz:** local (Qwen3-4B con llama.cpp), Gemini o simulado, sin reiniciar. Los no disponibles se muestran deshabilitados con el motivo (servidor local apagado, falta la clave de Gemini). La conversación se conserva al cambiar y la auditoría de cada respuesta indica qué proveedor la produjo. Con un ticket esperando aprobación no se puede cambiar. Prueba en navegador: `ui/verificar_proveedor.py`.
 - **Calendario hábil de Colombia:** usa festivos reales.
 - **Conversación natural sin inventar:**
   - responde «¿qué puedes hacer?» sin dar datos de las fuentes;
@@ -115,7 +116,9 @@ Variables de entorno; también se leen de `.env`, que no se versiona. Las variab
 | `AGENTE_EMPRESA` | texto | `Audifarma` |
 | `AGENTE_AVATAR_DIR` | carpeta, relativa a la raíz: una foto `avatar.jpg\|png\|webp` (y `retrato.*` para la portada; el estado se muestra con un anillo de color) o un SVG por estado (`reposo.svg`, `pensando.svg`, `verificando.svg`, `alerta.svg`, `esperando.svg`, `duda.svg`). La foto se prepara con `ui/preparar_avatar.py` | `ui/assets/avatar_faro`. El avatar dibujado está en `ui/assets/avatar`; si la carpeta está vacía, se usa un hexágono con la inicial |
 | `LLM_PROVIDER` | `simulado` · `local` · `gemini` | `simulado` |
-| `LLM_MODEL`, `LLM_BASE_URL`, `LLM_TIMEOUT_S` | modelo, URL del servidor local, segundos | según proveedor; `http://127.0.0.1:8080/v1`; `120` |
+| `LLM_MODEL` | modelo del proveedor de `LLM_PROVIDER` | según proveedor (`gemini-2.5-flash`; local: `qwen3-4b`) |
+| `GEMINI_MODEL`, `LOCAL_MODEL` | modelo de cada proveedor cuando se cambia de proveedor en la interfaz | vacío (se usa `LLM_MODEL` o el defecto) |
+| `LLM_BASE_URL`, `LLM_TIMEOUT_S` | URL del servidor local, segundos por llamada | `http://127.0.0.1:8080/v1`; `400` |
 | `GEMINI_API_KEY` o `LLM_API_KEY` | clave (nunca en el repositorio) | vacío |
 | `FECHA_REFERENCIA` | vacío (día del último log), `hoy` o `AAAA-MM-DD` | vacío → 2026-12-02 |
 | `PAIS_FESTIVOS`, `SABADO_ES_HABIL` | código ISO; `true`/`false` | `CO`; `false` |
@@ -179,7 +182,7 @@ Lista completa: `evals/casos_aceptacion.yaml`, 76 casos en 7 categorías, 43 de 
 |---|---|
 | Ingesta contra elementos independientes (tablas anotadas a mano, oráculo de vigencia, CSV fila a fila, completitud de palabras, reproducibilidad) | 11/11 comprobaciones; control negativo 9/9 alteraciones detectadas |
 | Casos de aceptación contra las fuentes | 188 elementos verificados (103 de texto literal y 85 de cálculo) |
-| Pruebas automáticas (`tests/`) | 202/202. La instalación en un entorno nuevo desde `requirements.txt` se verificó con una versión anterior (147/147) |
+| Pruebas automáticas (`tests/`) | 204/204. La instalación en un entorno nuevo desde `requirements.txt` se verificó con una versión anterior (147/147) |
 | Control negativo de las pruebas (`tests/mutaciones.py`) | 28/28 defectos introducidos detectados |
 | Casos de aceptación con el LLM simulado | 76/76 en las comprobaciones automáticas; críticos 43/43. Las reglas del simulado se escribieron viendo los casos: prueba el flujo, no la calidad de un LLM |
 | Planificador de Qwen3-4B, esquema genérico frente a estricto (`evals/sondear_plan.py`) | Mismas 8 preguntas, planes con los pasos y parámetros correctos: 2 de 8 con el esquema genérico (`evals/plan_esquema_generico.json`; en 6 dejó vacíos todos los parámetros) y 7 de 8 con el estricto (`evals/plan_esquema_estricto_v2.json`, que trae 4 preguntas más: 10 de 12). Los fallos restantes traían el paso correcto y una «aclaración» sin sentido, que el validador ahora ignora |

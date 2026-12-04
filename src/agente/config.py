@@ -8,12 +8,13 @@ Identidad del agente (configurable, decisión del usuario):
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 ESTADOS_AVATAR = ("reposo", "pensando", "verificando", "alerta", "esperando", "duda")
+PROVEEDORES = ("simulado", "local", "gemini")
 
 
 def leer_env(ruta: Path = RAIZ / ".env") -> dict[str, str]:
@@ -71,8 +72,11 @@ class Config:
     llm_modelo: str | None = None
     llm_base_url: str = "http://127.0.0.1:8080/v1"
     llm_api_key: str | None = field(default=None, repr=False)
-    llm_timeout_s: float = 120.0
+    llm_timeout_s: float = 400.0     # el modelo local en CPU tarda hasta ~4 min por llamada
     # sub-agentes: reglas | llm, por dominio
+    # modelo de cada proveedor, para cambiar de proveedor en la interfaz sin mezclar nombres de modelo
+    # (LOCAL_MODEL, GEMINI_MODEL; LLM_MODEL vale para el proveedor de LLM_PROVIDER)
+    modelos_por_proveedor: dict = field(default_factory=dict)
     subagentes: dict = field(default_factory=lambda: {"protocolos": "reglas", "circulares": "reglas",
                                                        "precios": "reglas", "logs": "reglas"})
     # grafo
@@ -91,8 +95,11 @@ class Config:
             if v not in ("reglas", "llm"):
                 raise ValueError(f"SUBAGENTE_{d.upper()} debe ser «reglas» o «llm», no {v!r}")
         proveedor = e.get("LLM_PROVIDER", "simulado").strip().lower()
-        if proveedor not in ("simulado", "local", "gemini"):
+        if proveedor not in PROVEEDORES:
             raise ValueError(f"LLM_PROVIDER debe ser simulado, local o gemini, no {proveedor!r}")
+        modelos = {p: e[f"{p.upper()}_MODEL"].strip() for p in ("local", "gemini") if (e.get(f"{p.upper()}_MODEL") or "").strip()}
+        if e.get("LLM_MODEL") and proveedor not in modelos:
+            modelos[proveedor] = e["LLM_MODEL"].strip()
         return Config(
             nombre_agente=e.get("AGENTE_NOMBRE", "Faro").strip() or "Faro",
             nombre_empresa=e.get("AGENTE_EMPRESA", "Audifarma").strip() or "Audifarma",
@@ -102,14 +109,38 @@ class Config:
             pais_festivos=e.get("PAIS_FESTIVOS", "CO").strip().upper(),
             sabado_es_habil=_bool(e.get("SABADO_ES_HABIL"), False),
             llm_proveedor=proveedor,
-            llm_modelo=e.get("LLM_MODEL") or None,
+            llm_modelo=modelos.get(proveedor),
+            modelos_por_proveedor=modelos,
             llm_base_url=e.get("LLM_BASE_URL", "http://127.0.0.1:8080/v1"),
             llm_api_key=e.get("LLM_API_KEY") or e.get("GEMINI_API_KEY") or None,
-            llm_timeout_s=float(e.get("LLM_TIMEOUT_S", "120")),
+            llm_timeout_s=float(e.get("LLM_TIMEOUT_S", "400")),
             subagentes=sub,
             runs_dir=Path(e["RUNS_DIR"]) if e.get("RUNS_DIR") else RAIZ / "runs",
             bandeja_salida=(Path(e["RUNS_DIR"]) if e.get("RUNS_DIR") else RAIZ / "runs") / "bandeja_salida",
         )
+
+    def para_proveedor(self, proveedor: str) -> "Config":
+        """La misma configuración con otro proveedor de LLM y SU modelo (lo usa la interfaz para cambiar de proveedor)."""
+        if proveedor not in PROVEEDORES:
+            raise ValueError(f"proveedor desconocido: {proveedor!r}")
+        return replace(self, llm_proveedor=proveedor, llm_modelo=self.modelos_por_proveedor.get(proveedor))
+
+    def disponibilidad(self, proveedor: str) -> tuple[bool, str]:
+        """¿Se puede usar ese proveedor ahora? Devuelve (sí/no, motivo legible). No llama al modelo: el local solo se consulta
+        en /health (1,5 s máximo) y Gemini solo se comprueba que haya clave."""
+        if proveedor == "simulado":
+            return True, "sin LLM: planificador por reglas y redacción de plantilla"
+        if proveedor == "gemini":
+            return (True, "clave configurada") if self.llm_api_key else (False, "falta GEMINI_API_KEY en el archivo .env")
+        url = self.llm_base_url.rstrip("/").removesuffix("/v1") + "/health"
+        try:
+            import httpx
+            r = httpx.get(url, timeout=1.5)
+            if r.status_code == 200:
+                return True, "servidor local en línea"
+            return False, f"el servidor local responde {r.status_code} (¿cargando el modelo?)"
+        except Exception:
+            return False, "servidor local apagado: ejecute scripts\\llm_local.ps1"
 
     def resolver_fecha_referencia(self, ultimo_log: date) -> date:
         """«Fecha de referencia» por defecto = día del último registro de logs; `hoy` usa el reloj; o AAAA-MM-DD."""

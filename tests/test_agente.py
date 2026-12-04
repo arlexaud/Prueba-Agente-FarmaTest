@@ -520,3 +520,23 @@ def test_cortesia_se_responde_sin_llamar_al_llm(cfg, q, espera):
 def test_un_saludo_con_consulta_sigue_el_camino_normal(q):
     from agente.seguridad import cortesia
     assert cortesia(q) is None
+
+
+# --------------------------------------------------------------------------- cambio de proveedor desde la interfaz
+def test_cada_proveedor_usa_su_propio_modelo():
+    c = Config.desde_entorno({"LLM_PROVIDER": "local", "LLM_MODEL": "qwen3-4b-instruct-2507", "GEMINI_MODEL": "gemini-x"})
+    assert c.llm_modelo == "qwen3-4b-instruct-2507"
+    assert c.para_proveedor("gemini").llm_modelo == "gemini-x" and c.para_proveedor("gemini").llm_proveedor == "gemini"
+    assert c.para_proveedor("local").llm_modelo == "qwen3-4b-instruct-2507"
+    sin = Config.desde_entorno({"LLM_PROVIDER": "local", "LLM_MODEL": "qwen3-4b-instruct-2507"})
+    assert sin.para_proveedor("gemini").llm_modelo is None          # nunca se le pasa a Gemini el nombre del modelo local
+    with pytest.raises(ValueError):
+        c.para_proveedor("otro")
+
+
+def test_disponibilidad_de_proveedores_sin_llamar_al_modelo():
+    sin_clave = Config.desde_entorno({"LLM_BASE_URL": "http://127.0.0.1:9/v1"})        # puerto cerrado
+    assert sin_clave.disponibilidad("simulado")[0]
+    assert sin_clave.disponibilidad("gemini") == (False, "falta GEMINI_API_KEY en el archivo .env")
+    assert not sin_clave.disponibilidad("local")[0]
+    assert Config.desde_entorno({"GEMINI_API_KEY": "x"}).disponibilidad("gemini")[0]

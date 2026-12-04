@@ -42,13 +42,47 @@ st.set_page_config(page_title=f"{_CFG_PAGINA.nombre_agente} · {_CFG_PAGINA.nomb
                    initial_sidebar_state="expanded")
 
 
+PROVEEDORES_UI = [("local", "Local · Qwen3-4B (llama.cpp)", "Qwen3-4B en este equipo (llama.cpp)"),
+                  ("gemini", "Gemini", "API de Google"), ("simulado", "Simulado (sin LLM)", "sin LLM")]
+
+
 @st.cache_resource(show_spinner="Cargando datos y verificando su integridad…")
-def cargar_agente() -> Agente:
-    agente = Agente(Config.desde_entorno())
+def cargar_agente(proveedor: str) -> Agente:
+    """Un agente por proveedor, creado una sola vez por proceso. Cambiar de proveedor en la interfaz no recarga los datos
+    del otro ni pierde la caché del modelo local."""
+    agente = Agente(Config.desde_entorno().para_proveedor(proveedor))
     # Con el modelo local, el prompt del planificador se deja en la caché del servidor en segundo plano: la interfaz
     # aparece de inmediato y la primera pregunta no paga la lectura completa del prompt. Sin efecto con otros proveedores.
     threading.Thread(target=agente.calentar, daemon=True, name="calentar-llm").start()
     return agente
+
+
+def selector_proveedor(cfg: Config) -> None:
+    """Botones para elegir el LLM. Se usan botones y no un `selectbox`: el antivirus de este equipo bloquea ese widget.
+    La conversación se conserva al cambiar; cada respuesta indica en su auditoría qué proveedor la produjo."""
+    ss = st.session_state
+    st.markdown('<div class="campo" style="margin-top:8px;margin-bottom:4px"><div class="et">Modelo de lenguaje</div></div>',
+                unsafe_allow_html=True)
+    # uno debajo del otro: en tres columnas la barra lateral cortaba las etiquetas («Ge…», «Sim…»)
+    estados = {p: cfg.disponibilidad(p) for p, _, _ in PROVEEDORES_UI}
+    for p, etiqueta, _ in PROVEEDORES_UI:
+        with st.container():
+            activo = ss.proveedor == p
+            # con un ticket esperando aprobación no se cambia: la pausa vive en el grafo del agente que la creó
+            bloqueado = ss.get("pendiente") is not None
+            # el tema de la barra lateral no distingue bien el botón primario: el activo lleva ✓ y el no disponible lo dice
+            rotulo = f"✓ {etiqueta}" if activo else (etiqueta if estados[p][0] else f"{etiqueta} · no disponible")
+            if st.button(rotulo, key=f"prov_{p}", use_container_width=True, type="primary" if activo else "secondary",
+                         disabled=((not estados[p][0]) or bloqueado) and not activo):
+                if not activo:
+                    ss.proveedor = p
+                    st.rerun()
+    desc = next(d for p, _, d in PROVEEDORES_UI if p == ss.proveedor)
+    ok, motivo = estados[ss.proveedor]
+    no_disponibles = [f"{e}: {estados[p][1]}" for p, e, _ in PROVEEDORES_UI if not estados[p][0]]
+    st.markdown(f'<div class="pie-side" style="margin-top:2px"><div>{html.escape(desc)} · '
+                f'{"✓ " if ok else "⚠ "}{html.escape(motivo)}</div>'
+                + "".join(f"<div>{html.escape(n)}</div>" for n in no_disponibles) + "</div>", unsafe_allow_html=True)
 
 
 def css() -> None:
@@ -91,8 +125,10 @@ def barra_lateral(agente: Agente) -> None:
                 st.error("Fecha no válida.")
         cli = ss.sesion.cliente_activo
         nombre_cli = agente.contexto().clientes.etiqueta(cli) if cli else "Ninguno (pregunto si hace falta)"
-        st.markdown(f'<div class="campo" style="margin-top:8px"><div class="et">Cliente activo</div><div class="val">{html.escape(nombre_cli)}</div></div>'
-                    f'<div class="campo"><div class="et">Modelo</div><div class="val">{html.escape(agente.llm.proveedor)} '
+        st.markdown(f'<div class="campo" style="margin-top:8px"><div class="et">Cliente activo</div><div class="val">{html.escape(nombre_cli)}</div></div>',
+                    unsafe_allow_html=True)
+        selector_proveedor(cfg)
+        st.markdown(f'<div class="campo"><div class="et">Modelo en uso</div><div class="val">{html.escape(agente.llm.proveedor)} '
                     f'<small>{html.escape(str(agente.llm.modelo))}</small></div></div>', unsafe_allow_html=True)
         etiqueta = "Ocultar cómo lo resolví" if ss.auditoria else "Mostrar cómo lo resolví"
         if st.button(etiqueta, use_container_width=True, key="aud"):
@@ -177,7 +213,14 @@ def procesar(agente: Agente, pregunta: str) -> None:
 
 def main() -> None:
     css()
-    agente = cargar_agente()
+    ss = st.session_state
+    ss.setdefault("proveedor", _CFG_PAGINA.llm_proveedor)
+    try:
+        agente = cargar_agente(ss.proveedor)
+    except Exception as e:        # p. ej. Gemini sin clave: se avisa y se vuelve al simulado, nunca se cae la interfaz
+        st.error(f"No se pudo usar el proveedor «{ss.proveedor}»: {e}. Se usa el simulado.")
+        ss.proveedor = "simulado"
+        agente = cargar_agente("simulado")
     iniciar_estado(agente)
     barra_lateral(agente)
     ss = st.session_state
