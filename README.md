@@ -109,12 +109,12 @@ En la interfaz, el LLM se elige en la barra lateral («Modelo de lenguaje»); lo
 | Línea de comandos, conversación | `$env:PYTHONPATH='src'; .\.venv\Scripts\python.exe -m agente.cli` |
 | Pruebas automáticas | `.\.venv\Scripts\python.exe -m pytest tests` |
 | Casos de aceptación | `.\.venv\Scripts\python.exe evals\corredor.py [--proveedor local\|gemini] [--salida res.json]` |
-| Docker (LLM simulado) | `docker build -t agente-farmatest:local .` y `docker run -p 127.0.0.1:8501:8080 agente-farmatest:local` |
+| Docker | `docker build -t agente-farmatest:local .` y `docker run -p 127.0.0.1:8501:8080 agente-farmatest:local` (abre con el simulado). Con Gemini: agregar `-e LLM_PROVIDER=gemini -e GEMINI_API_KEY=<clave> -e GEMINI_MODEL=<modelo>`; el `.env` no entra en la imagen |
 | Modelo local (Qwen3-4B en CPU) | `powershell -File scripts\llm_local.ps1`; en la interfaz, elegir «Local» |
 
 Sin clave ni servidor, el agente funciona con el **LLM simulado**: un planificador por reglas y una redacción de plantilla. Sirve para probar el flujo completo, pero no mide la calidad de un LLM real.
 
-La imagen Docker es apta para Cloud Run: escucha en `$PORT`, corre con un usuario sin privilegios y no incluye secretos. Su construcción falla si los datos no coinciden con el manifiesto. No se desplegó en la nube.
+La imagen Docker es apta para Cloud Run: escucha en `$PORT`, corre con un usuario sin privilegios y no incluye secretos. Su construcción falla si los datos no coinciden con el manifiesto. Se reconstruyó y probó el 4-dic-2026 en el navegador: aclaración «¿de qué cliente?» → «San Rafael» → horario correcto, con Local y Gemini mostrados como no disponibles dentro del contenedor. No se desplegó en la nube.
 
 ## Configuración
 
@@ -192,7 +192,7 @@ Lista completa: `evals/casos_aceptacion.yaml`, 76 casos en 7 categorías, 43 de 
 |---|---|
 | Ingesta contra elementos independientes (tablas anotadas a mano, oráculo de vigencia, CSV fila a fila, completitud de palabras, reproducibilidad) | 11/11 comprobaciones; control negativo 9/9 alteraciones detectadas |
 | Casos de aceptación contra las fuentes | 188 elementos verificados (103 de texto literal y 85 de cálculo) |
-| Pruebas automáticas (`tests/`) | 208/208. La instalación en un entorno nuevo desde `requirements.txt` se verificó con una versión anterior (147/147) |
+| Pruebas automáticas (`tests/`) | 209/209. La instalación en un entorno nuevo desde `requirements.txt` se verificó con una versión anterior (147/147) |
 | Control negativo de las pruebas (`tests/mutaciones.py`) | 28/28 defectos introducidos detectados |
 | Casos de aceptación con el LLM simulado | 76/76 en las comprobaciones automáticas; críticos 43/43. Las reglas del simulado se escribieron viendo los casos: prueba el flujo, no la calidad de un LLM |
 | Planificador de Qwen3-4B, esquema genérico frente a estricto (`evals/sondear_plan.py`) | Mismas 8 preguntas, planes con los pasos y parámetros correctos: 2 de 8 con el esquema genérico (`evals/plan_esquema_generico.json`; en 6 dejó vacíos todos los parámetros) y 7 de 8 con el estricto (`evals/plan_esquema_estricto_v2.json`, que trae 4 preguntas más: 10 de 12). Los fallos restantes traían el paso correcto y una «aclaración» sin sentido, que el validador ahora ignora |
@@ -237,23 +237,20 @@ scripts/            servidor del modelo local
 
 ## Pendientes
 
-- **Mediciones:** los 76 casos con Qwen completos y con Gemini; el análisis comparativo (exactitud, fugas entre clientes, fallos de formato, latencia y costo).
-- **Imagen Docker:** la imagen construida es anterior a los cambios del 3-dic; hay que reconstruirla (`docker build -t agente-farmatest:local .`).
-- **Rúbricas cualitativas:** calificarlas con el juez y revisar a mano una muestra.
-- **Conjunto ciego:** 5–8 preguntas escritas por una persona que no conoce los datos. Es la medición limpia, porque el prompt del planificador se ajustó después de ver resultados de Qwen en los casos de aceptación (se le añadieron las listas de secciones y temas).
-- **Revisión humana de las reglas de vigencia:** `data/procesado/revision_reglas.md` sigue en estado `pendiente`.
-- **Latencia con Qwen (CPU, i5-1135G7, 16 GB):** es el límite principal de la solución local.
-  - Medición de laboratorio, 3 preguntas: media de 60,5 s frente a 117 s de la línea base (`evals/latencia_base.json`, `evals/latencia_compacto.json`); 1 de las 3 respuestas falló un hecho esperado.
-  - Uso real en la interfaz (25 consultas con plan en `runs/trazas.jsonl`, antes del esquema estricto): mediana 126 s, máximo 782 s.
-  - Conversación de 7 turnos con el esquema estricto (`evals/hilo_qwen_v1.json`): 59 a 209 s por turno con consulta; la cortesía responde al instante.
-  - Causa medida de la peor degradación: la caché de prompts de llama.cpp (8192 MiB por defecto) llenó la memoria de la VM de Docker (7,6 GiB) y la generación cayó de 6,2 a 0,3 tokens/s. Se acotó a 1024 MiB. Con la memoria sana el equipo genera 2,6–6 tokens/s según la carga.
-  - Cada cambio del prompt del planificador obliga a releerlo entero una vez (~3.500 tokens, unos 6 minutos en este equipo); la interfaz lo hace en segundo plano al abrir.
-- **No verificado:**
-  - el manejo de cuotas de Gemini (esperar lo que pide el servicio ante un pico; avisar si se agotó la cuota diaria) solo está probado con errores construidos a mano (`tests/test_gemini.py`); el formato real se confirma la primera vez que se alcance un límite;
-  - cuál es el límite diario de `gemini-3.5-flash-lite` en la cuenta usada (el catálogo de modelos no lo informa);
-  - el perfil `llm-local` de `docker-compose.yml` levantado de punta a punta (solo se validó la configuración con `docker compose config`);
-  - el despliegue en Cloud Run.
-- **Límite del entorno:** el antivirus del equipo de desarrollo bloquea dos módulos de Streamlit que usan los campos de texto y fecha nativos. Por eso la interfaz usa un componente propio (`ui/componentes/controles/`). La causa se diagnostica con `ui/diagnostico_red.py`.
+Ninguno impide usar el agente: responde con los tres LLM desde la interfaz y la línea de comandos.
+
+**Pendiente**
+- Mediciones adicionales (el enunciado no las exige): los 76 casos de aceptación completos con Qwen y con Gemini, la comparación entre ambos y la calificación de las 59 rúbricas cualitativas con el juez (`evals/juez.py`) más revisión humana de una muestra.
+
+**Requiere decisión o insumo del usuario**
+- Conjunto ciego: 5 a 8 preguntas escritas por alguien que no conoce los datos. Es la medición limpia, porque el prompt del planificador se ajustó viendo resultados de los casos de aceptación.
+- Revisión humana de las reglas de vigencia (`data/procesado/revision_reglas.md`, hoy en `pendiente`).
+- Confirmar la convención de latencia media y de métricas de uso (D-02 en `docs/requisitos.md`; hay una propuesta aplicada).
+
+**Límites conocidos**
+- Latencia con Qwen en CPU (i5-1135G7, 16 GB): de 1 a 4 minutos por pregunta con consulta; los saludos, el «gracias» y el «ok» responden al instante. Con Gemini, de 2 a 7 s. Las mediciones y sus causas están en [docs/auditoria.md](docs/auditoria.md#latencia-con-qwen).
+- El antivirus del equipo de desarrollo bloquea los widgets nativos de texto, fecha y selección de Streamlit; la interfaz usa un componente propio (`ui/componentes/controles/`) y botones. Diagnóstico: `ui/diagnostico_red.py`.
+- Sin comprobar en real: el manejo de cuotas de Gemini (probado con errores construidos a mano), el límite diario de `gemini-3.5-flash-lite` en la cuenta usada, el perfil `llm-local` de `docker-compose.yml` levantado de punta a punta y un despliegue en Cloud Run (no se hizo).
 
 ## Planificación y estimación
 

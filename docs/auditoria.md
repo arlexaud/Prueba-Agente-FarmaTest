@@ -26,3 +26,14 @@ Revisión de lo construido contra el enunciado, el código, los requisitos, el R
 - D-02 (convención de latencia y uso): propuesta aplicada, pendiente de confirmar.
 - La línea del enunciado sobre «el sector y las condiciones de la economía global y nacional» no se refleja en la solución.
 - La latencia en CPU sigue siendo alta (1 a 3,5 minutos por pregunta con consulta).
+
+## Latencia con Qwen
+
+Equipo: i5-1135G7, 16 GB de RAM, CPU sin GPU; Qwen3-4B-Instruct-2507 Q4_K_M en llama.cpp dentro de Docker.
+
+- Medición de laboratorio, 3 preguntas: media de 60,5 s frente a 117 s de la línea base (`evals/latencia_base.json`, `evals/latencia_compacto.json`); 1 de las 3 respuestas falló un hecho esperado.
+- Uso real en la interfaz (25 consultas con plan en `runs/trazas.jsonl`, antes del esquema estricto): mediana 126 s, máximo 782 s.
+- Conversación de 7 turnos con el esquema estricto (`evals/hilo_qwen_v1.json`): 59 a 209 s por turno con consulta.
+- Corrida parcial de casos (`evals/resultados_local_parcial_45casos.json`): 52 a 253 s por caso.
+- Causa medida de la peor degradación: la caché de prompts de llama.cpp (8192 MiB por defecto) llenó la memoria de la VM de Docker (7,6 GiB) y la generación cayó de 6,2 a 0,3 tokens/s. Se acotó a 1024 MiB. Con la memoria sana, el equipo genera 2,6 a 6 tokens/s según la carga.
+- Cada cambio del prompt del planificador obliga a releerlo entero una vez (~3.500 tokens, unos 6 minutos en este equipo); la interfaz lo hace en segundo plano al abrir.
