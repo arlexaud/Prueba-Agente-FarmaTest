@@ -1,0 +1,375 @@
+[
+ {
+  "pregunta": "¿Hasta qué hora atiende la Mesa de Ayuda los sábados?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "circular_vigente",
+     "p": {}
+    },
+    {
+     "h": "logs_eventos_sistema",
+     "p": {}
+    },
+    {
+     "h": "logs_resumen_servicio",
+     "p": {}
+    },
+    {
+     "h": "protocolo_consultar",
+     "p": {}
+    }
+   ]
+  },
+  "validacion": "aclaracion",
+  "pasos_validos": [],
+  "descartados": {},
+  "mensaje": "¿Para qué cliente? Esta consulta depende del cliente y no quiero mezclar reglas de uno con otro.",
+  "s": 52.0,
+  "tokens": [
+   [
+    3267,
+    137
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿A qué hora es el corte para despachar pedidos el mismo día?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "calcular_despacho",
+     "p": {}
+    },
+    {
+     "h": "circular_vigente",
+     "p": {}
+    },
+    {
+     "h": "servicios_listar",
+     "p": {}
+    },
+    {
+     "h": "logs_resumen_servicio",
+     "p": {}
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "calcular_despacho",
+    "p": {}
+   },
+   {
+    "h": "circular_vigente",
+    "p": {}
+   },
+   {
+    "h": "servicios_listar",
+    "p": {}
+   },
+   {
+    "h": "logs_resumen_servicio",
+    "p": {}
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 57.1,
+  "tokens": [
+   [
+    3267,
+    135
+   ]
+  ]
+ },
+ {
+  "pregunta": "Hice un pedido hoy lunes 7 de diciembre de 2026 a las 11:00 a.m. ¿Cuándo se despacha?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "calcular_despacho",
+     "p": {}
+    },
+    {
+     "h": "calcular_despacho",
+     "p": {
+      "fecha_hora_pedido": "2026-12-07 11:00"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "calcular_despacho",
+    "p": {}
+   },
+   {
+    "h": "calcular_despacho",
+    "p": {
+     "fecha_hora_pedido": "2026-12-07 11:00"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 55.3,
+  "tokens": [
+   [
+    3286,
+    120
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Cuándo puedo entregar en el Hospital Universitario del Norte?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "protocolo_consultar",
+     "p": {}
+    },
+    {
+     "h": "circular_vigente",
+     "p": {}
+    },
+    {
+     "h": "servicios_listar",
+     "p": {}
+    },
+    {
+     "h": "logs_resumen_servicio",
+     "p": {}
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "protocolo_consultar",
+    "p": {
+     "cliente_id": "CLI-003"
+    }
+   },
+   {
+    "h": "circular_vigente",
+    "p": {}
+   },
+   {
+    "h": "servicios_listar",
+    "p": {}
+   },
+   {
+    "h": "logs_resumen_servicio",
+    "p": {}
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 56.7,
+  "tokens": [
+   [
+    3265,
+    134
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Qué multa hay por retrasarse en una entrega al Hospital Universitario del Norte?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "circular_vigente",
+     "p": {}
+    },
+    {
+     "h": "protocolo_consultar",
+     "p": {}
+    },
+    {
+     "h": "circular_historial",
+     "p": {}
+    },
+    {
+     "h": "servicios_listar",
+     "p": {}
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "circular_vigente",
+    "p": {}
+   },
+   {
+    "h": "protocolo_consultar",
+    "p": {
+     "cliente_id": "CLI-003"
+    }
+   },
+   {
+    "h": "circular_historial",
+    "p": {}
+   },
+   {
+    "h": "servicios_listar",
+    "p": {}
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 58.5,
+  "tokens": [
+   [
+    3269,
+    135
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Hay algún incidente activo ahora?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "logs_incidentes_activos",
+     "p": {}
+    },
+    {
+     "h": ",",
+     "p": {}
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "logs_incidentes_activos",
+    "p": {}
+   }
+  ],
+  "descartados": {
+   "p2": [
+    "herramienta desconocida: ,"
+   ]
+  },
+  "mensaje": null,
+  "s": 42.9,
+  "tokens": [
+   [
+    3258,
+    90
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Cuál es el precio de convenio de la Enoxaparina 40 mg para la Clínica San Rafael?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "Clínica San Rafael",
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "precio_consultar",
+     "p": {
+      "cliente_id": "Clínica San Rafael",
+      "producto": "Enoxaparina 40 mg"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "precio_consultar",
+    "p": {
+     "producto": "Enoxaparina 40 mg",
+     "cliente_id": "CLI-001"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 54.5,
+  "tokens": [
+   [
+    3277,
+    104
+   ]
+  ]
+ },
+ {
+  "pregunta": "qué circulares están vigentes hoy",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "circulares_listar",
+     "p": {}
+    },
+    {
+     "h": "circulares_listar",
+     "p": {}
+    },
+    {
+     "h": "circulares_listar",
+     "p": {}
+    },
+    {
+     "h": "circulares_listar",
+     "p": {}
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "circulares_listar",
+    "p": {}
+   },
+   {
+    "h": "circulares_listar",
+    "p": {}
+   },
+   {
+    "h": "circulares_listar",
+    "p": {}
+   },
+   {
+    "h": "circulares_listar",
+    "p": {}
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 63.7,
+  "tokens": [
+   [
+    3257,
+    131
+   ]
+  ]
+ }
+]

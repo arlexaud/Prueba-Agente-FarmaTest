@@ -63,6 +63,15 @@ class _Conversor:
         if "anyOf" in s:
             return self.regla(nombre, " | ".join(self.tipo(x, f"{nombre}-{i}") for i, x in enumerate(s["anyOf"])))
         t = s.get("type")
+        if t == "string" and s.get("x-termina-en"):
+            # extensión propia: el texto debe terminar en ese literal (por ejemplo «?» para una pregunta de aclaración)
+            # El texto no puede contener ese literal antes del final: el primer «?» cierra la pregunta. Con `char` libre,
+            # Qwen3-4B siguió escribiendo después de un «?» intermedio hasta agotar el tope (sondeo del 3-dic-2026).
+            fin = s["x-termina-en"]
+            if len(fin) != 1 or fin in '"\\]^-':
+                raise ValueError(f"x-termina-en admite un solo carácter simple, no {fin!r}")
+            sin_fin = self.regla(f"{nombre}-car", f'[^"\\\\\\x7F\\x00-\\x1F{fin}]')
+            return self.regla(nombre, f'"\\"" {sin_fin}{{1,{MAX_CARACTERES - 1}}} {_lit(fin)} "\\""')
         if t == "string":
             return "string"
         if t == "boolean":
@@ -72,11 +81,14 @@ class _Conversor:
         if t == "array":
             item = self.tipo(s.get("items", {}), f"{nombre}-item")
             maximo = min(int(s.get("maxItems", MAX_ELEMENTOS)), MAX_ELEMENTOS)
-            return self.regla(nombre, f'"[" ( {item} ( "," {item} ){{0,{maximo - 1}}} )? "]"')
+            vacia = "" if int(s.get("minItems", 0)) >= 1 else "?"      # solo se distingue «puede estar vacía» de «al menos 1»
+            return self.regla(nombre, f'"[" ( {item} ( "," {item} ){{0,{maximo - 1}}} ){vacia} "]"')
         if t == "object":
-            props = s.get("properties") or {}
-            if not props:
-                raise ValueError(f"objeto sin propiedades: {nombre}")
+            props = s.get("properties")
+            if props is None:
+                raise ValueError(f"objeto sin propiedades declaradas: {nombre}")
+            if not props:                      # objeto vacío explícito (herramienta sin parámetros)
+                return self.regla(nombre, '"{" "}"')
             partes = [f'{_lit(json.dumps(k, ensure_ascii=False) + ":")} {self.tipo(v, f"{nombre}-{k}")}' for k, v in props.items()]
             return self.regla(nombre, '"{" ' + ' "," '.join(partes) + ' "}"')
         raise ValueError(f"construcción de esquema no soportada en {nombre}: {s}")

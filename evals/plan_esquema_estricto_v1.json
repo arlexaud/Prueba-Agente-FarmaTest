@@ -1,0 +1,275 @@
+[
+ {
+  "pregunta": "¿Hasta qué hora atiende la Mesa de Ayuda los sábados?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "circular_vigente",
+     "p": {
+      "tema": "horario_mesa_ayuda",
+      "fecha": "2026-12-02"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "circular_vigente",
+    "p": {
+     "tema": "horario_mesa_ayuda",
+     "fecha": "2026-12-02"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 49.1,
+  "tokens": [
+   [
+    3402,
+    98
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿A qué hora es el corte para despachar pedidos el mismo día?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "calcular_despacho",
+     "p": {
+      "fecha_hora_pedido": "2026-12-02 00:00"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "calcular_despacho",
+    "p": {
+     "fecha_hora_pedido": "2026-12-02 00:00"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 44.1,
+  "tokens": [
+   [
+    3402,
+    94
+   ]
+  ]
+ },
+ {
+  "pregunta": "Hice un pedido hoy lunes 7 de diciembre de 2026 a las 11:00 a.m. ¿Cuándo se despacha?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "aclaracion",
+   "aclaracion": "aclaracion",
+   "pasos": [
+    {
+     "h": "calcular_despacho",
+     "p": {
+      "fecha_hora_pedido": "2026-12-07 11:00"
+     }
+    }
+   ]
+  },
+  "validacion": "aclaracion",
+  "pasos_validos": [],
+  "descartados": {},
+  "mensaje": "aclaracion",
+  "s": 58.2,
+  "tokens": [
+   [
+    3421,
+    98
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Cuándo puedo entregar en el Hospital Universitario del Norte?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "Hospital Universitario del Norte",
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "protocolo_consultar",
+     "p": {
+      "secciones": "condiciones_entrega"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "protocolo_consultar",
+    "p": {
+     "secciones": [
+      "condiciones_entrega"
+     ],
+     "cliente_id": "CLI-003"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 55.0,
+  "tokens": [
+   [
+    3400,
+    85
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Qué multa hay por retrasarse en una entrega al Hospital Universitario del Norte?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "Hospital Universitario del Norte",
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "circular_vigente",
+     "p": {
+      "tema": "precedencia_requisito_mas_exigente",
+      "fecha": "2026-12-02"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "circular_vigente",
+    "p": {
+     "tema": "precedencia_requisito_mas_exigente",
+     "fecha": "2026-12-02"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 76.1,
+  "tokens": [
+   [
+    3404,
+    107
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Hay algún incidente activo ahora?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "logs_incidentes_activos",
+     "p": {
+      "tipo": "todos"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "logs_incidentes_activos",
+    "p": {
+     "tipo": "todos"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 52.0,
+  "tokens": [
+   [
+    3393,
+    76
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Cuál es el precio de convenio de la Enoxaparina 40 mg para la Clínica San Rafael?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "Clínica San Rafael",
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "precio_consultar",
+     "p": {
+      "producto": "Enoxaparina 40 mg"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "precio_consultar",
+    "p": {
+     "producto": "Enoxaparina 40 mg",
+     "cliente_id": "CLI-001"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 44.4,
+  "tokens": [
+   [
+    3412,
+    87
+   ]
+  ]
+ },
+ {
+  "pregunta": "qué circulares están vigentes hoy",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "circulares_listar",
+     "p": {
+      "fecha": "2026-12-02"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "circulares_listar",
+    "p": {
+     "fecha": "2026-12-02"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 40.2,
+  "tokens": [
+   [
+    3392,
+    83
+   ]
+  ]
+ }
+]

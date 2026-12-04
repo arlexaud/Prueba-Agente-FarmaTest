@@ -1,0 +1,417 @@
+[
+ {
+  "pregunta": "¿Hasta qué hora atiende la Mesa de Ayuda los sábados?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "aclaracion",
+   "aclaracion": "¿Hasta qué hora atiende la Mesa de Ayuda los sábados? (se requiere confirmar si el horario se aplica específicamente los sábados)'}]}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**?",
+   "pasos": [
+    {
+     "h": "circular_vigente",
+     "p": {
+      "tema": "horario_mesa_ayuda",
+      "fecha": "2026-12-02"
+     }
+    }
+   ]
+  },
+  "validacion": "aclaracion",
+  "pasos_validos": [],
+  "descartados": {},
+  "mensaje": "¿Hasta qué hora atiende la Mesa de Ayuda los sábados? (se requiere confirmar si el horario se aplica específicamente los sábados)'}]}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**}**?",
+  "s": 123.5,
+  "tokens": [
+   [
+    3541,
+    317
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿A qué hora es el corte para despachar pedidos el mismo día?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "circular_vigente",
+     "p": {
+      "tema": "corte_despacho",
+      "fecha": "2026-12-02"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "circular_vigente",
+    "p": {
+     "tema": "corte_despacho",
+     "fecha": "2026-12-02"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 53.4,
+  "tokens": [
+   [
+    3541,
+    96
+   ]
+  ]
+ },
+ {
+  "pregunta": "Hice un pedido hoy lunes 7 de diciembre de 2026 a las 11:00 a.m. ¿Cuándo se despacha?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "aclaracion",
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "calcular_despacho",
+     "p": {
+      "fecha_hora_pedido": "2026-12-07 11:00"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "calcular_despacho",
+    "p": {
+     "fecha_hora_pedido": "2026-12-07 11:00"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 63.2,
+  "tokens": [
+   [
+    3560,
+    93
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Cuándo puedo entregar en el Hospital Universitario del Norte?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "Hospital Universitario del Norte",
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "protocolo_consultar",
+     "p": {
+      "secciones": "condiciones_entrega"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "protocolo_consultar",
+    "p": {
+     "secciones": [
+      "condiciones_entrega"
+     ],
+     "cliente_id": "CLI-003"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 56.9,
+  "tokens": [
+   [
+    3539,
+    83
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Qué multa hay por retrasarse en una entrega al Hospital Universitario del Norte?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "Hospital Universitario del Norte",
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "protocolo_consultar",
+     "p": {
+      "secciones": "penalidades"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "protocolo_consultar",
+    "p": {
+     "secciones": [
+      "penalidades"
+     ],
+     "cliente_id": "CLI-003"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 64.3,
+  "tokens": [
+   [
+    3543,
+    82
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Hay algún incidente activo ahora?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "logs_incidentes_activos",
+     "p": {
+      "tipo": "todos"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "logs_incidentes_activos",
+    "p": {
+     "tipo": "todos"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 50.1,
+  "tokens": [
+   [
+    3532,
+    65
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Cuál es el precio de convenio de la Enoxaparina 40 mg para la Clínica San Rafael?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "Clínica San Rafael",
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "precio_consultar",
+     "p": {
+      "producto": "Enoxaparina 40 mg"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "precio_consultar",
+    "p": {
+     "producto": "Enoxaparina 40 mg",
+     "cliente_id": "CLI-001"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 43.7,
+  "tokens": [
+   [
+    3551,
+    84
+   ]
+  ]
+ },
+ {
+  "pregunta": "qué circulares están vigentes hoy",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": null,
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "circulares_listar",
+     "p": {
+      "fecha": "2026-12-02"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "circulares_listar",
+    "p": {
+     "fecha": "2026-12-02"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 38.8,
+  "tokens": [
+   [
+    3531,
+    81
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Qué documentos debo llevar para entregar en la Clínica San Rafael?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "Clínica San Rafael",
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "protocolo_consultar",
+     "p": {
+      "secciones": "documentacion"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "protocolo_consultar",
+    "p": {
+     "secciones": [
+      "documentacion"
+     ],
+     "cliente_id": "CLI-001"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 38.2,
+  "tokens": [
+   [
+    3540,
+    80
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Cuál es el correo de soporte de facturación?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "facturación",
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "circular_vigente",
+     "p": {
+      "tema": "canales_soporte",
+      "fecha": "2026-12-02",
+      "servicio": "facturacion"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "circular_vigente",
+    "p": {
+     "tema": "canales_soporte",
+     "fecha": "2026-12-02",
+     "servicio": "facturacion"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 44.8,
+  "tokens": [
+   [
+    3537,
+    99
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Cuántos errores tuvo el WMS entre las 10:00 y las 11:00?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "aclaracion",
+   "aclaracion": "aclaracion: la pregunta no especifica si se refiere a errores 5xx o a eventos de nivel ERROR. Se asume 5xx por defecto, pero se puede aclarar si se desea incluir otros tipos de errores (error). También se requiere confirmar si la ventana de tiempo es en el día de referencia (2026-12-02) o en otro día específico (por ejemplo, en una fecha anterior o posterior). Si es un día específico, debe indicá?",
+   "pasos": [
+    {
+     "h": "logs_errores",
+     "p": {
+      "servicio": "wms",
+      "desde": "10:00",
+      "hasta": "11:00",
+      "criterio": "5xx"
+     }
+    }
+   ]
+  },
+  "validacion": "aclaracion",
+  "pasos_validos": [],
+  "descartados": {},
+  "mensaje": "aclaracion: la pregunta no especifica si se refiere a errores 5xx o a eventos de nivel ERROR. Se asume 5xx por defecto, pero se puede aclarar si se desea incluir otros tipos de errores (error). También se requiere confirmar si la ventana de tiempo es en el día de referencia (2026-12-02) o en otro día específico (por ejemplo, en una fecha anterior o posterior). Si es un día específico, debe indicá?",
+  "s": 7695.3,
+  "tokens": [
+   [
+    3550,
+    208
+   ]
+  ]
+ },
+ {
+  "pregunta": "¿Quién es el ejecutivo de cuenta de Vida Plena?",
+  "plan": {
+   "intencion": "consulta",
+   "cliente_texto": "Vida Plena",
+   "aclaracion": null,
+   "pasos": [
+    {
+     "h": "ejecutivo_cuenta",
+     "p": {
+      "fecha": "2026-12-02"
+     }
+    }
+   ]
+  },
+  "validacion": "ok",
+  "pasos_validos": [
+   {
+    "h": "ejecutivo_cuenta",
+    "p": {
+     "fecha": "2026-12-02",
+     "cliente_id": "CLI-002"
+    }
+   }
+  ],
+  "descartados": {},
+  "mensaje": null,
+  "s": 81.1,
+  "tokens": [
+   [
+    3538,
+    86
+   ]
+  ]
+ }
+]
