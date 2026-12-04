@@ -5,7 +5,7 @@ from datetime import date, datetime
 
 from .config import Config
 from .conocimiento.calendario import Calendario
-from .conocimiento.clientes import RegistroClientes
+from .conocimiento.clientes import RegistroClientes, firmas_de_protocolos
 from .conocimiento.corpus import cargar_corpus
 from .herramientas.base import Contexto
 
@@ -17,4 +17,5 @@ def construir_contexto(config: Config, fecha_ref: date | str | None = None, veri
     else:
         f = fecha_ref if isinstance(fecha_ref, date) else date.fromisoformat(fecha_ref)
     return Contexto(corpus=corpus, config=config, calendario=Calendario(config.pais_festivos, config.sabado_es_habil),
-                    clientes=RegistroClientes(corpus.clientes), fecha_ref=f, ahora=corpus.ultimo_log)
+                    clientes=RegistroClientes(corpus.clientes, firmas_de_protocolos(corpus.protocolos)), fecha_ref=f,
+                    ahora=corpus.ultimo_log)

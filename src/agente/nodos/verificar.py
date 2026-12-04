@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from ..conocimiento.clientes import RegistroClientes, norm
+from ..conocimiento.clientes import RegistroClientes, norm, trigramas
 from ..modelos import Evidencia, Verificacion
 
 RE_CITA = re.compile(r"\[(E\d+)\]")
@@ -70,6 +70,49 @@ def clientes_ajenos(texto: str, permitidos: set[str], reg: RegistroClientes) -> 
     return ajenos
 
 
+def huellas_ajenas(texto: str, permitidos: set[str], reg: RegistroClientes, respaldo: list[str]) -> list[str]:
+    """Datos del protocolo de un cliente ajeno que aparecen en el texto sin nombrar al cliente: contactos, códigos,
+    direcciones y frases propias de ese protocolo. No cuenta lo que también está en `respaldo` (evidencias y pregunta)."""
+    n = norm(texto)
+    base = norm(" ".join(respaldo))
+    tri_texto = trigramas(texto)
+    tri_base = trigramas(" ".join(respaldo))
+    hallados = []
+    for cid, f in reg.firmas.items():
+        if cid in permitidos:
+            continue
+        for clave in ("nombres", "codigos", "direcciones"):
+            for h in f[clave]:
+                if re.search(r"(?<![\w])" + re.escape(h) + r"(?![\w])", n) and h not in base:
+                    hallados.append(f"{cid}: «{h}»")
+        for t in sorted((tri_texto & f["trigramas"]) - tri_base)[:3]:
+            hallados.append(f"{cid}: «{t}»")
+    return hallados
+
+
+# Cantidad = número + unidad. Una cifra puede estar en la evidencia con OTRA unidad («2 %» frente a «2 horas»): la cifra
+# sola no basta; el par sí (auditoría del 3-dic-2026: «2 horas» inventado pasaba porque «2%» estaba en la evidencia).
+_UNIDADES = [("%", r"%|por ciento"), ("hora", r"horas?\b|h\b"), ("minuto", r"minutos?\b|min\b"), ("dia", r"d[ií]as?\b"),
+             ("semana", r"semanas?\b"), ("mes", r"mes(?:es)?\b"), ("ano", r"a[ñn]os?\b"), ("ms", r"ms\b"),
+             ("cop", r"cop\b|pesos\b")]
+RE_CANTIDAD = re.compile(r"(?<![\d.,:/-])(\d+(?:[.,]\d+)?)\s*(" + "|".join(p for _, p in _UNIDADES) + ")", re.IGNORECASE)
+
+
+def _cantidades(texto: str) -> set[tuple[str, str]]:
+    out = set()
+    for m in RE_CANTIDAD.finditer(texto):
+        crudo = m.group(1)
+        if re.fullmatch(r"\d{1,3}(\.\d{3})+", crudo):           # 215.000: separador de miles
+            num = crudo.replace(".", "")
+        else:                                                    # 0,5 / 11.86: decimal
+            num = crudo.replace(",", ".")
+            if "." in num:
+                num = num.rstrip("0").rstrip(".")
+        unidad = next(u for u, p in _UNIDADES if re.fullmatch(p, m.group(2), re.IGNORECASE))
+        out.add((num, unidad))
+    return out
+
+
 def verificar(texto: str, evidencias: list[Evidencia], permitidos: set[str], reg: RegistroClientes, pregunta: str, fecha_ref: str,
               hay_sin_vigente: bool, usa_calendario: bool, notas: list[str], extra: list[str] | None = None) -> Verificacion:
     """`extra`: textos generados por el CÓDIGO (mensajes de las herramientas, etiquetas de clientes del registro) que también
@@ -88,7 +131,15 @@ def verificar(texto: str, evidencias: list[Evidencia], permitidos: set[str], reg
     ajenos = clientes_ajenos(texto, permitidos, reg)
     reg_chequeo("sin datos de otros clientes", not ajenos, f"menciona a {', '.join(ajenos)}" if ajenos else "")
 
-    numeros, correos = _pool(evidencias, [pregunta, fecha_ref] + list(extra or []))
+    respaldo = [pregunta] + [e.titulo + "\n" + e.texto for e in evidencias] + list(extra or []) + list(notas or [])
+    huellas = huellas_ajenas(_sin_marcas(texto), permitidos | set(ajenos), reg, respaldo)
+    reg_chequeo("sin reglas ni contactos de otros clientes", not huellas, f"aparecen: {huellas[:4]}" if huellas else "")
+
+    pares_respaldo = set().union(*(_cantidades(t) for t in respaldo + [str(e.datos) for e in evidencias]))
+    pares_sueltos = sorted(f"{n} {u}" for n, u in _cantidades(_sin_marcas(texto)) - pares_respaldo)
+    reg_chequeo("cantidades con su unidad respaldadas", not pares_sueltos, f"sin respaldo: {pares_sueltos[:6]}" if pares_sueltos else "")
+
+    numeros, correos = _pool(evidencias, [pregunta, fecha_ref] + list(extra or []) + list(notas or []))
     sueltos = []
     for m in RE_NUM.finditer(_sin_marcas(texto)):
         t = m.group(0)

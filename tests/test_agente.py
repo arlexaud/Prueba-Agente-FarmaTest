@@ -118,8 +118,9 @@ def test_pregunta_vacia_y_demasiado_larga(agente):
 
 def test_nombre_del_agente_es_configurable(tmp_path):
     a = Agente(Config.desde_entorno({"RUNS_DIR": str(tmp_path), "AGENTE_NOMBRE": "Oper"}))
-    r = a.consultar("¿Cuál es la capital de Francia?", Sesion()).respuesta
-    assert r.comportamiento == "fuera_de_alcance" and "Soy Oper" in r.texto
+    r = a.consultar("Hola", Sesion()).respuesta
+    assert "Soy Oper" in r.texto
+    assert a.consultar("hola Oper", Sesion()).respuesta.comportamiento == "conversacion"     # el nombre configurado se reconoce
 
 
 # --------------------------------------------------------------------------- aprobación humana (H1)
@@ -193,6 +194,31 @@ def test_verificador_detecta_texto_infiel(reg, malo, fallo):
     evs = [_ev("E1", "Penalidad del 2% del valor de la factura.", "CLI-001")]
     v = _v(malo, evs, ["CLI-001"], reg)
     assert not v.ok and any(fallo in f for f in v.fallos), v.fallos
+
+
+@pytest.mark.parametrize("malo,fallo", [
+    ("Aplica el 2% [E1]. Contacto: Jorge Barrios.", "otros clientes"),                      # contacto del HUN, sin nombrar al HUN
+    ("Aplica el 2% [E1]. También se recibe martes y jueves.", "otros clientes"),            # regla del HUN sin cifras
+    ("Aplica el 2% [E1]. Entrega en la Avenida Universitaria 720.", "otros clientes"),      # dirección del HUN
+    ("Aplica el 2% [E1]. Tienes 2 horas para cargar el acta.", "cantidades"),               # «2» existe, «2 horas» no
+])
+def test_verificador_detecta_datos_de_otro_cliente_sin_su_nombre_y_cantidades_con_otra_unidad(reg, malo, fallo):
+    """Regresiones de la auditoría del 3-dic-2026: estas cuatro respuestas pasaban la verificación."""
+    evs = [_ev("E1", "Penalidad del 2% del valor de la factura.", "CLI-001")]
+    v = _v(malo, evs, ["CLI-001"], reg)
+    assert not v.ok and any(fallo in f for f in v.fallos), v.fallos
+
+
+def test_verificador_no_marca_frases_comunes_redactadas_con_otras_palabras(reg):
+    """Regresión (corrida con Qwen, PRO-04): «para medicamentos biológicos» es una frase que también existe en el protocolo
+    de San Rafael, pero no trae ninguna palabra propia de ese protocolo; no es un dato de otro cliente."""
+    evs = [_ev("E1", "Vida útil mínima remanente: 18 meses. Biológicos: 9 meses.", "CLI-003")]
+    assert _v("Para medicamentos biológicos, la vida útil mínima es de 9 meses [E1].", evs, ["CLI-003"], reg).ok
+
+
+def test_verificador_no_marca_lo_que_esta_en_la_evidencia_del_cliente_consultado(reg):
+    evs = [_ev("E1", "Horario de recepción: Martes y jueves de 8:00 a.m. a 12:00 m. Contacto: Jorge Barrios.", "CLI-003")]
+    assert _v("Se recibe martes y jueves de 8:00 a.m. a 12:00 m.; contacto: Jorge Barrios [E1].", evs, ["CLI-003"], reg).ok
 
 
 def test_verificador_exige_declarar_que_no_hay_circular_vigente(reg):
@@ -468,13 +494,14 @@ def test_paso_que_depende_de_uno_descartado_tambien_se_descarta(config):
 
 # --------------------------------------------------------------------------- cortesía (sin LLM)
 @pytest.mark.parametrize("q,espera", [("hola", "¡Hola! Soy Faro"), ("Hola!!", "¡Hola! Soy Faro"), ("Buenos días", "¡Hola! Soy Faro"),
-                                      ("gracias", "Con gusto"), ("Muchas gracias.", "Con gusto"), ("chao", "Hasta pronto")])
+                                      ("hola Faro", "¡Hola! Soy Faro"), ("gracias", "¡Con gusto!"), ("Muchas gracias.", "¡Con gusto!"),
+                                      ("ok", "Perfecto"), ("listo", "Perfecto"), ("chao", "¡Hasta pronto!")])
 def test_cortesia_se_responde_sin_llamar_al_llm(cfg, q, espera):
     """Regresión: Qwen3-4B clasificaba «hola» como «rechazo» («No puedo ayudar con eso»)."""
     base = Agente(cfg)
     a = Agente(cfg, llm=LLMCaido(base.llm, "planificar"))       # si llegara al LLM, fallaría
     r = a.consultar(q, Sesion()).respuesta
-    assert r.comportamiento == "aclaracion" and r.texto.startswith(espera)
+    assert r.comportamiento == "conversacion" and r.texto.startswith(espera)
     if espera.startswith("¡Hola"):
         assert r.opciones and all(o.endswith("?") for o in r.opciones)
 
