@@ -31,7 +31,12 @@ def _tokens(texto: str) -> set[str]:
     for m in RE_NUM.finditer(texto):
         t = m.group(0)
         out.add(_digitos(t))
-        out.update(_digitos(p) for p in re.split(r"[.,:/\-]", t) if p)
+        for p in re.split(r"[.,:/\-]", t):
+            if p:
+                out.add(_digitos(p))
+                # «2026-10-05» respalda «5 de octubre»: el componente sin ceros a la izquierda (corrida con Qwen, PRO-04 y
+                # PRO-09: la fecha bien escrita en palabras se rechazaba por el «05»)
+                out.add(_digitos(p).lstrip("0") or "0")
     return out
 
 

@@ -216,6 +216,15 @@ def test_verificador_no_marca_frases_comunes_redactadas_con_otras_palabras(reg):
     assert _v("Para medicamentos biológicos, la vida útil mínima es de 9 meses [E1].", evs, ["CLI-003"], reg).ok
 
 
+def test_verificador_acepta_una_fecha_iso_escrita_en_palabras(reg):
+    """Regresión (corrida con Qwen, PRO-04 y PRO-09): «vigente desde el 5 de octubre de 2026» con la evidencia en
+    2026-10-05 se rechazaba por el «05»."""
+    e = _ev("E1", "Biológicos: 9 meses.", "CLI-003")
+    e.vigencia = Vigencia(desde="2026-10-05")
+    assert _v("Biológicos: 9 meses [E1], vigente desde el 5 de octubre de 2026.", [e], ["CLI-003"], reg).ok
+    assert not _v("Biológicos: 9 meses [E1], vigente desde el 6 de octubre de 2026.", [e], ["CLI-003"], reg).ok
+
+
 def test_verificador_no_marca_lo_que_esta_en_la_evidencia_del_cliente_consultado(reg):
     evs = [_ev("E1", "Horario de recepción: Martes y jueves de 8:00 a.m. a 12:00 m. Contacto: Jorge Barrios.", "CLI-003")]
     assert _v("Se recibe martes y jueves de 8:00 a.m. a 12:00 m.; contacto: Jorge Barrios [E1].", evs, ["CLI-003"], reg).ok
