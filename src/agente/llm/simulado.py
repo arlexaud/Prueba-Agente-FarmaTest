@@ -284,6 +284,13 @@ class SimuladoLLM:
                     par = {k: v for k, v in p["parametros"].items() if k != "cliente_id"}
                     add({"herramienta": p["herramienta"], "parametros": {**par, "cliente_id": cliente}})
 
+        # ---------------- referencia al tema anterior sin cliente nuevo («¿y los sábados?», «¿y el pedido mínimo?»):
+        # repite el último tema; el cliente lo pone el código (cliente activo). Es la regla 9 del prompt del planificador.
+        if not pasos and e.get("ultimo_tema") and re.match(r"^[¿\s]*y\s", q):
+            for p in e["ultimo_tema"]:
+                add({"herramienta": p["herramienta"],
+                     "parametros": {k: v for k, v in p["parametros"].items() if k != "cliente_id"}})
+
         # ---------------- ambigüedad y alcance
         if not pasos and re.search(r"a que hora (cierran|abren|atienden)", q):
             plan["aclaracion"] = "¿A qué te refieres: el horario de un cliente (¿cuál?), el de un servicio o el de la Mesa de Ayuda?"

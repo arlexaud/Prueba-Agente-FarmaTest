@@ -214,7 +214,10 @@ def procesar(agente: Agente, pregunta: str) -> None:
 def main() -> None:
     css()
     ss = st.session_state
-    ss.setdefault("proveedor", _CFG_PAGINA.llm_proveedor)
+    if "proveedor" not in ss:
+        # abre con el de LLM_PROVIDER si está disponible; si no (p. ej. servidor local apagado), con el primero que lo esté
+        preferidos = [_CFG_PAGINA.llm_proveedor] + [p for p, _, _ in PROVEEDORES_UI if p != _CFG_PAGINA.llm_proveedor]
+        ss.proveedor = next(p for p in preferidos if p == "simulado" or _CFG_PAGINA.disponibilidad(p)[0])
     try:
         agente = cargar_agente(ss.proveedor)
     except Exception as e:        # p. ej. Gemini sin clave: se avisa y se vuelve al simulado, nunca se cae la interfaz

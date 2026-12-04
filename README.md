@@ -150,7 +150,7 @@ La conversación sostiene el hilo, decidido por código (`src/agente/conversacio
 
 ## 2. Instalación y ejecución paso a paso
 
-Probado en Windows 11 con PowerShell: los pasos 2, 3, 5 y 6 se ejecutaron en un clon limpio del repositorio (4-dic-2026) y dieron 209/209 pruebas, 76/76 casos con el simulado y la línea de comandos respondiendo. En Linux o macOS cambia la ruta del intérprete (`.venv/bin/python`) y la forma de definir variables (`PYTHONPATH=src ...`).
+Probado en Windows 11 con PowerShell: los pasos 2, 3, 5 y 6 se ejecutaron en un clon limpio del repositorio (4-dic-2026) y dieron 210/210 pruebas, 76/76 casos con el simulado y la línea de comandos respondiendo. En Linux o macOS cambia la ruta del intérprete (`.venv/bin/python`) y la forma de definir variables (`PYTHONPATH=src ...`).
 
 ### Paso 1. Requisitos
 
@@ -225,7 +225,7 @@ En la interfaz, el LLM se elige en la barra lateral, en «Modelo de lenguaje». 
 ### Paso 6. Comprobar que todo funciona
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests                          # 209 pruebas, sin red ni clave
+.\.venv\Scripts\python.exe -m pytest tests                          # 210 pruebas, sin red ni clave
 .\.venv\Scripts\python.exe evals\corredor.py --proveedor simulado    # 76 casos de aceptación
 ```
 
@@ -256,7 +256,7 @@ La imagen es apta para Cloud Run: escucha en `$PORT`, corre con un usuario sin p
 
 ## 3. Ejemplos de prompts
 
-Para una prueba rápida, escribe en orden estos 6 mensajes (con Gemini o Qwen; el simulado no entiende referencias como «¿y los sábados?»):
+Para una prueba rápida, escribe en orden estos 6 mensajes. Funciona con los tres LLM; con el simulado se comprueba en el navegador con `ui/verificar_simulado.py` (6 de 6 pasos y el ticket aprobado):
 
 1. `¿Cuál es el horario de recepción?` → pregunta de qué cliente.
 2. `San Rafael` → responde el horario de la Clínica San Rafael.
@@ -350,9 +350,10 @@ La lista completa está en `evals/casos_aceptacion.yaml`: 76 casos en 7 categor�
 |---|---|
 | Ingesta frente a elementos anotados a mano, oráculo de vigencia, CSV fila a fila y reproducibilidad | 11/11 comprobaciones; control negativo 9/9 alteraciones detectadas |
 | Casos de aceptación verificados contra las fuentes | 188 elementos (103 de texto literal y 85 de cálculo) |
-| Pruebas automáticas (`tests/`) | 209/209, sin red ni clave |
+| Pruebas automáticas (`tests/`) | 210/210, sin red ni clave |
 | Control negativo de las pruebas (`tests/mutaciones.py`) | 28/28 defectos introducidos detectados |
 | Casos de aceptación con el simulado | 76/76; críticos 43/43. Prueba el flujo, no la calidad de un LLM: las reglas del simulado se escribieron viendo los casos |
+| Simulado en el navegador (`ui/verificar_simulado.py`) | La prueba rápida de la sección 3 completa: aclaración, «San Rafael», «¿y los sábados?», cruce de facturación, ticket aprobado (envío simulado) e inyección rechazada |
 | Gemini (`gemini-3.5-flash-lite`), llamadas reales | 5 turnos con respuesta y 2 planes, todos correctos, de 2 a 7 s por turno, también desde la interfaz. Se corrigieron 2 fallos encontrados: el plan estricto completo era demasiado complejo para el servicio y las citas agrupadas «[E1, E3]» se leían como cifras |
 | Qwen3-4B local, casos de aceptación | Parcial: 27 de 45 casos (`evals/resultados_local_parcial_45casos.json`). Parte de los fallos son de redacción (la respuesta es correcta, pero no repite literal la frase buscada); otros son omisiones reales |
 | Planificador de Qwen, esquema genérico frente a estricto | Mismas 8 preguntas: 2 planes correctos con el genérico y 7 con el estricto |

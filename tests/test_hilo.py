@@ -193,3 +193,12 @@ def test_un_plan_solo_de_circulares_para_un_cliente_con_protocolo_agrega_la_secc
     canales = Plan(intencion="consulta", pasos=[Paso(id="p1", herramienta="circular_vigente", parametros={"tema": "canales_clientes"})])
     assert [p.herramienta for p in validar_plan(canales, "¿Qué canales de atención tiene la Clínica San Rafael?", ctx, Sesion()).pasos] \
         == ["circular_vigente"]
+
+
+def test_el_simulado_entiende_una_referencia_al_tema_anterior(agente):
+    """«¿y los sábados?» tras el horario de San Rafael: mismo tema y mismo cliente (antes: fuera de alcance)."""
+    s = agente.consultar("¿Cuál es el horario de recepción?", Sesion()).sesion
+    s = agente.consultar("San Rafael", s).sesion
+    r = agente.consultar("¿y los sábados?", s).respuesta
+    assert r.comportamiento == "respuesta" and _clientes_de(r) == {"CLI-001"}
+    assert "Sábados de 7:00 a.m. a 11:00 a.m." in " ".join(e.texto for e in r.evidencias)
