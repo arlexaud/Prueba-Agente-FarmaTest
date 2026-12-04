@@ -78,7 +78,7 @@ def test_desde_estricto_convierte_y_descarta_nulos():
     assert out[1]["parametros"] == [{"nombre": "tema", "valor": "ans"}]
 
 
-def test_el_modelo_local_recibe_el_plan_estricto_y_los_demas_el_generico():
+def test_el_modelo_local_recibe_el_plan_estricto_y_el_simulado_el_generico():
     from agente.nodos.planificar import planificar
 
     class Grabadora:
@@ -92,7 +92,7 @@ def test_el_modelo_local_recibe_el_plan_estricto_y_los_demas_el_generico():
                     if self.proveedor == "local" else
                     [{"id": "p1", "herramienta": "logs_incidentes_activos", "parametros": []}], "aclaracion": None}
 
-    local, otro = Grabadora("local"), Grabadora("gemini")
+    local, otro = Grabadora("local"), Grabadora("simulado")
     p = planificar(local, "¿hay incidentes?", "2026-12-02", None, None, temas={"ans": "x"})
     planificar(otro, "¿hay incidentes?", "2026-12-02", None, None, temas={"ans": "x"})
     assert "anyOf" in local.esquemas[0]["properties"]["pasos"]["items"]

@@ -17,6 +17,7 @@ from ..modelos import Paso, Plan
 # Los planes medidos con Qwen3-4B ocupan 70–180 tokens. Un tope de 450 deja margen para planes de 4 pasos y limita a
 # ~1,5 min (en vez de ~5) el costo de una generación desbocada.
 MAX_TOKENS_PLAN = 450
+PROVEEDORES_ESTRICTOS = ("local", "gemini")
 
 
 class ParametroLLM(BaseModel):
@@ -79,11 +80,15 @@ def esquema_plan_estricto(temas: dict[str, str] | None) -> dict:
     lista_temas = sorted(temas or {})
     pasos = []
     for h in catalogo():
-        props = {k: _param_llm({**v, "tema": k == "tema"}, lista_temas) for k, v in h["parametros"].items() if k != "cliente_id"}
+        params = {k: v for k, v in h["parametros"].items() if k != "cliente_id"}
+        props = {k: _param_llm({**v, "tema": k == "tema"}, lista_temas) for k, v in params.items()}
+        # `required` lo usa Gemini (salida estructurada); la gramática de llama.cpp escribe siempre todas las propiedades
         pasos.append({"type": "object", "title": h["nombre"],
                       "properties": {"id": {"type": "string", "enum": ["p1", "p2", "p3", "p4"]},
                                      "herramienta": {"type": "string", "enum": [h["nombre"]]},
-                                     "parametros": {"type": "object", "properties": props}}})
+                                     "parametros": {"type": "object", "properties": props,
+                                                    "required": [k for k, v in params.items() if v.get("requerido")]}},
+                      "required": ["id", "herramienta", "parametros"]})
     esq = esquema_plan()
     esq["properties"]["pasos"] = {"type": "array", "items": {"anyOf": pasos}, "maxItems": 4}
     # la aclaración, si la hay, es una PREGUNTA: Qwen3-4B escribió la palabra «aclaracion» como valor y el agente la
@@ -188,15 +193,24 @@ def construir_entrada(pregunta: str, fecha_ref: str, cliente_activo: str | None,
 def planificar(llm: LLM, pregunta: str, fecha_ref: str, cliente_activo: str | None, ultimo_tema: list[dict] | None,
                errores_previos: list[str] | None = None, temas: dict[str, str] | None = None,
                pregunta_previa: str | None = None, historial: list[dict] | None = None) -> Plan:
-    # El esquema estricto solo va a los proveedores que lo imponen con gramática (llama.cpp). Con Gemini no se ha probado
-    # un `anyOf` de este tamaño, así que recibe el esquema genérico.
-    estricto = getattr(llm, "proveedor", "") == "local"
-    crudo = llm.estructurado("planificar", sistema_planificador(temas),
-                             construir_entrada(pregunta, fecha_ref, cliente_activo, ultimo_tema, errores_previos, pregunta_previa,
-                                               historial),
-                             esquema_plan_estricto(temas) if estricto else esquema_plan(), max_tokens=MAX_TOKENS_PLAN)
+    # Esquema estricto para los proveedores que imponen el esquema al generar: llama.cpp (gramática) y Gemini (salida
+    # estructurada). El simulado sigue con el genérico. Si un proveedor RECHAZA el esquema estricto (Gemini puede limitar
+    # el tamaño o la complejidad de un esquema; no verificado con una llamada real), se usa el genérico y no se reintenta
+    # el estricto con ese proveedor en este proceso.
+    estricto = getattr(llm, "proveedor", "") in PROVEEDORES_ESTRICTOS and not getattr(llm, "rechaza_esquema_estricto", False)
+    sistema = sistema_planificador(temas)
+    entrada = construir_entrada(pregunta, fecha_ref, cliente_activo, ultimo_tema, errores_previos, pregunta_previa, historial)
     if estricto:
-        crudo = _desde_estricto(crudo)
+        try:
+            crudo = _desde_estricto(llm.estructurado("planificar", sistema, entrada, esquema_plan_estricto(temas),
+                                                     max_tokens=MAX_TOKENS_PLAN))
+        except ErrorLLM as e:
+            if not getattr(e, "esquema_rechazado", False):
+                raise
+            llm.rechaza_esquema_estricto = True
+            crudo = llm.estructurado("planificar", sistema, entrada, esquema_plan(), max_tokens=MAX_TOKENS_PLAN)
+    else:
+        crudo = llm.estructurado("planificar", sistema, entrada, esquema_plan(), max_tokens=MAX_TOKENS_PLAN)
     try:
         p = PlanLLM.model_validate(crudo)
     except ValidationError as e:

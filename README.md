@@ -179,8 +179,8 @@ Lista completa: `evals/casos_aceptacion.yaml`, 76 casos en 7 categorías, 43 de 
 |---|---|
 | Ingesta contra elementos independientes (tablas anotadas a mano, oráculo de vigencia, CSV fila a fila, completitud de palabras, reproducibilidad) | 11/11 comprobaciones; control negativo 9/9 alteraciones detectadas |
 | Casos de aceptación contra las fuentes | 188 elementos verificados (103 de texto literal y 85 de cálculo) |
-| Pruebas automáticas (`tests/`) | 195/195, también en un entorno nuevo instalado desde `requirements.txt` |
-| Control negativo de las pruebas (`tests/mutaciones.py`) | 26/26 defectos introducidos detectados |
+| Pruebas automáticas (`tests/`) | 202/202. La instalación en un entorno nuevo desde `requirements.txt` se verificó con una versión anterior (147/147) |
+| Control negativo de las pruebas (`tests/mutaciones.py`) | 28/28 defectos introducidos detectados |
 | Casos de aceptación con el LLM simulado | 76/76 en las comprobaciones automáticas; críticos 43/43. Las reglas del simulado se escribieron viendo los casos: prueba el flujo, no la calidad de un LLM |
 | Planificador de Qwen3-4B, esquema genérico frente a estricto (`evals/sondear_plan.py`) | Mismas 8 preguntas, planes con los pasos y parámetros correctos: 2 de 8 con el esquema genérico (`evals/plan_esquema_generico.json`; en 6 dejó vacíos todos los parámetros) y 7 de 8 con el estricto (`evals/plan_esquema_estricto_v2.json`, que trae 4 preguntas más: 10 de 12). Los fallos restantes traían el paso correcto y una «aclaración» sin sentido, que el validador ahora ignora |
 | Casos de aceptación con Qwen3-4B local | **Parcial:** 27 de 45 casos corridos (protocolos 12/19, circulares 9/20, precios 6/6 de los corridos); se detuvo para priorizar la funcionalidad. Parte de los fallos son de redacción (la respuesta es correcta, pero no repite literal la frase que busca la comprobación, por ejemplo «al teléfono» por «Tel.»); otros son omisiones reales (las urgencias 24/7 del HUN). Entre 52 y 253 s por caso |
@@ -234,7 +234,7 @@ scripts/            servidor del modelo local
   - Causa medida de la peor degradación: la caché de prompts de llama.cpp (8192 MiB por defecto) llenó la memoria de la VM de Docker (7,6 GiB) y la generación cayó de 6,2 a 0,3 tokens/s. Se acotó a 1024 MiB. Con la memoria sana el equipo genera 2,6–6 tokens/s según la carga.
   - Cada cambio del prompt del planificador obliga a releerlo entero una vez (~3.500 tokens, unos 6 minutos en este equipo); la interfaz lo hace en segundo plano al abrir.
 - **No verificado:**
-  - llamadas reales a Gemini (salida estructurada y cuotas). Con Gemini el planificador recibe el esquema genérico; el estricto (`anyOf` por herramienta) no se ha probado allí;
+  - llamadas reales a Gemini (salida estructurada y cuotas). Gemini recibe el mismo plan estricto que Qwen (sin la extensión propia de la gramática). Sin red está probado que el SDK acepta el esquema y que, si el servicio lo rechaza con un 400, el planificador vuelve solo al esquema genérico (`tests/test_gemini.py`); que el servicio real lo acepte queda por comprobar con la clave;
   - el perfil `llm-local` de `docker-compose.yml` levantado de punta a punta (solo se validó la configuración con `docker compose config`);
   - el despliegue en Cloud Run.
 - **Límite del entorno:** el antivirus del equipo de desarrollo bloquea dos módulos de Streamlit que usan los campos de texto y fecha nativos. Por eso la interfaz usa un componente propio (`ui/componentes/controles/`). La causa se diagnostica con `ui/diagnostico_red.py`.

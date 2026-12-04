@@ -1,8 +1,9 @@
 """LLM Gemini mediante el SDK oficial `google-genai`.
 
-Estado de verificación: el SDK se importa y sus parámetros (`response_json_schema`, `system_instruction`, `temperature`)
-existen en la versión instalada. NO se ha ejecutado una llamada real: la clave se gestiona al final del proyecto, y la
-cuota del nivel gratuito y el soporte del esquema estructurado quedan por comprobar con ella.
+Estado de verificación: el SDK acepta el esquema estricto del planificador al construir la configuración y el flujo está
+probado con un cliente falso (tests/test_gemini.py). NO se ha ejecutado una llamada real: la cuota del nivel gratuito y que
+el servicio acepte el esquema estricto quedan por comprobar con la clave. Si lo rechaza (400), el planificador usa el
+genérico.
 """
 from __future__ import annotations
 
@@ -10,6 +11,17 @@ import json
 
 from ..config import Config
 from .base import Cronometro, ErrorLLM, Estadisticas, Medicion, reintentar
+
+
+def esquema_para_gemini(esquema):
+    """Copia del esquema sin las extensiones propias del proyecto (claves «x-…», como `x-termina-en`, que solo entiende
+    nuestra gramática de llama.cpp). Lo demás (type, properties, required, enum, anyOf, items, minItems, maxItems, title)
+    está en el subconjunto de JSON Schema que documenta Gemini para la salida estructurada."""
+    if isinstance(esquema, dict):
+        return {k: esquema_para_gemini(v) for k, v in esquema.items() if not str(k).startswith("x-")}
+    if isinstance(esquema, list):
+        return [esquema_para_gemini(v) for v in esquema]
+    return esquema
 
 
 class GeminiLLM:
@@ -28,15 +40,19 @@ class GeminiLLM:
         from google.genai import errors, types
         cfg = {"system_instruction": sistema, "temperature": 0, "max_output_tokens": max_tokens}
         if esquema is not None:
-            cfg.update(response_mime_type="application/json", response_json_schema=esquema)
+            cfg.update(response_mime_type="application/json", response_json_schema=esquema_para_gemini(esquema))
 
         def llamar():
             try:
                 return self.client.models.generate_content(model=self.modelo, contents=usuario,
                                                            config=types.GenerateContentConfig(**cfg))
             except errors.APIError as e:
-                err = ErrorLLM(f"Gemini respondió {getattr(e, 'code', '?')}: {str(e)[:200]}")
-                err.reintentable = getattr(e, "code", 0) in (429, 500, 502, 503, 504)
+                codigo = getattr(e, "code", 0)
+                err = ErrorLLM(f"Gemini respondió {codigo or '?'}: {str(e)[:200]}")
+                err.reintentable = codigo in (429, 500, 502, 503, 504)
+                # 400 al pedir salida estructurada = el servicio no acepta ESE esquema (tamaño, anidación, palabra clave);
+                # el planificador lo usa para volver al esquema genérico
+                err.esquema_rechazado = codigo == 400 and esquema is not None
                 raise err from e
             except Exception as e:  # red, DNS, etc.
                 err = ErrorLLM(f"no se pudo llamar a Gemini: {type(e).__name__}")
