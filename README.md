@@ -183,7 +183,7 @@ Lista completa: `evals/casos_aceptacion.yaml`, 76 casos en 7 categorías, 43 de 
 | Control negativo de las pruebas (`tests/mutaciones.py`) | 26/26 defectos introducidos detectados |
 | Casos de aceptación con el LLM simulado | 76/76 en las comprobaciones automáticas; críticos 43/43. Las reglas del simulado se escribieron viendo los casos: prueba el flujo, no la calidad de un LLM |
 | Planificador de Qwen3-4B, esquema genérico frente a estricto (`evals/sondear_plan.py`) | Mismas 8 preguntas, planes con los pasos y parámetros correctos: 2 de 8 con el esquema genérico (`evals/plan_esquema_generico.json`; en 6 dejó vacíos todos los parámetros) y 7 de 8 con el estricto (`evals/plan_esquema_estricto_v2.json`, que trae 4 preguntas más: 10 de 12). Los fallos restantes traían el paso correcto y una «aclaración» sin sentido, que el validador ahora ignora |
-| Casos de aceptación con Qwen3-4B local | QWEN_76 |
+| Casos de aceptación con Qwen3-4B local | **Parcial:** 27 de 45 casos corridos (protocolos 12/19, circulares 9/20, precios 6/6 de los corridos); se detuvo para priorizar la funcionalidad. Parte de los fallos son de redacción (la respuesta es correcta, pero no repite literal la frase que busca la comprobación, por ejemplo «al teléfono» por «Tel.»); otros son omisiones reales (las urgencias 24/7 del HUN). Entre 52 y 253 s por caso |
 | Casos de aceptación con Gemini | **Pendiente:** falta la clave |
 | Rúbricas cualitativas (`exige`, 59 en 43 casos) | **Pendiente:** juez con otro modelo (`evals/juez.py`) más revisión humana de una muestra fija; requiere la clave de Gemini |
 
