@@ -6,6 +6,9 @@
 #              redacción expulsaba ese prompt y la pregunta siguiente lo releía entero (~95 s en este equipo).
 #   contexto total 16384 = 8192 por ranura (el prompt del planificador no cabe en 4096).
 #   caché KV en q8_0 (requiere flash attention): ocupa lo mismo que 8192 tokens en f16, es decir, la misma memoria que antes.
+#   caché de prompts (--cache-ram) acotada a 1024 MiB. El defecto de llama.cpp es 8192 MiB, más que toda la memoria de la
+#              VM de Docker (7,6 GiB): tras 6 h de uso el contenedor ocupaba 6,5 GiB, la swap estaba llena y la generación
+#              cayó de 6,2 a 0,3 tokens/s. Un prompt del planificador ocupa ~220 MB en q8_0, así que caben ~4.
 # Configuración anterior, para reproducir la línea base:  -Ranuras 1 -Contexto 8192 -TipoKV f16
 param(
     [string]$Modelos = "C:\Users\arlex.obando\Documents\streamlit_ui_chatbot_local\models",
@@ -13,7 +16,8 @@ param(
     [int]$Hilos = 4,
     [int]$Ranuras = 2,
     [int]$Contexto = 16384,
-    [ValidateSet("f16", "q8_0")][string]$TipoKV = "q8_0"
+    [ValidateSet("f16", "q8_0")][string]$TipoKV = "q8_0",
+    [int]$CacheRamMiB = 1024
 )
 if (-not (Test-Path (Join-Path $Modelos $Archivo))) { throw "No existe el modelo $Archivo en $Modelos" }
 # si quedó un contenedor anterior, se elimina; «no existe» no es un error
@@ -22,4 +26,4 @@ $extra = @()
 if ($TipoKV -ne "f16") { $extra = @("-fa", "on", "-ctk", $TipoKV, "-ctv", $TipoKV) }
 docker run --rm --name faro-llm -p 127.0.0.1:8080:8080 -v "${Modelos}:/models:ro" `
     ghcr.io/ggml-org/llama.cpp:server -m "/models/$Archivo" --offline --host 0.0.0.0 --port 8080 `
-    -t $Hilos -c $Contexto -np $Ranuras @extra
+    -t $Hilos -c $Contexto -np $Ranuras --cache-ram $CacheRamMiB @extra

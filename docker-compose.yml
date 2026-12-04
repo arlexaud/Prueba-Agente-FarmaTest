@@ -1,7 +1,8 @@
 # Uso:
 #   docker compose up --build                         -> agente con LLM simulado en http://127.0.0.1:8501
 #   LLM_PROVIDER=gemini LLM_API_KEY=... docker compose up --build
-#   docker compose --profile llm-local up --build     -> además, un servidor llama.cpp con el modelo de ./modelos
+#   LLM_PROVIDER=local LLM_MODELOS_DIR=<carpeta con el .gguf> docker compose --profile llm-local up --build
+#                                                     -> además, un servidor llama.cpp con Qwen3-4B (CPU)
 # Los puertos se publican solo en 127.0.0.1.
 services:
   app:
@@ -11,6 +12,8 @@ services:
       - "127.0.0.1:8501:8080"
     environment:
       AGENTE_NOMBRE: ${AGENTE_NOMBRE:-Faro}
+      AGENTE_EMPRESA: ${AGENTE_EMPRESA:-Audifarma}
+      LLM_TIMEOUT_S: ${LLM_TIMEOUT_S:-400}
       LLM_PROVIDER: ${LLM_PROVIDER:-simulado}
       LLM_MODEL: ${LLM_MODEL:-}
       LLM_API_KEY: ${LLM_API_KEY:-}
@@ -23,8 +26,11 @@ services:
   llm-local:
     profiles: ["llm-local"]
     image: ghcr.io/ggml-org/llama.cpp:server
-    command: ["-m", "/modelos/${LLM_GGUF:-Qwen3-4B-Q4_K_M.gguf}", "--host", "0.0.0.0", "--port", "8080", "-c", "8192", "--jinja"]
+    # Misma configuración que scripts/llm_local.ps1 (medida en evals/latencia_*.json): 2 ranuras de 8192 tokens, caché KV
+    # en q8_0 con flash attention y caché de prompts acotada a 1024 MiB (el defecto, 8192 MiB, llenó la memoria de la VM).
+    command: ["-m", "/modelos/${LLM_GGUF:-Qwen3-4B-Instruct-2507-Q4_K_M.gguf}", "--offline", "--host", "0.0.0.0", "--port", "8080",
+              "-t", "4", "-c", "16384", "-np", "2", "-fa", "on", "-ctk", "q8_0", "-ctv", "q8_0", "--cache-ram", "1024"]
     volumes:
-      - ./modelos:/modelos:ro
+      - ${LLM_MODELOS_DIR:-./modelos}:/modelos:ro
     ports:
       - "127.0.0.1:8080:8080"
