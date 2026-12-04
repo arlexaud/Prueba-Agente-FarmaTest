@@ -75,7 +75,8 @@ def _sin_vigente(ctx: Contexto, res: ResultadoVigencia) -> ResultadoHerramienta:
 
 @herramienta(
     "circular_vigente", "circulares",
-    "Devuelve lo que dice la circular VIGENTE sobre un tema en la fecha de referencia (o en `fecha`). Si ninguna "
+    "Devuelve lo que dice la circular interna VIGENTE (reglas generales de la empresa, no de un cliente) sobre un tema "
+    "en la fecha de referencia (o en `fecha`). Si ninguna "
     "circular rige, lo informa y explica por qué (venció, aún no rige, fue reemplazada). Para `canales_soporte` se "
     "puede indicar `servicio` para obtener el correo de ese servicio.",
     {"tema": {"tipo": "texto", "requerido": True, "descripcion": "tema de vigencia"},

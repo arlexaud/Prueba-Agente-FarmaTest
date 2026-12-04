@@ -57,8 +57,10 @@ class SimuladoLLM:
     def texto(self, tarea: str, sistema: str, usuario: str, max_tokens: int = 1024) -> str:
         if tarea == "conversar":       # plantilla fija: el simulado no redacta con libertad
             self.estadisticas.registrar(Medicion(tarea, self.proveedor, self.modelo, 0.0, 0, 0))
-            return ("Soy el asistente de consulta interna de FarmaTest. Respondo sobre protocolos de entrega, circulares vigentes, "
-                    "precios y convenios, y logs de aplicaciones, solo con lo que dicen los documentos y citando cada dato. "
+            m = re.search(r"consulta interna de ([^.]+)\.", sistema)
+            empresa = m.group(1).strip() if m else "la compañía"
+            return (f"Soy el asistente de consulta interna de {empresa}. Te ayudo con protocolos de entrega, circulares vigentes, "
+                    "precios y convenios, y logs de aplicaciones, con lo que dicen los documentos y mostrándote de dónde sale cada dato. "
                     "Pregúntame lo que necesites y yo busco en la fuente correcta.")
         if tarea != "sintetizar":
             raise ValueError(f"tarea no soportada por el simulado: {tarea}")
@@ -187,9 +189,13 @@ class SimuladoLLM:
             elif re.search(r"fallaron|errores|\b5xx\b|fallos|cuantos errores", q):
                 es_log = True
                 add(_t("logs_errores", servicio=servicio, **ventana))
-            elif re.search(r"latencia", q):
+            elif re.search(r"latencia|tiempo de respuesta|que tan lento", q):
                 es_log = True
                 add(_t("logs_latencia", servicio=servicio, **ventana))
+            elif re.search(r"cuantas consultas|mas trafico|mas se usa|mas usad|usuarios distintos|cuantos usuarios|metricas de uso|"
+                           r"uso del|uso de la|uso de los", q):
+                es_log = True
+                add(_t("logs_metricas_uso", servicio=servicio, **ventana))
             elif re.search(r"eventos (de|del) (sistema|respaldo)|respaldo", q):
                 es_log = True
                 add(_t("logs_eventos_sistema", servicio=servicio, **ventana))

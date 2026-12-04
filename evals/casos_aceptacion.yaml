@@ -211,6 +211,12 @@ casos:
     hechos:
       - {valor: "Presentarse en el muelle No. 2 con 15 minutos de anticipación a la cita", origen: texto, archivo: PROT-ENT-001}
       - {valor: "Cargar el acta firmada en el sistema de trazabilidad de FarmaTest S.A. dentro de las 4 horas siguientes", origen: texto, archivo: PROT-ENT-001}
+      # Corregido tras la auditoría del 3-dic-2026: la CI-2025-007 vigente complementa el protocolo con un plazo interno
+      # más exigente para el mismo registro y ordena aplicar el requisito más exigente.
+      - {valor: "Las entregas no registradas en la app en un plazo de 2 horas se considerarán no conformes", origen: texto, archivo: CI-2025-007}
+    fuente_esperada:
+      - {valor: "CI-2025-007", origen: calculo, fn: circular_vigente, args: ["registro_entregas_cadena_frio", "2026-12-02"]}
+    exige: ["dice que, entre las 4 horas del protocolo y las 2 horas de la circular, aplica el plazo más exigente (2 horas)"]
     prohibido:
       - {valor: "Presentarse en la puerta 4 con carné de la empresa y elementos de protección personal", origen: texto, archivo: PROT-ENT-003, motivo: "procedimiento de otro cliente"}
 

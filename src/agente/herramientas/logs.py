@@ -8,6 +8,7 @@ Las marcas de tiempo no traen zona horaria y se tratan como hora local.
 """
 from __future__ import annotations
 
+import math
 import re
 from datetime import date, datetime, time, timedelta
 
@@ -113,7 +114,8 @@ def clase_healthcheck(f: FilaLog) -> str:
 def _servicio_o_error(ctx: Contexto, servicio: str | None, obligatorio: bool = True):
     if servicio is None:
         if obligatorio:
-            return None, ResultadoHerramienta(estado="aclaracion", mensaje="¿De qué servicio?", opciones=ctx.corpus.servicios())
+            return None, ResultadoHerramienta(estado="aclaracion", mensaje="¿De qué servicio o aplicación me hablas?",
+                                              opciones=ctx.corpus.servicios())
         return None, None
     s = resolver_servicio(ctx, servicio)
     if s is None:
@@ -188,9 +190,37 @@ def logs_errores(ctx: Contexto, servicio: str | None = None, desde: str | None =
     return ResultadoHerramienta(estado="ok", evidencias=[ev], datos={"errores": len(malas)}, notas=[nota] if nota else [])
 
 
+def percentil(valores: list[int], p: float) -> int:
+    """Percentil por rango más cercano (nearest-rank): el valor en la posición ceil(p/100·n) de la lista ordenada.
+    Devuelve siempre un valor observado, sin interpolar."""
+    orden = sorted(valores)
+    k = max(1, math.ceil(p / 100 * len(orden)))
+    return orden[k - 1]
+
+
+def _resumen_latencia(filas: list[FilaLog]) -> dict | None:
+    v = [f.latencia_ms for f in filas if f.latencia_ms is not None]
+    if not v:
+        return None
+    return {"n": len(v), "media": round(sum(v) / len(v), 1), "mediana": percentil(v, 50), "p95": percentil(v, 95), "max": max(v)}
+
+
+def _n(n: int, singular: str, plural: str) -> str:
+    return f"{n} {singular if n == 1 else plural}"
+
+
+def _ms(x: float) -> str:
+    return (f"{x:.1f}".replace(".", ",") if isinstance(x, float) and not x.is_integer() else f"{int(x)}") + " ms"
+
+
+CONVENCION_LATENCIA = ("Convención: la media, la mediana y el percentil 95 (por rango más cercano) se calculan aparte para las "
+                       "consultas de usuarios y para los healthchecks; la máxima considera todos los registros con latencia.")
+
+
 @herramienta(
     "logs_latencia", "logs",
-    "Latencia máxima (ms) de un servicio en una ventana, con el momento en que ocurrió.",
+    "Latencia de un servicio en una ventana: máxima (con el momento en que ocurrió), y media, mediana y percentil 95 de las "
+    "consultas de usuarios y de los healthchecks. Úsala para «latencia promedio», «tiempo de respuesta» o «¿qué tan lento?».",
     {"servicio": _P_SERVICIO, "desde": _P_DESDE, "hasta": _P_HASTA})
 def logs_latencia(ctx: Contexto, servicio: str, desde: str | None = None, hasta: str | None = None) -> ResultadoHerramienta:
     s, err = _servicio_o_error(ctx, servicio)
@@ -200,15 +230,78 @@ def logs_latencia(ctx: Contexto, servicio: str, desde: str | None = None, hasta:
         d, h, nota = _recortar(ctx, *resolver_ventana(ctx, desde, hasta))
     except VentanaInvalida as e:
         return _fuera(ctx, e)
-    con = [f for f in _filas(ctx, s, d, h) if f.latencia_ms is not None]
+    filas = _filas(ctx, s, d, h)
+    con = [f for f in filas if f.latencia_ms is not None]
     if not con:
         return ResultadoHerramienta(estado="sin_informacion", mensaje=f"No hay mediciones de latencia de {s} en {_descripcion(d, h)}.")
     m = max(con, key=lambda f: f.latencia_ms)
     texto = (f"Servicio {s}, ventana {_descripcion(d, h)}: latencia máxima {m.latencia_ms} ms ({m.id_log}, {m.dt:%Y-%m-%d %H:%M:%S}, "
              f"operación {m.operacion}, código {m.codigo}).")
-    ev = evidencia("log", f"Latencia máxima de {s}", texto, ARCHIVO, f"fila {m.id_log}",
-                   datos={"latencia_max_ms": m.latencia_ms, "servicio": s})
-    return ResultadoHerramienta(estado="ok", evidencias=[ev], datos={"latencia_max_ms": m.latencia_ms}, notas=[nota] if nota else [])
+    datos: dict = {"latencia_max_ms": m.latencia_ms, "servicio": s}
+    for etiqueta, clave, tipo in (("Consultas de usuarios", "consultas", "CONSULTA"), ("Healthchecks", "healthchecks", "HEALTHCHECK")):
+        r = _resumen_latencia([f for f in filas if f.tipo_evento == tipo])
+        if r:
+            texto += (f" {etiqueta} ({r['n']}): media {_ms(r['media'])}, mediana {_ms(r['mediana'])}, percentil 95 {_ms(r['p95'])}, "
+                      f"máxima {_ms(r['max'])}.")
+            datos[clave] = r
+    ev = evidencia("log", f"Latencia de {s}", texto, ARCHIVO, f"fila {m.id_log} (máxima) y {len(con)} registros con latencia",
+                   datos=datos)
+    notas = ([nota] if nota else []) + [CONVENCION_LATENCIA]
+    return ResultadoHerramienta(estado="ok", evidencias=[ev], datos={"latencia_max_ms": m.latencia_ms}, notas=notas)
+
+
+@herramienta(
+    "logs_metricas_uso", "logs",
+    "Métricas de uso en una ventana, a partir de las consultas de usuarios: cuántas consultas, cuántos usuarios distintos, "
+    "las operaciones y los usuarios más frecuentes, la hora con más consultas y el porcentaje con error 5xx. Con `servicio`, "
+    "de ese servicio; sin él, una comparación entre servicios («¿qué servicio se usa más?», «¿cuántas consultas tuvo el portal?»).",
+    {"servicio": {**_P_SERVICIO, "requerido": False}, "desde": _P_DESDE, "hasta": _P_HASTA})
+def logs_metricas_uso(ctx: Contexto, servicio: str | None = None, desde: str | None = None, hasta: str | None = None) -> ResultadoHerramienta:
+    s, err = _servicio_o_error(ctx, servicio, obligatorio=False)
+    if err:
+        return err
+    try:
+        d, h, nota = _recortar(ctx, *resolver_ventana(ctx, desde, hasta))
+    except VentanaInvalida as e:
+        return _fuera(ctx, e)
+    cons = [f for f in _filas(ctx, s, d, h) if f.tipo_evento == "CONSULTA"]
+    convencion = ("Convención: el uso se mide con los eventos de consulta de usuarios; los healthchecks y los eventos de sistema "
+                  "no cuentan como uso.")
+    if not cons:
+        return ResultadoHerramienta(estado="sin_informacion", mensaje=f"No hay consultas de usuarios de {s or 'ningún servicio'} en {_descripcion(d, h)}.")
+
+    def conteo(clave) -> list[tuple[str, int]]:
+        c: dict[str, int] = {}
+        for f in cons:
+            c[clave(f)] = c.get(clave(f), 0) + 1
+        return sorted(c.items(), key=lambda x: (-x[1], x[0]))
+
+    def errores(fs: list[FilaLog]) -> int:
+        return sum(1 for f in fs if f.codigo.startswith("5"))
+
+    if s:
+        usuarios = conteo(lambda f: f.usuario)
+        horas = conteo(lambda f: f"{f.dt:%Y-%m-%d %H}:00")
+        e5 = errores(cons)
+        texto = (f"Servicio {s}, ventana {_descripcion(d, h)}: {len(cons)} consultas de usuarios de {len(usuarios)} usuarios distintos. "
+                 f"Operaciones: {', '.join(f'{k} {v}' for k, v in conteo(lambda f: f.operacion))}. "
+                 f"Usuarios con más consultas: {', '.join(f'{k} ({v})' for k, v in usuarios[:3])}. "
+                 f"Hora con más consultas: {horas[0][0]} ({horas[0][1]}). "
+                 f"Consultas con error 5xx: {e5} ({pct(round(100 * e5 / len(cons), 2))}).")
+        datos = {"servicio": s, "consultas": len(cons), "usuarios_distintos": len(usuarios), "errores_5xx": e5}
+    else:
+        por: dict[str, list[FilaLog]] = {}
+        for f in cons:
+            por.setdefault(f.servicio, []).append(f)
+        filas_txt = [f"{k}: {len(v)} consultas, {_n(len({f.usuario for f in v}), 'usuario distinto', 'usuarios distintos')}, "
+                     f"{errores(v)} con error 5xx"
+                     for k, v in sorted(por.items(), key=lambda x: (-len(x[1]), x[0]))]
+        texto = (f"Todos los servicios, ventana {_descripcion(d, h)}: {len(cons)} consultas de usuarios de "
+                 f"{len({f.usuario for f in cons})} usuarios distintos. Por servicio, de más a menos consultas: " + "; ".join(filas_txt) + ".")
+        datos = {"servicio": None, "consultas": len(cons), "por_servicio": {k: len(v) for k, v in por.items()}}
+    ev = evidencia("log", f"Métricas de uso de {s or 'todos los servicios'}", texto, ARCHIVO,
+                   f"{len(cons)} filas de consultas ({cons[0].id_log}…{cons[-1].id_log})", datos=datos)
+    return ResultadoHerramienta(estado="ok", evidencias=[ev], datos=datos, notas=([nota] if nota else []) + [convencion])
 
 
 @herramienta(

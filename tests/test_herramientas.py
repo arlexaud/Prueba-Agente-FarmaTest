@@ -154,8 +154,11 @@ def test_protocolo_solo_del_cliente_y_sin_datos_de_otros(ctx):
               "CLI-003": ["Hospital Universitario del Norte", "TX-890456789", "hun.example"]}
     for cid, propias in firmas.items():
         res = run("protocolo_consultar", ctx, {"cliente_id": cid})
-        assert res.estado == "ok" and len(res.evidencias) == 9
-        assert all(e.cliente_id == cid for e in res.evidencias)
+        protos = [e for e in res.evidencias if e.tipo == "protocolo"]
+        assert res.estado == "ok" and len(protos) == 9
+        assert all(e.cliente_id == cid for e in protos)
+        # lo demás son directrices internas (circulares), comunes a todos los clientes: sin cliente asignado
+        assert all(e.tipo == "circular" and e.cliente_id is None for e in res.evidencias if e.tipo != "protocolo")
         texto = " ".join(e.texto + e.titulo for e in res.evidencias)
         for otro, firma in firmas.items():
             if otro != cid:
@@ -304,3 +307,47 @@ def test_hechos_numericos_de_los_casos_aparecen_en_la_evidencia(ctx):
     assert "96,53 %" in t and "95,14 %" in t
     t = " ".join(e.texto for e in run("precio_consultar", ctx, {"cliente_id": "CLI-002", "producto": "MED-0009"}).evidencias)
     assert "289.000" in t and "251.000" in t and "38.000" in t and "13,15 %" in t
+
+
+# ------------------------------------------------------------------ directrices internas que complementan el protocolo
+def test_el_procedimiento_trae_el_plazo_interno_y_la_regla_del_requisito_mas_exigente(ctx):
+    """CI-2025-007: las directrices complementan los protocolos y prevalece lo más exigente. San Rafael pide cargar el acta en
+    4 horas; la circular vigente, registrar la entrega en TrazaTest en 2 horas. Ambas deben llegar al redactor."""
+    res = run("protocolo_consultar", ctx, {"cliente_id": "CLI-001", "secciones": ["procedimiento"]})
+    texto = " ".join(e.texto for e in res.evidencias)
+    assert "dentro de las 4 horas siguientes" in texto
+    assert "Las entregas no registradas en la app en un plazo de 2 horas se considerarán no conformes" in texto
+    assert "prevalece el requisito más exigente" in texto and any("más exigente" in n for n in res.notas)
+
+
+def test_las_directrices_no_se_agregan_si_ya_no_rigen():
+    from agente.config import Config
+    from agente.contexto import construir_contexto
+    tarde = construir_contexto(Config.desde_entorno({}), "2027-06-01")          # la CI-2025-007 venció el 2027-05-04
+    res = run("protocolo_consultar", tarde, {"cliente_id": "CLI-001", "secciones": ["procedimiento"]})
+    assert [e.tipo for e in res.evidencias] == ["protocolo"] and not res.notas
+
+
+def test_metricas_de_uso_coinciden_con_un_calculo_independiente(ctx):
+    import csv
+    from collections import Counter
+    filas = [f for f in csv.DictReader(open(ctx.config.datos_dir / "logs.csv", encoding="utf-8")) if f["tipo_evento"] == "CONSULTA"]
+    por = Counter(f["servicio"] for f in filas)
+    todos = run("logs_metricas_uso", ctx, {})
+    assert todos.datos["consultas"] == len(filas) and todos.datos["por_servicio"] == dict(por)
+    portal = [f for f in filas if f["servicio"] == "portal_clientes"]
+    r = run("logs_metricas_uso", ctx, {"servicio": "portal de clientes"})
+    assert r.datos["consultas"] == len(portal) and r.datos["usuarios_distintos"] == len({f["usuario"] for f in portal})
+    assert r.datos["errores_5xx"] == sum(f["codigo_respuesta"].startswith("5") for f in portal)
+
+
+def test_latencia_media_y_p95_por_rango_mas_cercano(ctx):
+    import csv
+    import math
+    v = sorted(int(f["latencia_ms"]) for f in csv.DictReader(open(ctx.config.datos_dir / "logs.csv", encoding="utf-8"))
+               if f["servicio"] == "erp" and f["tipo_evento"] == "CONSULTA")
+    r = run("logs_latencia", ctx, {"servicio": "erp"})
+    d = r.evidencias[0].datos["consultas"]
+    assert d["n"] == len(v) and d["media"] == round(sum(v) / len(v), 1)
+    assert d["p95"] == v[math.ceil(0.95 * len(v)) - 1] and d["mediana"] == v[math.ceil(0.5 * len(v)) - 1]
+    assert r.evidencias[0].datos["latencia_max_ms"] == 900
