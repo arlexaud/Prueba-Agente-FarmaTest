@@ -37,7 +37,9 @@ EJEMPLOS = [
     ("Despacho y festivos", "Hice un pedido hoy lunes 7 de diciembre de 2026 a las 11:00 a.m. ¿Cuándo se despacha?"),
 ]
 
-st.set_page_config(page_title="Agente FarmaTest", page_icon="🧭", layout="wide", initial_sidebar_state="expanded")
+_CFG_PAGINA = Config.desde_entorno()
+st.set_page_config(page_title=f"{_CFG_PAGINA.nombre_agente} · {_CFG_PAGINA.nombre_empresa}", page_icon="🧭", layout="wide",
+                   initial_sidebar_state="expanded")
 
 
 @st.cache_resource(show_spinner="Cargando datos y verificando su integridad…")
@@ -71,7 +73,7 @@ def barra_lateral(agente: Agente) -> None:
     with st.sidebar:
         av = vista.img_avatar(cfg.avatar_dir, "reposo", cfg.nombre_agente, 48)
         st.markdown(f'<div class="brand">{av}<div><div class="nombre">{html.escape(cfg.nombre_agente)}</div>'
-                    f'<div class="sub">Protocolos, circulares, precios y logs</div></div></div>', unsafe_allow_html=True)
+                    f'<div class="sub">Asistente de consulta · {html.escape(cfg.nombre_empresa)}</div></div></div>', unsafe_allow_html=True)
         if st.button("＋  Nueva conversación", use_container_width=True, key="nueva"):
             ss.mensajes, ss.pendiente, ss.cola = [], None, None
             ss.sesion = Sesion(fecha_referencia=ss.sesion.fecha_referencia)
@@ -112,8 +114,9 @@ def inicio(agente: Agente) -> None:
     cfg = agente.config
     av = vista.img_retrato(cfg.avatar_dir, cfg.nombre_agente, 190)
     st.markdown(f'<div class="hero">{av}<h2>Hola, soy {html.escape(cfg.nombre_agente)}</h2>'
-                '<div class="lead">Pregúntame por un protocolo de entrega, una circular, un precio o un incidente. Yo decido en qué fuente buscar, '
-                'respondo solo con lo que dicen los documentos y te muestro de dónde sale cada dato.</div></div>', unsafe_allow_html=True)
+                f'<div class="lead">Soy el asistente de consulta interna de {html.escape(cfg.nombre_empresa)}. Pregúntame como le '
+                'preguntarías a un compañero: por un protocolo de entrega, una circular, un precio o un incidente. Yo busco en la fuente '
+                'que corresponde y te muestro de dónde sale cada dato.</div></div>', unsafe_allow_html=True)
     cols = st.columns(3)
     for i, (cat, q) in enumerate(EJEMPLOS):
         with cols[i % 3]:
@@ -129,9 +132,9 @@ def opciones(r: Respuesta, m: dict, indice: int) -> None:
         with cols[j % len(cols)]:
             if st.button(op, key=f"op{st.session_state.conversacion}_{indice}_{j}", use_container_width=True):
                 limpia = re.sub(r"\s*\((CLI-\d{3}|MED-\d{4})\)$", "", op)
-                # una opción que ya es una pregunta completa (sugerencias del saludo) se envía tal cual;
-                # una opción corta (un cliente, un producto) completa la pregunta anterior
-                st.session_state.cola = op if op.rstrip().endswith("?") else f"{m['pregunta']} — {limpia}"
+                # Se envía solo la opción, como si la persona la hubiera escrito. El agente sabe qué aclaración quedó
+                # pendiente y la une a la pregunta original (agente/conversacion.py), igual que una respuesta escrita.
+                st.session_state.cola = op if op.rstrip().endswith("?") else limpia
                 st.rerun()
 
 

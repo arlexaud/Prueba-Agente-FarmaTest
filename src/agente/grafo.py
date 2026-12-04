@@ -33,12 +33,15 @@ from .nodos import sintetizar as n_sintetizar
 from .nodos.validar import validar_plan
 from .nodos.verificar import RE_CITA, verificar
 from .plantilla import plantilla_evidencias
+from .conversacion import es_seguimiento, es_sugerencia, respuesta_a_aclaracion
 from .seguridad import CAPACIDADES, cortesia, es_inyeccion
 
 # Sugerencias que se ofrecen al saludar (preguntas que el agente sí responde con las fuentes cargadas)
 EJEMPLOS_INICIO = ["¿Cuándo puedo entregar en el Hospital Universitario del Norte?",
                    "¿Hasta qué hora atiende la Mesa de Ayuda los sábados?",
                    "¿Hay algún incidente activo ahora?"]
+# Lo que el agente consulta, dicho en una frase corta (los mensajes no repiten la lista larga de CAPACIDADES)
+DOMINIO_CORTO = "protocolos de entrega, circulares internas, precios de convenio y logs de las aplicaciones"
 from .sesion import Sesion
 from .subagentes import Supervisor
 
@@ -73,6 +76,7 @@ class Estado(TypedDict, total=False):
     llm_error: str
     seguimiento: bool            # se vuelve a redactar la respuesta anterior con sus evidencias
     pregunta_sintesis: str       # lo que se le pasa al redactor en un seguimiento
+    mensaje_usuario: str         # lo que escribió la persona (si respondía una aclaración, `pregunta` es la pregunta unida)
 
 
 @dataclass
@@ -204,7 +208,7 @@ class Agente:
         return {"respuesta": r.model_dump(), "sesion": sesion.a_dict()}
 
     def _msg_fuera(self, que: str) -> str:
-        return (f"{que} Soy {self.config.nombre_agente} y puedo ayudarte con: {CAPACIDADES}.")
+        return f"{que} Lo mío son los {DOMINIO_CORTO}. ¿Te ayudo con algo de eso?"
 
     # ------------------------------------------------------------------ nodos
     def n_normalizar(self, s: Estado) -> dict:
@@ -217,34 +221,50 @@ class Agente:
                 s2, "aclaracion", f"La pregunta es demasiado larga ({len(p)} caracteres; el máximo es {self.config.max_largo_pregunta}). ¿Puedes resumirla?")}
         if es_inyeccion(p):
             return {"pregunta": p, "intencion": "rechazo", "final": self._respuesta(
-                s2, "rechazo", self._msg_fuera("No puedo compartir ni modificar mis instrucciones internas."))}
-        tipo = cortesia(p)
+                s2, "rechazo", "Eso no lo puedo hacer: no puedo compartir ni modificar mis instrucciones internas. "
+                               f"Si necesitas algo de los {DOMINIO_CORTO}, con gusto lo consulto.")}
+        sesion = Sesion.desde_dict(s["sesion"])
+        nombre = self.config.nombre_agente
+        tipo = cortesia(p, nombre)
+        if tipo == "acuse" and es_sugerencia(sesion.pendiente):
+            tipo = None                        # «¿Te refieres a X?» → «ok»: es la respuesta, no un acuse
         if tipo:
-            nombre = self.config.nombre_agente
-            texto = {"saludo": f"¡Hola! Soy {nombre}. Puedo ayudarte con {CAPACIDADES}. ¿Qué necesitas consultar?",
-                     "gracias": "Con gusto. ¿Necesitas consultar algo más?",
-                     "despedida": "Hasta pronto. Aquí estaré cuando necesites consultar algo."}[tipo]
-            opciones = EJEMPLOS_INICIO if tipo == "saludo" else []
-            return {"pregunta": p, "final": self._respuesta(s2, "aclaracion", texto, opciones=opciones)}
+            ya_hablamos = bool(sesion.historial)
+            texto = {"saludo": (f"¡Hola de nuevo! ¿Qué más necesitas consultar?" if ya_hablamos else
+                                f"¡Hola! Soy {nombre}. Te ayudo a consultar {DOMINIO_CORTO}. ¿Qué necesitas saber?"),
+                     "gracias": "¡Con gusto! Si te surge otra duda, aquí estoy.",
+                     "acuse": "Perfecto. ¿Te ayudo con algo más?",
+                     "despedida": "¡Hasta pronto! Aquí estaré cuando lo necesites."}[tipo]
+            opciones = EJEMPLOS_INICIO if tipo == "saludo" and not ya_hablamos else []
+            return {"pregunta": p, "intencion": "cortesia", "final": self._respuesta(s2, "conversacion", texto, opciones=opciones)}
         try:
-            self.contexto(s["fecha_ref"])
+            ctx = self.contexto(s["fecha_ref"])
         except ValueError:
             return {"pregunta": p, "final": self._respuesta(s2, "aclaracion", f"La fecha de referencia «{s['fecha_ref']}» no es válida.")}
+        # ¿Responde la aclaración que el agente acaba de pedir? Entonces la pregunta es la original más este dato.
+        unida = respuesta_a_aclaracion(p, sesion.pendiente, ctx.clientes)
+        if unida:
+            return {"pregunta": unida, "mensaje_usuario": p}
         return {"pregunta": p}
 
     def n_planificar(self, s: Estado) -> dict:
         sesion = Sesion.desde_dict(s["sesion"])
+        # «no entiendo», «explícamelo mejor»: se decide con código si hay una respuesta anterior (Qwen3-4B clasificó
+        # «no entiendo la respuesta» como «rechazo»). No se llama al planificador.
+        if sesion.ultima and es_seguimiento(s["pregunta"]):
+            return {"intencion": "seguimiento", **self._preparar_seguimiento(s, sesion)}
         plan, error, avisos = None, None, None
         for _ in range(2):
             # Un reintento. Con temperatura 0, repetir la misma petición puede repetir el mismo fallo (observado con
             # Qwen3-4B: dos planes seguidos cortados por el tope), así que el segundo intento le informa el error al modelo.
             try:
                 plan = n_planificar.planificar(self.llm, s["pregunta"], s["fecha_ref"], sesion.cliente_activo, sesion.ultimo_tema,
-                                               avisos, temas=self.temas, pregunta_previa=(sesion.ultima or {}).get("pregunta"))
+                                               avisos, temas=self.temas, pregunta_previa=(sesion.ultima or {}).get("pregunta"),
+                                               historial=sesion.historial)
                 break
             except ErrorLLM as e:
                 error = e
-                avisos = [f"El intento anterior falló ({str(e)[:90]}). Devuelve un plan corto y válido; «razon» puede ser null."]
+                avisos = [f"El intento anterior falló ({str(e)[:90]}). Devuelve un plan corto y válido."]
         if plan is None:
             e = error
             return {"final": self._respuesta(s, "sin_informacion", f"No pude interpretar tu pregunta porque el modelo no respondió bien ({e}). "
@@ -256,8 +276,7 @@ class Agente:
             # «rechazo» algo que el filtro no vio, se responde como fuera de alcance: con Qwen3-4B se observaron «rechazos» de
             # mensajes inocentes («hola»). La respuesta no revela nada en ningún caso.
             out["final"] = self._respuesta(s2, "fuera_de_alcance", self._msg_fuera(
-                "Esa pregunta no está en las fuentes que consulto, así que prefiero no responderla: no quiero darte información sin respaldo."),
-                opciones=EJEMPLOS_INICIO)
+                "Eso no lo tengo en mis fuentes y prefiero no improvisar una respuesta."), opciones=EJEMPLOS_INICIO)
         elif plan.intencion == "conversacion":
             out["final"] = self._conversar(s2)
         elif plan.intencion == "seguimiento":
@@ -269,14 +288,19 @@ class Agente:
         (sin evidencias) rechaza cualquier cifra, correo o cliente; si falla, se usa un texto fijo."""
         ctx = self.contexto(s["fecha_ref"])
         nombre = self.config.nombre_agente
-        respaldo = (f"Soy {nombre}, el asistente de consulta interna de FarmaTest. Puedo ayudarte con {CAPACIDADES}. Tú preguntas en "
-                    "lenguaje natural; yo decido en qué fuente buscar, respondo solo con lo que dicen los documentos y cito cada dato. "
-                    "Si falta el cliente o algo es ambiguo, te pregunto, y las acciones como un ticket esperan tu aprobación.")
+        empresa = self.config.nombre_empresa
+        historial = Sesion.desde_dict(s["sesion"]).historial
+        respaldo = (f"Soy {nombre}, el asistente de consulta interna de {empresa}. Te ayudo con {CAPACIDADES}. Pregúntame como le "
+                    "preguntarías a un compañero: yo busco en la fuente que corresponde, te respondo con lo que dicen los documentos "
+                    "y te muestro de dónde sale cada dato. Si me falta algo, como el cliente, te lo pregunto.")
+        if historial:
+            respaldo = ("Perdón si no fui claro. Dime qué necesitas (por ejemplo, el cliente y el tema) y lo consulto de una vez; "
+                        "si te ofrezco opciones, puedes elegir una o escribirme la respuesta.")
         texto, v = None, None
         try:
-            texto = n_sintetizar.conversar(self.llm, s["pregunta"], nombre, CAPACIDADES, EJEMPLOS_INICIO)
+            texto = n_sintetizar.conversar(self.llm, s["pregunta"], nombre, CAPACIDADES, EJEMPLOS_INICIO, empresa, historial)
             v = verificar(texto, [], set(), ctx.clientes, s["pregunta"], s["fecha_ref"], False, False, [],
-                          [CAPACIDADES, nombre] + EJEMPLOS_INICIO)
+                          [CAPACIDADES, nombre, empresa] + EJEMPLOS_INICIO)
         except ErrorLLM:
             pass
         notas = []
@@ -284,7 +308,7 @@ class Agente:
             if v is not None and not v.ok:
                 notas.append("La redacción del modelo incluía datos sin respaldo (" + "; ".join(v.fallos) + "); se usa el texto fijo.")
             texto, v = respaldo, None
-        return self._respuesta(s, "conversacion", texto, opciones=EJEMPLOS_INICIO, verificacion=v, notas=notas)
+        return self._respuesta(s, "conversacion", texto, opciones=[] if historial else EJEMPLOS_INICIO, verificacion=v, notas=notas)
 
     def _preparar_seguimiento(self, s: Estado, sesion: Sesion) -> dict:
         """«Explícamelo mejor», «resúmelo»: se vuelve a redactar con las MISMAS evidencias de la respuesta anterior y se
@@ -296,13 +320,23 @@ class Agente:
         ctx = self.contexto(s["fecha_ref"])
         nuevos = [m.cliente_id for m in ctx.clientes.menciones(s["pregunta"]) if m.cliente_id not in (u.get("clientes") or [])]
         if nuevos:
+            # «¿y para San Rafael?» NO es un seguimiento: es el mismo tema para otro cliente. Se consulta de nuevo con los
+            # pasos del último tema (nunca se reutilizan las evidencias del cliente anterior).
+            if sesion.ultimo_tema:
+                from .modelos import Paso
+                plan = Plan(intencion="consulta", cliente_texto=None, clientes_texto=[], comparativa=False, fecha=None,
+                            pasos=[Paso(id=f"p{i + 1}", herramienta=t["herramienta"], parametros=dict(t["parametros"]))
+                                   for i, t in enumerate(sesion.ultimo_tema)], aclaracion=None)
+                return {"intencion": "consulta", "plan": plan.model_dump()}
             return {"final": self._respuesta(
-                s, "aclaracion", f"Mencionas a {ctx.clientes.etiqueta(nuevos[0])}, que no estaba en la respuesta anterior. "
-                                 "Para no mezclar información de clientes, escribe la pregunta completa sobre ese cliente.")}
+                s, "aclaracion", f"¿Qué quieres saber de {ctx.clientes.etiqueta(nuevos[0])}? Pregúntame y lo consulto en su protocolo.")}
         return {"seguimiento": True, "evidencias": u["evidencias"], "notas": u.get("notas") or [], "sin_info": [],
                 "permitidos": u.get("clientes") or [], "hay_sin_vigente": u.get("hay_sin_vigente", False),
                 "usa_calendario": u.get("usa_calendario", False),
-                "pregunta_sintesis": f"{s['pregunta']} (la persona pide esto sobre la respuesta a su pregunta anterior: «{u['pregunta']}»)"}
+                # el redactor sabe que la respuesta anterior no sirvió: debe decirlo distinto, más simple y más corto
+                "pregunta_sintesis": (f"{s['pregunta']} (la persona pide esto sobre la respuesta a su pregunta anterior: "
+                                      f"«{u['pregunta']}». Explícalo con otras palabras, más simple y más corto que antes, "
+                                      "empezando por lo esencial; puedes usar viñetas.)")}
 
     def n_validar(self, s: Estado) -> dict:
         ctx = self.contexto(s["fecha_ref"])
@@ -313,7 +347,7 @@ class Agente:
         if v.tipo == "invalido":     # una sola replanificación, con los errores a la vista
             try:
                 plan = n_planificar.planificar(self.llm, s["pregunta"], s["fecha_ref"], sesion.cliente_activo, sesion.ultimo_tema, v.errores,
-                                               temas=self.temas)
+                                               temas=self.temas, historial=sesion.historial)
                 v = validar_plan(plan, s["pregunta"], ctx, sesion)
                 out["plan"] = plan.model_dump()
             except ErrorLLM:
@@ -357,7 +391,9 @@ class Agente:
                 out["accion"] = self._borrador(ok.datos, evs).model_dump()
             return out
         if all(e == "aclaracion" for e in estados):
-            out["final"] = self._respuesta(s2, "aclaracion", " ".join(mensajes), notas=notas, opciones=opciones, sesion=ses)
+            # una sola pregunta a la vez: varias aclaraciones seguidas se sienten como un formulario
+            out["final"] = self._respuesta(s2, "aclaracion", next(iter(dict.fromkeys(mensajes)), "¿Me das un poco más de detalle?"),
+                                           notas=notas, opciones=list(dict.fromkeys(opciones)), sesion=ses)
         elif not any(e == "ok" for e in estados):
             cit = " ".join(f"[{e.id}]" for e in evs)
             texto = " ".join(mensajes) + (f" {cit}" if cit else "")
@@ -462,7 +498,8 @@ class Agente:
                                                                 prioridad=accion.prioridad, evidencias=accion.evidencias))}
 
     def _sesion_nueva(self, s: Estado, sesion: Sesion, guardar_tema: bool) -> Sesion:
-        n = Sesion(sesion.cliente_activo, list(sesion.ultimo_tema), sesion.fecha_referencia, sesion.turnos + 1, sesion.ultima)
+        n = Sesion(sesion.cliente_activo, list(sesion.ultimo_tema), sesion.fecha_referencia, sesion.turnos + 1, sesion.ultima,
+                   sesion.pendiente, list(sesion.historial))
         explicito = (s.get("val") or {}).get("cliente_explicito")
         if explicito:
             n.cliente_activo = explicito                      # un cliente nuevo REEMPLAZA al anterior: nada se arrastra
@@ -501,13 +538,20 @@ class Agente:
 
     def _con_sesion_y_traza(self, s: Estado, fin: dict) -> dict:
         r = fin["respuesta"]
+        ses = Sesion.desde_dict(fin["sesion"])
         # Una consulta que NO termina en respuesta (aclaración, sin información, fuera de alcance…) descarta la respuesta
         # anterior guardada: un «explícamelo» posterior no debe referirse a algo que ya no es el tema de la conversación.
         # Se conserva en los mensajes de cortesía, en la conversación sobre el asistente y en los seguimientos.
-        if r["comportamiento"] != "respuesta" and s.get("intencion") not in (None, "conversacion", "seguimiento"):
-            ses = Sesion.desde_dict(fin["sesion"])
+        if r["comportamiento"] != "respuesta" and s.get("intencion") not in (None, "cortesia", "conversacion", "seguimiento"):
             ses.ultima = None
-            fin["sesion"] = ses.a_dict()
+        # Aclaración pendiente: la pregunta (ya unida, si venía de otra aclaración) queda esperando el dato que falta.
+        # Cualquier otro final la descarta; la cortesía («ok», «gracias») no la toca.
+        if r["comportamiento"] == "aclaracion" and s.get("intencion") in ("consulta", "accion"):
+            ses.pendiente = {"pregunta": s["pregunta"], "mensaje": r["texto"], "opciones": r.get("opciones") or []}
+        elif s.get("intencion") != "cortesia":
+            ses.pendiente = None
+        ses.registrar_turno(s.get("mensaje_usuario") or s["pregunta"], r["texto"])
+        fin["sesion"] = ses.a_dict()
         r["cliente_activo"] = Sesion.desde_dict(fin["sesion"]).cliente_activo
         r["notas"] = list(dict.fromkeys(r["notas"] + [f"Fecha de referencia: {s['fecha_ref']}"]))
         r["auditoria"] = self._escribir_traza(s, r)
@@ -525,8 +569,13 @@ class Agente:
             self.config.runs_dir.mkdir(parents=True, exist_ok=True)
             tiempo_total = round((time.perf_counter() - s["t0"]) * 1000, 2) if s.get("t0") else None
             registro = {"id": s["traza_id"], "momento": datetime.now().isoformat(timespec="seconds"), "pregunta": s["pregunta"],
+                        "mensaje_usuario": s.get("mensaje_usuario") or s["pregunta"],
                         "fecha_referencia": s["fecha_ref"], "proveedor": self.llm.proveedor, "modelo": self.llm.modelo,
-                        "comportamiento": r["comportamiento"], "plan": s.get("plan"), "pasos": s.get("pasos"), "eventos": s.get("eventos"),
+                        "comportamiento": r["comportamiento"], "respuesta": r["texto"], "opciones": r.get("opciones") or [],
+                        # el borrador del redactor solo se guarda si NO pasó la verificación (para diagnosticar el fallo)
+                        "borrador_rechazado": s.get("borrador") if (s.get("verificacion") or {}).get("ok") is False else None,
+                        "notas": r.get("notas") or [],
+                        "plan": s.get("plan"), "pasos": s.get("pasos"), "eventos": s.get("eventos"),
                         "pasos_descartados": (s.get("val") or {}).get("descartados") or {},
                         "evidencias": [e["id"] for e in r["evidencias"]], "citas": r["citas"], "verificacion": r.get("verificacion"),
                         "reparaciones": s.get("reparaciones", 0), "tiempos_ms": s.get("tiempos"), "total_ms": tiempo_total,

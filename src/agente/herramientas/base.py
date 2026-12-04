@@ -49,8 +49,22 @@ def herramienta(nombre: str, dominio: str, descripcion: str, parametros: dict[st
     return deco
 
 
+# Cómo se le pide a la persona un dato obligatorio que no dio. Se muestra tal cual: es la aclaración que ve la persona.
+PREGUNTA_POR_PARAMETRO = {
+    "cliente_id": "¿De qué cliente me hablas?",
+    "servicio": "¿De qué servicio o aplicación me hablas?",
+    "producto": "¿Qué producto necesitas?",
+    "fecha_hora_pedido": "¿Qué día y a qué hora se hizo el pedido?",
+    "fecha": "¿Para qué fecha?",
+    "usuario": "¿Qué usuario? Escríbelo como aparece en los logs (por ejemplo, u.vherrera).",
+    "tema": "¿Sobre qué tema de las circulares?",
+    "operacion": "¿Qué necesitas de esa fecha: saber si es día hábil, el siguiente día hábil o sumar días hábiles?",
+}
+
+
 def validar_parametros(h: Herramienta, params: dict[str, Any]) -> list[str]:
-    """Errores de forma (no de contenido). Los valores `@pN.campo` los resuelve antes el ejecutor."""
+    """Errores de forma (no de contenido). Los valores `@pN.campo` los resuelve antes el ejecutor.
+    Un dato obligatorio que falta se devuelve como la pregunta que se le hace a la persona."""
     errores = []
     for k in params:
         if k not in h.parametros:
@@ -59,7 +73,7 @@ def validar_parametros(h: Herramienta, params: dict[str, Any]) -> list[str]:
         v = params.get(k)
         if v is None:
             if spec.get("requerido"):
-                errores.append(f"{h.nombre}: falta el parámetro «{k}»")
+                errores.append(PREGUNTA_POR_PARAMETRO.get(k, f"Me falta un dato para consultarlo ({k}). ¿Me lo indicas?"))
             continue
         esperado = TIPOS[spec["tipo"]]
         if not isinstance(v, esperado) or (esperado is int and isinstance(v, bool)):
@@ -73,7 +87,7 @@ def ejecutar_herramienta(nombre: str, ctx: Contexto, params: dict[str, Any]) -> 
     h = REGISTRO[nombre]
     errores = validar_parametros(h, params)
     if errores:
-        return ResultadoHerramienta(estado="aclaracion", mensaje="; ".join(errores))
+        return ResultadoHerramienta(estado="aclaracion", mensaje=" ".join(dict.fromkeys(errores)))
     res = h.fn(ctx, **{k: v for k, v in params.items() if v is not None})
     for e in res.evidencias:
         e.tool = nombre

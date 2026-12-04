@@ -2,6 +2,7 @@
 
 Identidad del agente (configurable, decisión del usuario):
     AGENTE_NOMBRE        nombre que muestran la interfaz y las respuestas (por defecto «Faro»)
+    AGENTE_EMPRESA       empresa para la que trabaja el asistente (por defecto «Audifarma»)
     AGENTE_AVATAR_DIR    carpeta del avatar: un SVG por estado (reposo, pensando, verificando, alerta, esperando, duda) o una foto `avatar.jpg|png|webp` (y opcionalmente `retrato.*` para la portada). Por defecto ui/assets/avatar_faro
 """
 from __future__ import annotations
@@ -56,6 +57,8 @@ def _bool(valor: str | None, defecto: bool) -> bool:
 class Config:
     # identidad
     nombre_agente: str = "Faro"
+    # La empresa del enunciado es Audifarma; los anexos del reto (ficticios) dicen «FarmaTest S.A.» y se citan tal cual.
+    nombre_empresa: str = "Audifarma"
     avatar_dir: Path = RAIZ / "ui" / "assets" / "avatar_faro"
     # datos
     datos_dir: Path = RAIZ / "data" / "procesado"
@@ -92,6 +95,7 @@ class Config:
             raise ValueError(f"LLM_PROVIDER debe ser simulado, local o gemini, no {proveedor!r}")
         return Config(
             nombre_agente=e.get("AGENTE_NOMBRE", "Faro").strip() or "Faro",
+            nombre_empresa=e.get("AGENTE_EMPRESA", "Audifarma").strip() or "Audifarma",
             avatar_dir=_ruta(e.get("AGENTE_AVATAR_DIR")) or RAIZ / "ui" / "assets" / "avatar_faro",
             datos_dir=Path(e["DATOS_DIR"]) if e.get("DATOS_DIR") else RAIZ / "data" / "procesado",
             fecha_referencia=(e.get("FECHA_REFERENCIA") or None),

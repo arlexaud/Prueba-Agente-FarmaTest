@@ -145,22 +145,25 @@ class LLMSeguimientoForzado(SimuladoLLM):
         return plan
 
 
-def test_seguimiento_que_nombra_otro_cliente_pregunta_en_vez_de_mezclar(cfg):
+def test_seguimiento_que_nombra_otro_cliente_consulta_de_nuevo_sin_mezclar(cfg):
+    """«explícamelo para San Rafael» tras la multa del HUN: es el mismo tema para OTRO cliente. Se consulta de nuevo con los
+    pasos del último tema; las evidencias del HUN no se reutilizan."""
     base = Agente(cfg)
     llm = LLMSeguimientoForzado(base.llm.clientes, base.llm.servicios, [])
     llm.productos = base.llm.productos
     a = Agente(cfg, llm=llm)
     s = a.consultar(MULTA, Sesion()).sesion
     r = a.consultar("explícamelo para la Clínica San Rafael", s).respuesta
-    assert r.comportamiento == "aclaracion" and "0,5%" not in r.texto and not r.evidencias
-    assert "Clínica San Rafael (CLI-001)" in r.texto
+    assert r.comportamiento == "respuesta" and "0,5" not in r.texto
+    assert r.evidencias and {e.cliente_id for e in r.evidencias if e.cliente_id} == {"CLI-001"}
+    assert "2%" in " ".join(e.texto for e in r.evidencias)
 
 
 # --------------------------------------------------------------------------- D. fuera de alcance amable
 def test_fuera_de_alcance_es_amable_y_ofrece_ejemplos(agente):
     r = agente.consultar("¿Cuál es la capital de Francia?", Sesion()).respuesta
     assert r.comportamiento == "fuera_de_alcance" and "Paris" not in r.texto and "París" not in r.texto
-    assert "sin respaldo" in r.texto and r.opciones == EJEMPLOS_INICIO
+    assert "no improvisar" in r.texto and r.opciones == EJEMPLOS_INICIO
 
 
 class LLMRechazaTodo(SimuladoLLM):

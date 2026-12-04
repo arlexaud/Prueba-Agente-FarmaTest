@@ -1,0 +1,83 @@
+[
+ {
+  "persona": "hola",
+  "comportamiento": "conversacion",
+  "texto": "¡Hola! Soy Faro. Te ayudo a consultar protocolos de entrega, circulares internas, precios de convenio y logs de las aplicaciones. ¿Qué necesitas saber?",
+  "opciones": [
+   "¿Cuándo puedo entregar en el Hospital Universitario del Norte?",
+   "¿Hasta qué hora atiende la Mesa de Ayuda los sábados?",
+   "¿Hay algún incidente activo ahora?"
+  ],
+  "clientes_evidencia": [],
+  "verificacion": null,
+  "s": 0.0
+ },
+ {
+  "persona": "¿Cuál es el horario de recepción?",
+  "comportamiento": "aclaracion",
+  "texto": "¿De qué cliente me hablas? Cada uno tiene sus propias reglas y no quiero mezclarlas.",
+  "opciones": [
+   "Clínica San Rafael (CLI-001)",
+   "Aseguradora de Salud Vida Plena (CLI-002)",
+   "Hospital Universitario del Norte (CLI-003)",
+   "Droguería La Esperanza (CLI-004)",
+   "Clínica Santa María del Lago (CLI-005)"
+  ],
+  "clientes_evidencia": [],
+  "verificacion": null,
+  "s": 58.6
+ },
+ {
+  "persona": "San Rafael",
+  "comportamiento": "respuesta",
+  "texto": "El horario de recepción es de lunes a viernes de 6:00 a.m. a 2:00 p.m., sábados de 7:00 a.m. a 11:00 a.m. No se recibe domingos ni festivos [E1]. El punto de recepción es el Muelle de carga No. 2, Farmacia Central (sótano 1). El agendamiento es obligatorio con mínimo 24 horas de anticipación a través del portal de proveedores del cliente. El tiempo máximo de entrega es de 48 horas hábiles desde la confirmación de la orden de compra; para pedidos urgentes, es de 6 horas. No aplica pedido mínimo.",
+  "opciones": [],
+  "clientes_evidencia": [
+   "CLI-001"
+  ],
+  "verificacion": true,
+  "s": 122.2
+ },
+ {
+  "persona": "¿y los sábados?",
+  "comportamiento": "respuesta",
+  "texto": "Los sábados la recepción es de 7:00 a.m. a 11:00 a.m. [E1]. No se recibe domingos ni festivos. El punto de recepción es el Muelle de carga No. 2, Farmacia Central (sótano 1).",
+  "opciones": [],
+  "clientes_evidencia": [
+   "CLI-001"
+  ],
+  "verificacion": true,
+  "s": 137.4
+ },
+ {
+  "persona": "no entiendo",
+  "comportamiento": "respuesta",
+  "texto": "El horario de recepción en Clínica San Rafael es de lunes a viernes de 6:00 a.m. a 2:00 p.m., y los sábados de 7:00 a.m. a 11:00 a.m. [E1]. No se recibe domingos ni festivos. El punto de recepción es el Muelle de carga No. 2, Farmacia Central (sótano 1) [E1]. El agendamiento es obligatorio con mínimo 24 horas de anticipación a través del portal de proveedores del cliente [E1]. El tiempo máximo de entrega es de 48 horas hábiles desde la confirmación de la orden; para pedidos urgentes, es de 6 horas [E1]. No aplica pedido mínimo.",
+  "opciones": [],
+  "clientes_evidencia": [
+   "CLI-001"
+  ],
+  "verificacion": true,
+  "s": 65.9
+ },
+ {
+  "persona": "¿y para el Hospital Universitario del Norte?",
+  "comportamiento": "respuesta",
+  "texto": "Puedes entregar los martes y jueves de 8:00 a.m. a 12:00 m. [E1].  \n- Punto de recepción: Almacén General de Insumos, puerta 4.  \n- Para urgencias vitales: 24/7, previa autorización del Subdirector Científico.  \n- Agendamiento: Correo electrónico al almacén con 48 horas de anticipación, adjuntando la remisión.  \n- Tiempo máximo de entrega: 5 días hábiles desde la notificación de la orden de suministro.  \n- Pedido mínimo: COP 3.000.000 (excepto urgencias vitales).  \nLa circular está vigente desde 2026-10-05 [E1].",
+  "opciones": [],
+  "clientes_evidencia": [
+   "CLI-003"
+  ],
+  "verificacion": true,
+  "s": 209.3
+ },
+ {
+  "persona": "gracias",
+  "comportamiento": "conversacion",
+  "texto": "¡Con gusto! Si te surge otra duda, aquí estoy.",
+  "opciones": [],
+  "clientes_evidencia": [],
+  "verificacion": null,
+  "s": 0.0
+ }
+]

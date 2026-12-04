@@ -54,9 +54,30 @@ def _fecha_invalida(valor: str) -> str | None:
         return m.group(1)
 
 
+def secciones_por_pregunta(pregunta: str) -> list[str]:
+    """Secciones del protocolo cuya descripción comparte palabras (por raíz de 5 letras) con la pregunta."""
+    from ..conocimiento.clientes import norm
+    from ..herramientas.protocolos import SECCIONES
+    vacias = {"de", "la", "el", "los", "las", "y", "o", "a", "en", "del", "al", "por", "para", "con", "que", "un", "una", "sus",
+              "si", "se", "lo", "no", "es", "su"}
+
+    def raices(t: str) -> set[str]:
+        return {w[:5] for w in re.findall(r"[a-z0-9ñ]+", norm(t)) if w not in vacias and len(w) >= 4}
+    rq = raices(pregunta)
+    puntaje = {sid: len(rq & raices(f"{sid.replace('_', ' ')} {d}")) for sid, d in SECCIONES.items()}
+    mejor = max(puntaje.values())
+    return [sid for sid, p in puntaje.items() if p == mejor] if mejor > 0 else []
+
+
 def validar_plan(plan: Plan, pregunta: str, ctx: Contexto, sesion: Sesion) -> Validacion:
     reg = ctx.clientes
-    if plan.aclaracion:
+    # Una aclaración del plan solo cuenta si es una pregunta de verdad. Observado con Qwen3-4B: «aclaracion»: "aclaracion"
+    # junto a un paso correcto; mostrarla habría sido un mensaje sin sentido para la persona.
+    # Además, si el plan trae pasos, la aclaración del LLM se ignora (la regla del prompt es «pasos vacíos y la pregunta en
+    # aclaracion»): Qwen3-4B escribió como «aclaración» la misma pregunta de la persona junto a un paso correcto. Los datos
+    # que de verdad faltan (cliente, producto, servicio…) los sigue preguntando el código.
+    if (plan.aclaracion and not plan.pasos and plan.aclaracion.strip().endswith("?")
+            and len(plan.aclaracion.split()) >= 3):
         return Validacion("aclaracion", plan.aclaracion)
 
     # 1. fechas: que existan en el calendario
@@ -65,11 +86,11 @@ def validar_plan(plan: Plan, pregunta: str, ctx: Contexto, sesion: Sesion) -> Va
     for c in candidatas:
         mala = _fecha_invalida(c)
         if mala:
-            return Validacion("aclaracion", f"La fecha {mala} no existe en el calendario. ¿Puedes indicarme una fecha válida?")
+            return Validacion("aclaracion", f"La fecha {mala} no existe en el calendario. ¿Cuál es la fecha correcta?")
 
     if not plan.pasos:
-        return Validacion("sin_informacion", "No encontré información sobre eso en las fuentes que consulto "
-                                              "(protocolos de entrega, circulares, precios y logs).")
+        return Validacion("sin_informacion", "Busqué y no encontré nada sobre eso en mis fuentes (protocolos de entrega, "
+                                              "circulares, precios y logs). ¿Lo puedes decir de otra forma?")
     if len(plan.pasos) > ctx.config.max_pasos:
         return Validacion("invalido", errores=[f"el plan tiene {len(plan.pasos)} pasos y el máximo es {ctx.config.max_pasos}"])
 
@@ -107,9 +128,17 @@ def validar_plan(plan: Plan, pregunta: str, ctx: Contexto, sesion: Sesion) -> Va
                            for p in conocidos)
     desconocidas = reg.entidades_desconocidas(pregunta)
     if desconocidas and not ids:
+        parecidos = reg.parecidos(desconocidas[0])
+        if parecidos:
+            # «Hospital del Norte» → ¿Hospital Universitario del Norte? Se sugiere; nunca se asume.
+            sugeridos = [reg.etiqueta(c) for c in parecidos]
+            pregunta_ = (f"No tengo un cliente que se llame exactamente «{desconocidas[0]}». ¿Te refieres a {sugeridos[0]}?"
+                         if len(sugeridos) == 1 else
+                         f"No tengo un cliente que se llame exactamente «{desconocidas[0]}». ¿Te refieres a alguno de estos?")
+            return Validacion("aclaracion", pregunta_, opciones=sugeridos)
         return Validacion("sin_informacion",
-                          f"No encuentro un cliente llamado «{desconocidas[0]}». Los clientes registrados son: "
-                          + ", ".join(_lista_clientes(ctx)) + ".", opciones=_lista_clientes(ctx))
+                          f"No tengo un cliente que se llame «{desconocidas[0]}». Los clientes que manejo son: "
+                          + ", ".join(_lista_clientes(ctx)) + ". ¿Es alguno de ellos?", opciones=_lista_clientes(ctx))
 
     notas: list[str] = []
     cliente_explicito = ids[0] if len(ids) == 1 else None
@@ -119,10 +148,15 @@ def validar_plan(plan: Plan, pregunta: str, ctx: Contexto, sesion: Sesion) -> Va
                 ids = [sesion.cliente_activo]
                 notas.append(f"Asumo que sigues hablando de {reg.etiqueta(sesion.cliente_activo)}, el cliente activo de la conversación.")
             else:
-                return Validacion("aclaracion", "¿Para qué cliente? Esta consulta depende del cliente y no quiero mezclar reglas de uno con otro.",
+                parecidos = reg.parecidos(pregunta)
+                if len(parecidos) == 1:        # «horario del hospital universitario», «santa maria»: se sugiere, no se asume
+                    return Validacion("aclaracion", f"¿Te refieres a {reg.etiqueta(parecidos[0])}?",
+                                      opciones=[reg.etiqueta(parecidos[0])] + [o for o in _lista_clientes(ctx)
+                                                                               if o != reg.etiqueta(parecidos[0])])
+                return Validacion("aclaracion", "¿De qué cliente me hablas? Cada uno tiene sus propias reglas y no quiero mezclarlas.",
                                   opciones=_lista_clientes(ctx))
         elif len(ids) > 1 and not plan.comparativa:
-            return Validacion("aclaracion", "Mencionas varios clientes. ¿Quieres que los compare o que responda solo para uno? ¿Cuál?",
+            return Validacion("aclaracion", "Nombraste varios clientes. ¿Te respondo para uno solo o quieres que los compare?",
                               opciones=[reg.etiqueta(c) for c in ids])
 
     # 3. resolver parámetros paso a paso y expandir por cliente cuando es una comparación
@@ -180,6 +214,18 @@ def validar_plan(plan: Plan, pregunta: str, ctx: Contexto, sesion: Sesion) -> Va
         resueltos += nuevos
     if not resueltos:
         return Validacion("invalido", errores=[e for es in descartados.values() for e in es])
+    # Pregunta sobre UN cliente con protocolo y un plan que solo consulta circulares (reglas generales): falta el protocolo.
+    # Observado con Qwen3-4B (corrida del 3-dic-2026, PRO-07 y PRO-08): «¿qué pasa con la facturación si no cumplimos el
+    # indicador de oportunidad con Vida Plena?» se planificó solo con circulares y la respuesta fue «no hay información».
+    # Las secciones se eligen por las palabras de la pregunta que aparecen en su descripción; si ninguna coincide, no se
+    # agrega nada (el plan de circulares puede ser el correcto, por ejemplo los canales de atención a clientes).
+    secciones = secciones_por_pregunta(pregunta) if cliente_explicito else []
+    if (secciones and ctx.corpus.protocolo_de(cliente_explicito) is not None
+            and all(p.herramienta in ("circular_vigente", "circular_historial") for p in resueltos)):
+        resueltos.append(Paso(id=f"p{len(plan.pasos) + 1}", herramienta="protocolo_consultar",
+                              parametros={"cliente_id": cliente_explicito, "secciones": secciones}))
+        notas_internas = f"se agregó el protocolo de {cliente_explicito}: el plan solo consultaba circulares"
+        descartados.setdefault("_agregado", []).append(notas_internas)
     v = Validacion("ok", pasos=resueltos, clientes=list(ids), cliente_explicito=cliente_explicito, notas=notas,
                    errores=[f"{pid}: {e}" for pid, es in descartados.items() for e in es])
     v.descartados = descartados
