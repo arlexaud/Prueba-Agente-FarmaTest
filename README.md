@@ -1,6 +1,6 @@
 # Prueba técnica: agente conversacional multifuente (Audifarma)
 
-> **Estado:** construcción terminada, probada con el LLM simulado y medida con Qwen3-4B local. Pendiente: medición con Gemini, conjunto de preguntas ciegas y revisión humana de las reglas de vigencia (ver [Pendientes](#pendientes)).
+> **Estado:** funciona con tres proveedores que se eligen en la interfaz: Qwen3-4B local (1 a 4 minutos por pregunta en CPU), Gemini (`gemini-3.5-flash-lite`, 3 a 7 s, probado con llamadas reales) y un simulado sin LLM. Pendiente: medición completa de los casos con Qwen y con Gemini, conjunto de preguntas ciegas y revisión humana de las reglas de vigencia (ver [Pendientes](#pendientes)).
 
 Agente de consulta para los equipos internos de Audifarma. La persona pregunta en lenguaje natural; el agente decide qué fuentes consultar (protocolos de entrega, circulares internas, precios y convenios, logs de aplicaciones), responde **solo con lo que dicen las fuentes**, cita cada dato y muestra cómo llegó a la respuesta. Sostiene el hilo de la conversación: si pregunta «¿de qué cliente?», la respuesta «San Rafael» continúa la pregunta original. El agente se llama **Faro**; el nombre, la empresa y el avatar son configurables.
 
@@ -78,7 +78,7 @@ Regla central: **el LLM solo planifica y redacta.** Todo lo que decide un hecho 
 | Sub-agentes | `src/agente/subagentes.py` | Ejecutan el plan como un DAG (`@p1.servicio`); handoff de logs a circulares |
 | Herramientas | `src/agente/herramientas/` | Funciones puras sobre los datos; devuelven evidencias citables |
 | Verificador | `src/agente/nodos/verificar.py` | Comprueba citas, ausencia de otros clientes, que cada cifra y correo esté en la evidencia, y que se declare la falta de vigencia y la convención del calendario |
-| Adaptador de LLM | `src/agente/llm/` | Gemini (`google-genai`), local (llama.cpp, API compatible con OpenAI) y simulado (reglas, sin red ni clave) |
+| Adaptador de LLM | `src/agente/llm/` | Gemini (`google-genai`), local (llama.cpp, API compatible con OpenAI) y simulado (reglas, sin red ni clave). Qwen y Gemini reciben un plan **estricto**: cada paso es una herramienta del catálogo con sus propios parámetros, y temas y secciones como listas cerradas (con Qwen, por gramática GBNF en `llm/gramatica.py`; con Gemini, por salida estructurada). Si Gemini rechaza el esquema, se usa el genérico. Ante un pico de Gemini se espera lo que pide el servicio; si se agotó la cuota diaria, se avisa sin reintentar |
 | Interfaz | `ui/app.py` | Streamlit con el sistema de diseño de `docs/diseno/` y un panel «Cómo lo resolví» |
 
 ## Instalación y ejecución
@@ -88,8 +88,18 @@ Requisitos: Python 3.12 y Windows o Linux. Docker es opcional. Los comandos son 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-copy .env.example .env          # opcional: nombre del agente, proveedor de LLM, clave
+copy .env.example .env          # nombre del agente, proveedor con el que abre la interfaz, clave de Gemini
 ```
+
+Para usar cada LLM:
+
+| LLM | Qué hace falta |
+|---|---|
+| Simulado | Nada. Es el defecto sin `.env` |
+| Gemini | En `.env`: `GEMINI_API_KEY=<clave>` y `GEMINI_MODEL=<modelo>`. Los modelos disponibles para la clave se listan, sin gastar cuota, con `.\.venv\Scripts\python.exe evals\listar_modelos_gemini.py`. `gemini-2.5-flash` ya no se ofrece a cuentas nuevas; se probó `gemini-3.5-flash-lite`. Cada pregunta gasta 2 llamadas (hasta 4 si hay que replanificar o reparar la redacción) |
+| Local (Qwen3-4B en CPU) | Docker y el archivo del modelo (`Qwen3-4B-Instruct-2507-Q4_K_M.gguf`, 2,3 GB). Levantar el servidor con `powershell -File scripts\llm_local.ps1` (parámetro `-Modelos <carpeta>` si el archivo está en otra ruta) y esperar a que responda `http://127.0.0.1:8080/health` |
+
+En la interfaz, el LLM se elige en la barra lateral («Modelo de lenguaje»); los que no están disponibles aparecen deshabilitados con el motivo. `LLM_PROVIDER` del `.env` define con cuál abre.
 
 | Para | Comando |
 |---|---|
@@ -100,7 +110,7 @@ copy .env.example .env          # opcional: nombre del agente, proveedor de LLM,
 | Pruebas automáticas | `.\.venv\Scripts\python.exe -m pytest tests` |
 | Casos de aceptación | `.\.venv\Scripts\python.exe evals\corredor.py [--proveedor local\|gemini] [--salida res.json]` |
 | Docker (LLM simulado) | `docker build -t agente-farmatest:local .` y `docker run -p 127.0.0.1:8501:8080 agente-farmatest:local` |
-| Modelo local (Qwen3-4B en CPU) | `scripts\llm_local.ps1` y luego `LLM_PROVIDER=local` |
+| Modelo local (Qwen3-4B en CPU) | `powershell -File scripts\llm_local.ps1`; en la interfaz, elegir «Local» |
 
 Sin clave ni servidor, el agente funciona con el **LLM simulado**: un planificador por reglas y una redacción de plantilla. Sirve para probar el flujo completo, pero no mide la calidad de un LLM real.
 
@@ -186,9 +196,10 @@ Lista completa: `evals/casos_aceptacion.yaml`, 76 casos en 7 categorías, 43 de 
 | Control negativo de las pruebas (`tests/mutaciones.py`) | 28/28 defectos introducidos detectados |
 | Casos de aceptación con el LLM simulado | 76/76 en las comprobaciones automáticas; críticos 43/43. Las reglas del simulado se escribieron viendo los casos: prueba el flujo, no la calidad de un LLM |
 | Planificador de Qwen3-4B, esquema genérico frente a estricto (`evals/sondear_plan.py`) | Mismas 8 preguntas, planes con los pasos y parámetros correctos: 2 de 8 con el esquema genérico (`evals/plan_esquema_generico.json`; en 6 dejó vacíos todos los parámetros) y 7 de 8 con el estricto (`evals/plan_esquema_estricto_v2.json`, que trae 4 preguntas más: 10 de 12). Los fallos restantes traían el paso correcto y una «aclaración» sin sentido, que el validador ahora ignora |
-| Casos de aceptación con Qwen3-4B local | **Parcial:** 27 de 45 casos corridos (protocolos 12/19, circulares 9/20, precios 6/6 de los corridos); se detuvo para priorizar la funcionalidad. Parte de los fallos son de redacción (la respuesta es correcta, pero no repite literal la frase que busca la comprobación, por ejemplo «al teléfono» por «Tel.»); otros son omisiones reales (las urgencias 24/7 del HUN). Entre 52 y 253 s por caso |
-| Casos de aceptación con Gemini | **Pendiente:** falta la clave |
-| Rúbricas cualitativas (`exige`, 59 en 43 casos) | **Pendiente:** juez con otro modelo (`evals/juez.py`) más revisión humana de una muestra fija; requiere la clave de Gemini |
+| Casos de aceptación con Qwen3-4B local | **Parcial** (`evals/resultados_local_parcial_45casos.json`): 27 de 45 casos corridos (protocolos 12/19, circulares 9/20, precios 6/6 de los corridos); se detuvo para priorizar la funcionalidad. Parte de los fallos son de redacción (la respuesta es correcta, pero no repite literal la frase que busca la comprobación, por ejemplo «al teléfono» por «Tel.»); otros son omisiones reales (las urgencias 24/7 del HUN). Entre 52 y 253 s por caso |
+| Gemini (`gemini-3.5-flash-lite`), pruebas de control con llamadas reales | 2 planes sueltos y 5 turnos con respuesta, de 2 a 7 s por turno: «¿Cuál es el horario de recepción?» → aclaración → «San Rafael» → horario correcto; HUN «¿cuándo puedo entregar?» → «¿y los sábados?», ambos correctos y verificados; despacho del lunes 7 a las 11:00 → miércoles 9, que primero no pasó la verificación (citas agrupadas) y, ya corregido, salió verificado desde la interfaz. Se encontraron y corrigieron 2 fallos: el plan estricto completo se rechazaba por complejo («too many states»; ahora va sin límites de listas ni títulos) y las citas agrupadas «[E1, E3]» se leían como cifras sin respaldo |
+| Casos de aceptación con Gemini | **Pendiente:** corrida de los 76 casos (unas 150 a 200 llamadas de la cuota diaria) |
+| Rúbricas cualitativas (`exige`, 59 en 43 casos) | **Pendiente:** juez con otro modelo (`evals/juez.py`) más revisión humana de una muestra fija |
 
 Las comprobaciones de texto del corredor buscan las palabras del hecho en la respuesta, sin orden. Con respuestas largas pueden dar falsos positivos en `prohibido` (pasó con PRO-04 al agregar evidencia de circulares a «requisitos técnicos», cambio que se revirtió).
 
@@ -227,6 +238,7 @@ scripts/            servidor del modelo local
 ## Pendientes
 
 - **Mediciones:** los 76 casos con Qwen completos y con Gemini; el análisis comparativo (exactitud, fugas entre clientes, fallos de formato, latencia y costo).
+- **Imagen Docker:** la imagen construida es anterior a los cambios del 3-dic; hay que reconstruirla (`docker build -t agente-farmatest:local .`).
 - **Rúbricas cualitativas:** calificarlas con el juez y revisar a mano una muestra.
 - **Conjunto ciego:** 5–8 preguntas escritas por una persona que no conoce los datos. Es la medición limpia, porque el prompt del planificador se ajustó después de ver resultados de Qwen en los casos de aceptación (se le añadieron las listas de secciones y temas).
 - **Revisión humana de las reglas de vigencia:** `data/procesado/revision_reglas.md` sigue en estado `pendiente`.
@@ -237,7 +249,8 @@ scripts/            servidor del modelo local
   - Causa medida de la peor degradación: la caché de prompts de llama.cpp (8192 MiB por defecto) llenó la memoria de la VM de Docker (7,6 GiB) y la generación cayó de 6,2 a 0,3 tokens/s. Se acotó a 1024 MiB. Con la memoria sana el equipo genera 2,6–6 tokens/s según la carga.
   - Cada cambio del prompt del planificador obliga a releerlo entero una vez (~3.500 tokens, unos 6 minutos en este equipo); la interfaz lo hace en segundo plano al abrir.
 - **No verificado:**
-  - llamadas reales a Gemini (salida estructurada y cuotas). Gemini recibe el mismo plan estricto que Qwen (sin la extensión propia de la gramática). Sin red está probado que el SDK acepta el esquema y que, si el servicio lo rechaza con un 400, el planificador vuelve solo al esquema genérico (`tests/test_gemini.py`); que el servicio real lo acepte queda por comprobar con la clave;
+  - el manejo de cuotas de Gemini (esperar lo que pide el servicio ante un pico; avisar si se agotó la cuota diaria) solo está probado con errores construidos a mano (`tests/test_gemini.py`); el formato real se confirma la primera vez que se alcance un límite;
+  - cuál es el límite diario de `gemini-3.5-flash-lite` en la cuenta usada (el catálogo de modelos no lo informa);
   - el perfil `llm-local` de `docker-compose.yml` levantado de punta a punta (solo se validó la configuración con `docker compose config`);
   - el despliegue en Cloud Run.
 - **Límite del entorno:** el antivirus del equipo de desarrollo bloquea dos módulos de Streamlit que usan los campos de texto y fecha nativos. Por eso la interfaz usa un componente propio (`ui/componentes/controles/`). La causa se diagnostica con `ui/diagnostico_red.py`.

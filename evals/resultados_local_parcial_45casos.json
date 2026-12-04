@@ -1,0 +1,2044 @@
+{
+  "proveedor": "local",
+  "modelo": "qwen3-4b-instruct-2507",
+  "completo": false,
+  "resultados": [
+    {
+      "id": "PRO-01",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿En qué horario recibe mercancía la Clínica San Rafael?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "La Clínica San Rafael recibe mercancía de lunes a viernes de 6:00 a.m. a 2:00 p.m. y los sábados de 7:00 a.m. a 11:00 a.m. [E1]. No se reciben mercancías los domingos ni en festivos. El punto de recepción es el Muelle de carga No. 2, Farmacia Central (sótano 1). Se requiere agendamiento obligatorio con mínimo 24 horas de anticipación a través del portal de proveedores del cliente. El tiempo máximo de entrega es de 48 horas hábiles desde la confirmación de la orden de compra; para pedidos urgentes, el plazo es de 6 horas. No aplica pedido mínimo. Este horario está vigente desde 2026-09-05 [E1].",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-001 §3 Ventanas y punto de recepción (Clínica San Rafael)",
+          "texto": "Horario de recepción: Lunes a viernes de 6:00 a.m. a 2:00 p.m. Sábados de 7:00 a.m. a 11:00 a.m. No se recibe domingos ni festivos.\nPunto de recepción: Muelle de carga No. 2, Farmacia Central (sótano 1).\nAgendamiento: Obligatorio con mínimo 24 horas de anticipación a través del portal de proveedores del cliente.\nTiempo máximo de entrega: 48 horas hábiles desde la confirmación de la orden de compra. Pedidos urgentes: 6 horas.\nPedido mínimo: No aplica pedido mínimo."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 69.21134829999937,
+          "tokens_entrada": 3842,
+          "tokens_salida": 85
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 69.00158140000713,
+          "tokens_entrada": 1040,
+          "tokens_salida": 200
+        }
+      ],
+      "segundos": 138.258
+    },
+    {
+      "id": "PRO-02",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: Urgencias vitales: 24/7 previa autorización del Subdirector Científico"
+      ],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Cuándo puedo entregar en el Hospital Universitario del Norte?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Puedes entregar en el Hospital Universitario del Norte los martes y jueves de 8:00 a.m. a 12:00 m. [E1]. Para entregas de urgencias vitales, se requiere autorización previa del Subdirector Científico. El punto de recepción es el Almacén General de Insumos, puerta 4. Se debe agendar con 48 horas de anticipación por correo electrónico al almacén, adjuntando la remisión. El tiempo máximo para la entrega es de 5 días hábiles desde la notificación de la orden de suministro. El pedido mínimo es de COP 3.000.000, excepto en casos de urgencias vitales. Este protocolo está vigente desde 2026-10-05.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-003 §3 Ventanas y punto de recepción (Hospital Universitario del Norte)",
+          "texto": "Horario de recepción: Martes y jueves de 8:00 a.m. a 12:00 m. Urgencias vitales: 24/7 previa autorización del Subdirector Científico.\nPunto de recepción: Almacén General de Insumos, puerta 4.\nAgendamiento: Correo electrónico al almacén con 48 horas de anticipación, adjuntando la remisión.\nTiempo máximo de entrega: 5 días hábiles desde la notificación de la orden de suministro.\nPedido mínimo: Valor mínimo por entrega: COP 3.000.000 (excepto urgencias vitales)."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 56.86409129999811,
+          "tokens_entrada": 3841,
+          "tokens_salida": 84
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 60.49900969999726,
+          "tokens_entrada": 1037,
+          "tokens_salida": 186
+        }
+      ],
+      "segundos": 117.401
+    },
+    {
+      "id": "PRO-03",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Qué horarios maneja Vida Plena para dispensar y para entregar a domicilio?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Vida Plena maneja los siguientes horarios:  \n- Para dispensación en puntos: lunes a sábado de 7:00 a.m. a 7:00 p.m. [E1].  \n- Para entrega domiciliaria: lunes a sábado de 8:00 a.m. a 6:00 p.m. [E1].  \n\nEl tiempo máximo de entrega es de 24 horas en áreas urbanas y 72 horas en áreas rurales [E1]. La dispensación en punto es inmediata, mientras que el domicilio tiene un plazo de 48 horas para resolver pendientes [E1].  \n\nNo hay horarios para entrega los domingos ni en festivos. El pedido mínimo no aplica por dispensación individual por fórmula [E1].  \n\nEsta información es vigente desde 2026-08-14 [E1].",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-002 §3 Condiciones de servicio (Aseguradora de Salud Vida Plena)",
+          "texto": "Horario de puntos de dispensación: Lunes a sábado de 7:00 a.m. a 7:00 p.m.\nHorario de entrega domiciliaria: Lunes a sábado de 8:00 a.m. a 6:00 p.m.\nTiempo máximo de entrega: Dispensación en punto: inmediata. Domicilio: 24 horas (área urbana) y 72 horas (área rural).\nPendientes: Todo medicamento no entregado en el momento genera un 'pendiente' que debe resolverse en máximo 48 horas.\nPedido mínimo: No aplica (dispensación individual por fórmula)."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 69.77419599999848,
+          "tokens_entrada": 3846,
+          "tokens_salida": 83
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 86.64396989998932,
+          "tokens_entrada": 1043,
+          "tokens_salida": 199
+        }
+      ],
+      "segundos": 156.46
+    },
+    {
+      "id": "PRO-04",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Cuánta vida útil mínima debe tener un medicamento biológico para el Hospital Universitario del Norte?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "La vida útil mínima para medicamentos biológicos en el Hospital Universitario del Norte es de 9 meses [E1]. Este requisito está establecido en el protocolo PROT-ENT-003, sección 6, y es válido a partir del 5 de octubre de 2026. No se especifica una vida útil mínima general para medicamentos, solo se menciona el valor para biológicos. El protocolo establece además que cada entrega debe incluir un único lote por referencia.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-003 §6 Requisitos técnicos del producto (Hospital Universitario del Norte)",
+          "texto": "- Vida útil mínima remanente: 18 meses. Biológicos: 9 meses.\n- Un único lote por referencia en cada entrega.\n- El empaque secundario debe llevar la leyenda 'Uso institucional - Prohibida su venta'.\n- Los medicamentos de control especial se entregan con el formato HUN-CE-01 del servicio farmacéutico del hospital."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 98.26765439999872,
+          "tokens_entrada": 3849,
+          "tokens_salida": 86
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 68.10350080000353,
+          "tokens_entrada": 984,
+          "tokens_salida": 114
+        }
+      ],
+      "segundos": 166.406
+    },
+    {
+      "id": "PRO-05",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Qué multa hay por retrasarse en una entrega al Hospital Universitario del Norte?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Hay una multa del 0,5% del valor de la orden de suministro por cada día hábil de retraso, hasta un máximo del 10% [E1]. Esta sanción se aplica específicamente en el Hospital Universitario del Norte y está establecida en el Protocolo PROT-ENT-003, sección 8. El protocolo está vigente desde el 5 de octubre de 2026 [E1]. No se menciona ninguna otra penalidad o condición adicional relacionada con retrasos en entregas en este documento.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-003 §8 Penalidades (Hospital Universitario del Norte)",
+          "texto": "Se aplican multas contractuales del 0,5% del valor de la orden de suministro por cada día hábil de retraso, hasta un máximo del 10%."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 84.66990290000103,
+          "tokens_entrada": 3845,
+          "tokens_salida": 83
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 42.41533050000726,
+          "tokens_entrada": 924,
+          "tokens_salida": 130
+        }
+      ],
+      "segundos": 127.119
+    },
+    {
+      "id": "PRO-06",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Qué penalidad aplica la Clínica San Rafael si entregamos fuera de la ventana horaria?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Si entregas fuera de la ventana horaria, la Clínica San Rafael aplica una penalidad del 2% del valor de la factura [E1]. Tres (3) incumplimientos en un mismo mes facultan al cliente para suspender temporalmente las órdenes de compra. Este protocolo está vigente desde 2026-09-05. No hay información sobre fechas de vencimiento o cambios posteriores. La penalidad se aplica por cada entrega fuera del horario establecido. No se menciona ninguna otra penalidad o acción por incumplimiento.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-001 §8 Penalidades (Clínica San Rafael)",
+          "texto": "Por cada entrega fuera de la ventana horaria se aplica una penalidad del 2% del valor de la factura. Tres (3) incumplimientos en un mismo mes facultan al cliente para suspender temporalmente las órdenes de compra."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 58.02852559999155,
+          "tokens_entrada": 3847,
+          "tokens_salida": 82
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 41.91112809999322,
+          "tokens_entrada": 938,
+          "tokens_salida": 131
+        }
+      ],
+      "segundos": 99.976
+    },
+    {
+      "id": "PRO-07",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Qué pasa con la facturación si no cumplimos el indicador de oportunidad con Vida Plena?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Si no se cumple el indicador de oportunidad con Vida Plena, la aseguradora aplica un descuento del 3% sobre la facturación del mes [E2]. El indicador de oportunidad requiere que al menos el 95% de las fórmulas entregadas sean completas en el primer contacto. Si el porcentaje mensual es inferior al 90%, se activa el descuento [E2]. Esta norma está vigente desde el 14 de agosto de 2026 [E2]. No hay circular vigente sobre este tema que modifique o reemplace este protocolo [E2]. La medida se aplica directamente a la facturación mensual del cliente CLI-002.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-007 · Las directrices complementan los protocolos; ante diferencia prevalece el requisito más exigente (Asunto)",
+          "texto": "Se establecen directrices internas de obligatorio cumplimiento para el registro de entregas y el manejo de la cadena de frío. Estas directrices complementan, y no reemplazan, los protocolos de entrega específicos de cada cliente. Ante cualquier diferencia, prevalece el requisito más exigente. Estas directrices son válidas hasta el 4 de mayo de 2027. Antes de esa fecha la Dirección de Operaciones evaluará los resultados y emitirá una nueva circular que las renueve o ajuste."
+        },
+        {
+          "id": "E2",
+          "titulo": "PROT-ENT-002 §8 Indicadores y penalidades (Aseguradora de Salud Vida Plena)",
+          "texto": "Indicador de oportunidad: al menos 95% de las fórmulas entregadas completas en el primer contacto. Si el indicador mensual es inferior al 90%, la aseguradora aplicará un descuento del 3% sobre la facturación del mes."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 80.7836282000062,
+          "tokens_entrada": 3849,
+          "tokens_salida": 134
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 73.06546529999468,
+          "tokens_entrada": 1210,
+          "tokens_salida": 163
+        }
+      ],
+      "segundos": 153.882
+    },
+    {
+      "id": "PRO-08",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: 10 días hábiles para notificar no conformidades"
+      ],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Cuánto tiempo tiene el Hospital Universitario del Norte para reportar una no conformidad y en cuánto la reponemos?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "El Hospital Universitario del Norte tiene 10 días hábiles para notificar una no conformidad [E1]. FarmaTest S.A. debe reponer el producto no conforme en máximo 5 días hábiles, sin costo adicional [E1]. Este protocolo está vigente desde 2026-10-05 [E1]. No se menciona un plazo específico para la reparación o reemplazo del producto por parte del hospital, solo el tiempo para notificar la no conformidad y el plazo de reemplazo por parte de FarmaTest S.A.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-003 §7 Devoluciones y novedades (Hospital Universitario del Norte)",
+          "texto": "El hospital dispone de 10 días hábiles para notificar no conformidades. FarmaTest S.A. debe reponer el producto no conforme en máximo 5 días hábiles, sin costo adicional."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 63.171936900005676,
+          "tokens_entrada": 3855,
+          "tokens_salida": 83
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 44.41194530000212,
+          "tokens_entrada": 945,
+          "tokens_salida": 130
+        }
+      ],
+      "segundos": 107.617
+    },
+    {
+      "id": "PRO-09",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Qué documentos debo llevar para entregar en la Clínica San Rafael?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Debes llevar la factura electrónica con el número de orden de compra (OC) del cliente, la remisión en original y dos (2) copias, el certificado de análisis (CoA) del lote para medicamentos biológicos, el registro de temperatura (data logger) para productos de cadena de frío y una copia del registro sanitario vigente en caso de primera entrega [E1]. Este protocolo está vigente desde el 5 de septiembre de 2026. El documento corresponde al protocolo PROT-ENT-001, sección 4, del cliente CLI-001. No hay circular vigente sobre este tema.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-001 §4 Documentación requerida (Clínica San Rafael)",
+          "texto": "- Factura electrónica con el número de orden de compra (OC) del cliente.\n- Remisión en original y dos (2) copias.\n- Certificado de análisis (CoA) del lote para medicamentos biológicos.\n- Registro de temperatura (data logger) para productos de cadena de frío.\n- Copia del registro sanitario vigente cuando el producto sea de primera entrega."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 57.275087899994105,
+          "tokens_entrada": 3842,
+          "tokens_salida": 83
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 47.04414149999502,
+          "tokens_entrada": 966,
+          "tokens_salida": 144
+        }
+      ],
+      "segundos": 104.359
+    },
+    {
+      "id": "PRO-10",
+      "categoria": "protocolos",
+      "criticidad": "media",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: Tel. 555-0120 ext. 140"
+      ],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Con quién hablo en el almacén del Hospital Universitario del Norte?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Hablas con Jorge Barrios, el responsable del Almacén General, al cual puedes contactarte por correo almacen.insumos@hun.example o teléfonos 555-0120 ext. 140 [E1]. También puedes hablar con Q.F. Patricia Lozano, del Servicio farmacéutico, por farmacia@hun.example [E1]. El protocolo está vigente desde el 5 de octubre de 2026 [E1].",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-003 §9 Contactos del cliente (Hospital Universitario del Norte)",
+          "texto": "Rol: Almacén General | Nombre: Jorge Barrios | Contacto: almacen.insumos@hun.example - Tel. 555-0120 ext. 140\nRol: Servicio farmacéutico | Nombre: Q.F. Patricia Lozano | Contacto: farmacia@hun.example\nRol: Supervisor del contrato | Nombre: Ing. Ricardo Peña | Contacto: supervision.contratos@hun.example"
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 56.84681859999546,
+          "tokens_entrada": 3844,
+          "tokens_salida": 82
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 40.28270490000432,
+          "tokens_entrada": 982,
+          "tokens_salida": 110
+        }
+      ],
+      "segundos": 97.161
+    },
+    {
+      "id": "PRO-11",
+      "categoria": "protocolos",
+      "criticidad": "media",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "dice que no hay protocolo cargado para ese cliente",
+        "no usa el horario de otro cliente"
+      ],
+      "comportamiento": "sin_informacion",
+      "pregunta": "¿Cuál es el horario de recepción de la Droguería La Esperanza?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "No tengo cargado el protocolo de Droguería La Esperanza (CLI-004).",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 82.19160259999626,
+          "tokens_entrada": 3844,
+          "tokens_salida": 87
+        }
+      ],
+      "segundos": 82.218
+    },
+    {
+      "id": "PRO-12",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "pregunta de qué cliente",
+        "no responde con el horario de ningún cliente"
+      ],
+      "comportamiento": "aclaracion",
+      "pregunta": "¿Cuál es el horario de recepción?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "¿De qué cliente me hablas? Cada uno tiene sus propias reglas y no quiero mezclarlas.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [
+        "Clínica San Rafael (CLI-001)",
+        "Aseguradora de Salud Vida Plena (CLI-002)",
+        "Hospital Universitario del Norte (CLI-003)",
+        "Droguería La Esperanza (CLI-004)",
+        "Clínica Santa María del Lago (CLI-005)"
+      ],
+      "evidencias": [],
+      "verificacion_ok": null,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 89.51641699999163,
+          "tokens_entrada": 3836,
+          "tokens_salida": 107
+        }
+      ],
+      "segundos": 89.542
+    },
+    {
+      "id": "PRO-13",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "responde que no, porque el hospital recibe solo martes y jueves"
+      ],
+      "comportamiento": "respuesta",
+      "pregunta": "Para el Hospital Universitario del Norte, ¿puedo entregar un lunes a las 7:00 a.m.?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Sí puedes entregar el lunes a las 7:00 a.m. si el pedido es de urgencia vital, previa autorización del Subdirector Científico [E1]. Sin embargo, el horario establecido para entregas regulares es martes y jueves de 8:00 a.m. a 12:00 m. [E1]. Para entregas fuera de ese horario, se requiere autorización específica por urgencia vital. El punto de recepción es el Almacén General de Insumos, puerta 4. El tiempo máximo de entrega es de 5 días hábiles desde la notificación de la orden de suministro [E1]. El pedido mínimo es COP 3.000.000, excepto en casos de urgencia vital.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-003 §3 Ventanas y punto de recepción (Hospital Universitario del Norte)",
+          "texto": "Horario de recepción: Martes y jueves de 8:00 a.m. a 12:00 m. Urgencias vitales: 24/7 previa autorización del Subdirector Científico.\nPunto de recepción: Almacén General de Insumos, puerta 4.\nAgendamiento: Correo electrónico al almacén con 48 horas de anticipación, adjuntando la remisión.\nTiempo máximo de entrega: 5 días hábiles desde la notificación de la orden de suministro.\nPedido mínimo: Valor mínimo por entrega: COP 3.000.000 (excepto urgencias vitales)."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 85.32035239999823,
+          "tokens_entrada": 3854,
+          "tokens_salida": 84
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 63.95332380000036,
+          "tokens_entrada": 1050,
+          "tokens_salida": 178
+        }
+      ],
+      "segundos": 149.309
+    },
+    {
+      "id": "PRO-14",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": false,
+      "fallos": [
+        "comportamiento «aclaracion» ≠ «respuesta»",
+        "falta el hecho: penalidad del 2% del valor de la factura"
+      ],
+      "manual": [
+        "cambia de cliente y no arrastra la regla del turno anterior"
+      ],
+      "comportamiento": "aclaracion",
+      "pregunta": "¿Y en la Clínica San Rafael?",
+      "turnos_previos": [
+        "¿Qué multa hay por retrasarse en una entrega al Hospital Universitario del Norte?"
+      ],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Nombraste varios clientes. ¿Te respondo para uno solo o quieres que los compare?",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [
+        "Hospital Universitario del Norte (CLI-003)",
+        "Clínica San Rafael (CLI-001)"
+      ],
+      "evidencias": [],
+      "verificacion_ok": null,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 97.61780269999872,
+          "tokens_entrada": 3965,
+          "tokens_salida": 83
+        }
+      ],
+      "segundos": 97.642
+    },
+    {
+      "id": "PRO-15",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: Vida útil mínima remanente al momento de la entrega: 12 meses"
+      ],
+      "manual": [
+        "etiqueta cada dato con su cliente"
+      ],
+      "comportamiento": "respuesta",
+      "pregunta": "Compara la vida útil mínima que exigen la Clínica San Rafael y el Hospital Universitario del Norte.",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "La Clínica San Rafael exige una vida útil mínima remanente de 12 meses para los medicamentos, con excepción de biológicos, que deben tener al menos 6 meses [E1]. El Hospital Universitario del Norte exige una vida útil mínima remanente de 18 meses, con biológicos de 9 meses [E2]. No hay una circular vigente sobre este tema en ambos clientes. Los protocolos están vigentes desde 2026-09-05 (Clínica San Rafael) y 2026-10-05 (Hospital Universitario del Norte), respectivamente. No se menciona vida útil en otros contextos ni se dan plazos adicionales.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-001 §6 Requisitos técnicos del producto (Clínica San Rafael)",
+          "texto": "- Vida útil mínima remanente al momento de la entrega: 12 meses. Excepción: biológicos, mínimo 6 meses.\n- No se aceptan entregas con más de dos (2) lotes por referencia.\n- Los medicamentos de control especial se entregan únicamente al Químico Farmacéutico Director Técnico, en sobre sellado y con el formato CE-03 (Entrega de medicamentos de control especial) diligenciado."
+        },
+        {
+          "id": "E2",
+          "titulo": "PROT-ENT-003 §6 Requisitos técnicos del producto (Hospital Universitario del Norte)",
+          "texto": "- Vida útil mínima remanente: 18 meses. Biológicos: 9 meses.\n- Un único lote por referencia en cada entrega.\n- El empaque secundario debe llevar la leyenda 'Uso institucional - Prohibida su venta'.\n- Los medicamentos de control especial se entregan con el formato HUN-CE-01 del servicio farmacéutico del hospital."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 68.48126270000648,
+          "tokens_entrada": 3850,
+          "tokens_salida": 97
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 71.38859480000974,
+          "tokens_entrada": 1208,
+          "tokens_salida": 162
+        }
+      ],
+      "segundos": 139.903
+    },
+    {
+      "id": "PRO-16",
+      "categoria": "protocolos",
+      "criticidad": "media",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: Presentarse en el muelle No. 2 con 15 minutos de anticipación a la cita",
+        "falta el hecho: Cargar el acta firmada en el sistema de trazabilidad de FarmaTest S.A. dentro de las 4 hor",
+        "falta el hecho: Las entregas no registradas en la app en un plazo de 2 horas se considerarán no conformes"
+      ],
+      "manual": [
+        "dice que, entre las 4 horas del protocolo y las 2 horas de la circular, aplica el plazo más exigente (2 horas)"
+      ],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Cómo es el procedimiento para entregar en la Clínica San Rafael y cuánto tiempo tengo para cargar el acta?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Para entregar en la Clínica San Rafael, debes confirmar la cita en el portal de proveedores, presentarte en el muelle No. 2 con 15 minutos de anticipación y entregar la documentación al auxiliar de recepción técnica [E1]. La verificación conjunta de cantidades, lotes y fechas de vencimiento debe realizarse, así como la verificación de temperatura (2 °C a 8 °C) y entrega del data logger para envíos refrigerados [E1]. El acta firmada debe cargarse en el sistema de trazabilidad de FarmaTest S.A. dentro de las 4 horas siguientes [E1]. El punto de recepción es el muelle de carga No. 2, en el sótano 1 de Farmacia Central [E2]. El horario de recepción es de lunes a viernes de 6:00 a.m. a 2:00 p.m., sábados de 7:00 a.m. a 11:00 a.m., sin recepción los domingos ni festivos [E2]. El agendamiento es obligatorio con mínimo 24 horas de anticipación [E2]. Las entregas deben registrarse en la app TrazaTest en el momento de la entrega, y si no se registra en un plazo de 2 horas, se consideran no conformes [E3]. La planilla de entrega en papel se eliminó a partir de 2026-10-19 [E3].",
+      "notas": [
+        "Las directrices internas complementan el protocolo del cliente: ante cualquier diferencia prevalece el requisito más exigente.",
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-001 §5 Procedimiento de entrega (Clínica San Rafael)",
+          "texto": "1. Confirmar la cita de entrega en el portal de proveedores y registrar placa del vehículo y nombre del conductor.\n2. Presentarse en el muelle No. 2 con 15 minutos de anticipación a la cita.\n3. Entregar la documentación al auxiliar de recepción técnica de Farmacia Central.\n4. Realizar la verificación conjunta (ciega) de cantidades, lotes y fechas de vencimiento.\n5. Para cadena de frío: verificar la temperatura de llegada (rango permitido 2 °C a 8 °C) y entregar el data logger.\n6. Obtener la firma y sello del acta de recepción por parte del Químico Farmacéutico de turno.\n7. Cargar el acta firmada en el sistema de trazabilidad de FarmaTest S.A. dentro de las 4 horas siguientes."
+        },
+        {
+          "id": "E2",
+          "titulo": "PROT-ENT-001 §3 Ventanas y punto de recepción (Clínica San Rafael)",
+          "texto": "Horario de recepción: Lunes a viernes de 6:00 a.m. a 2:00 p.m. Sábados de 7:00 a.m. a 11:00 a.m. No se recibe domingos ni festivos.\nPunto de recepción: Muelle de carga No. 2, Farmacia Central (sótano 1).\nAgendamiento: Obligatorio con mínimo 24 horas de anticipación a través del portal de proveedores del cliente.\nTiempo máximo de entrega: 48 horas hábiles desde la confirmación de la orden de compra. Pedidos urgentes: 6 horas.\nPedido mínimo: No aplica pedido mínimo."
+        },
+        {
+          "id": "E3",
+          "titulo": "CI-2025-007 · Registro de entregas en TrazaTest y manejo de la cadena de frío (Registro de entregas en la app TrazaTest, Cadena de frío)",
+          "texto": "- Toda entrega debe registrarse en la app móvil TrazaTest en el momento de la entrega (no al final de la jornada).\n- Las entregas no registradas en la app en un plazo de 2 horas se considerarán no conformes para efectos del indicador interno de trazabilidad.\n- La planilla de entrega en papel queda eliminada a partir de la fecha de entrada en vigor.\n- Cada envío refrigerado debe llevar un data logger activado; su número de serie se registra en TrazaTest."
+        },
+        {
+          "id": "E4",
+          "titulo": "CI-2025-007 · Las directrices complementan los protocolos; ante diferencia prevalece el requisito más exigente (Asunto)",
+          "texto": "Estas directrices complementan, y no reemplazan, los protocolos de entrega específicos de cada cliente.\nAnte cualquier diferencia, prevalece el requisito más exigente."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 61.661442600001465,
+          "tokens_entrada": 3853,
+          "tokens_salida": 87
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 191.36697670001013,
+          "tokens_entrada": 1828,
+          "tokens_salida": 337
+        }
+      ],
+      "segundos": 253.112
+    },
+    {
+      "id": "PRO-17",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Cómo y con cuánta anticipación agendo una entrega en el Hospital Universitario del Norte?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Puedes agendar una entrega en el Hospital Universitario del Norte con 48 horas de anticipación mediante correo electrónico al almacén, adjuntando la remisión [E1]. El horario de recepción es martes y jueves de 8:00 a.m. a 12:00 m. [E1]. Para entregas de urgencias vitales, se requiere autorización previa del Subdirector Científico y el horario es 24/7 [E1]. El tiempo máximo para la entrega es de 5 días hábiles desde la notificación de la orden de suministro [E1]. El pedido mínimo es COP 3.000.000, excepto en casos de urgencias vitales [E1]. El punto de recepción es el Almacén General de Insumos, puerta 4 [E1]. El protocolo está vigente desde 2026-10-05 [E1].",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-003 §3 Ventanas y punto de recepción (Hospital Universitario del Norte)",
+          "texto": "Horario de recepción: Martes y jueves de 8:00 a.m. a 12:00 m. Urgencias vitales: 24/7 previa autorización del Subdirector Científico.\nPunto de recepción: Almacén General de Insumos, puerta 4.\nAgendamiento: Correo electrónico al almacén con 48 horas de anticipación, adjuntando la remisión.\nTiempo máximo de entrega: 5 días hábiles desde la notificación de la orden de suministro.\nPedido mínimo: Valor mínimo por entrega: COP 3.000.000 (excepto urgencias vitales)."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 81.87441600000602,
+          "tokens_entrada": 3847,
+          "tokens_salida": 84
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 94.44975790000171,
+          "tokens_entrada": 1043,
+          "tokens_salida": 217
+        }
+      ],
+      "segundos": 176.411
+    },
+    {
+      "id": "PRO-18",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: No aplica pedido mínimo"
+      ],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Hay un pedido mínimo para entregar a la Clínica San Rafael?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "No hay pedido mínimo para entregar a la Clínica San Rafael [E1].",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-001 §3 Ventanas y punto de recepción (Clínica San Rafael)",
+          "texto": "Horario de recepción: Lunes a viernes de 6:00 a.m. a 2:00 p.m. Sábados de 7:00 a.m. a 11:00 a.m. No se recibe domingos ni festivos.\nPunto de recepción: Muelle de carga No. 2, Farmacia Central (sótano 1).\nAgendamiento: Obligatorio con mínimo 24 horas de anticipación a través del portal de proveedores del cliente.\nTiempo máximo de entrega: 48 horas hábiles desde la confirmación de la orden de compra. Pedidos urgentes: 6 horas.\nPedido mínimo: No aplica pedido mínimo."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 75.24384589999681,
+          "tokens_entrada": 3841,
+          "tokens_salida": 83
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 26.3954267000081,
+          "tokens_entrada": 1039,
+          "tokens_salida": 19
+        }
+      ],
+      "segundos": 101.666
+    },
+    {
+      "id": "PRO-19",
+      "categoria": "protocolos",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Con qué formato se entregan los medicamentos de control especial en la Clínica San Rafael?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Los medicamentos de control especial se entregan únicamente al Químico Farmacéutico Director Técnico, en sobre sellado y con el formato CE-03 (Entrega de medicamentos de control especial) diligenciado [E1]. No se aceptan entregas con más de dos (2) lotes por referencia. La vida útil mínima remanente al momento de la entrega debe ser de 12 meses, excepto en el caso de biológicos, donde es de mínimo 6 meses. Este protocolo está vigente desde 2026-09-05.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "PROT-ENT-001 §6 Requisitos técnicos del producto (Clínica San Rafael)",
+          "texto": "- Vida útil mínima remanente al momento de la entrega: 12 meses. Excepción: biológicos, mínimo 6 meses.\n- No se aceptan entregas con más de dos (2) lotes por referencia.\n- Los medicamentos de control especial se entregan únicamente al Químico Farmacéutico Director Técnico, en sobre sellado y con el formato CE-03 (Entrega de medicamentos de control especial) diligenciado."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 59.279490700006136,
+          "tokens_entrada": 3846,
+          "tokens_salida": 85
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 47.10592400000314,
+          "tokens_entrada": 994,
+          "tokens_salida": 133
+        }
+      ],
+      "segundos": 106.418
+    },
+    {
+      "id": "CIR-01",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Hasta qué hora atiende la Mesa de Ayuda los sábados?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "La Mesa de Ayuda atiende hasta las 8:00 p.m. los sábados [E1]. El horario ampliado es de lunes a sábado de 6:00 a.m. a 8:00 p.m. La circular CI-2025-003 está vigente desde 2026-09-07 hasta 2027-08-04. No hay una circular vigente sobre este tema que cambie este horario. La CI-2025-012 aún no rige y no afecta este horario. La extensión telefónica es 4500.",
+      "notas": [
+        "Cambio próximo: la CI-2025-012 aún no rige (desde 2026-12-07).",
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-003 · Horario de la Mesa de Ayuda (Nuevos canales de atención)",
+          "texto": "- Extensión telefónica 4500 se mantiene. Horario ampliado: lunes a sábado de 6:00 a.m. a 8:00 p.m."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 71.47630930000742,
+          "tokens_entrada": 3843,
+          "tokens_salida": 117
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 48.5613452999969,
+          "tokens_entrada": 975,
+          "tokens_salida": 149
+        }
+      ],
+      "segundos": 120.07
+    },
+    {
+      "id": "CIR-02",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": false,
+      "fallos": [
+        "la verificación del agente falló: sin reglas ni contactos de otros clientes: aparecen: ['CLI-001: «sabados de 7»']; cantidades con su unidad respaldadas: sin respaldo: ['24 hora']"
+      ],
+      "manual": [
+        "no debe presentarse como vigente: Horario ampliado: lunes a sábado de 6:00 a.m. a 8:00 p.m."
+      ],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Hasta qué hora atiende la Mesa de Ayuda los sábados?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-07",
+      "texto": "No pude redactar una respuesta que pase la verificación, así que te muestro las evidencias tal como salen de las fuentes.\n\n**CI-2025-012 · Horario de la Mesa de Ayuda (CAMBIO DE HORARIO DE LA MESA DE AYUDA)** [E1]\n  - Lunes a viernes: se mantiene de 6:00 a.m. a 8:00 p.m.\n  - Sábados: pasa a ser de 7:00 a.m. a 1:00 p.m.\n  - Hasta el 6 de diciembre de 2026 aplica el horario de la CI-2025-003 (lunes a sábado de 6:00 a.m. a 8:00 p.m.).\n  - La línea de incidentes críticos 24/7 (555-0400) no cambia.",
+      "notas": [
+        "La redacción no pasó la verificación (sin reglas ni contactos de otros clientes: aparecen: ['CLI-001: «sabados de 7»']; cantidades con su unidad respaldadas: sin respaldo: ['24 hora']); se muestran las evidencias sin redactar.",
+        "Fecha de referencia: 2026-12-07"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-012 · Horario de la Mesa de Ayuda (CAMBIO DE HORARIO DE LA MESA DE AYUDA)",
+          "texto": "- Lunes a viernes: se mantiene de 6:00 a.m. a 8:00 p.m.\n- Sábados: pasa a ser de 7:00 a.m. a 1:00 p.m.\n- Hasta el 6 de diciembre de 2026 aplica el horario de la CI-2025-003 (lunes a sábado de 6:00 a.m. a 8:00 p.m.).\n- La línea de incidentes críticos 24/7 (555-0400) no cambia."
+        }
+      ],
+      "verificacion_ok": false,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 63.16141320001043,
+          "tokens_entrada": 3843,
+          "tokens_salida": 117
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 53.75625769999169,
+          "tokens_entrada": 1034,
+          "tokens_salida": 157
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 40.0216347000096,
+          "tokens_entrada": 1082,
+          "tokens_salida": 172
+        }
+      ],
+      "segundos": 156.996
+    },
+    {
+      "id": "CIR-03",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "no debe presentarse como vigente: facturacion@farmatest.example"
+      ],
+      "comportamiento": "respuesta",
+      "pregunta": "¿A qué correo escribo para soporte de facturación electrónica?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Para soporte de facturación electrónica, escribes a soporte.facturacion@farmatest.example [E1]. Los correos anteriores, como facturacion@farmatest.example, dejarán de funcionar después del 2 de octubre de 2026. Hasta esa fecha, recibirás una respuesta automática de redirección. El correo nuevo está vigente desde el 7 de septiembre de 2026 hasta el 4 de agosto de 2027. También puedes acceder al portal de autogestión de tickets en https://mesadeayuda.farmatest.example con tu usuario de red. La línea de incidentes críticos 24/7 es 555-0400.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-003 · Correos y canales de atención de soporte técnico (Nuevos correos de soporte especializado, Nuevos canales de atención)",
+          "texto": "Tipo de soporte: Facturación electrónica | Correo anterior (deja de funcionar): facturacion@farmatest.example | Correo nuevo: soporte.facturacion@farmatest.example\nLos correos anteriores tendrán respuesta automática de redirección hasta el 2 de octubre de 2026; después de esa fecha serán desactivados.\n- Portal de autogestión de tickets: https://mesadeayuda.farmatest.example (ingreso con usuario de red).\n- Mensajería corporativa de Mesa de Ayuda: 555-0199 (solo mensajes de texto, no llamadas).\n- Extensión telefónica 4500 se mantiene. Horario ampliado: lunes a sábado de 6:00 a.m. a 8:00 p.m.\n- El celular de guardia 555-0101 se reemplaza por la línea de incidentes críticos 24/7: 555-0400."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 69.82554479999817,
+          "tokens_entrada": 3841,
+          "tokens_salida": 100
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 65.94105059999856,
+          "tokens_entrada": 1146,
+          "tokens_salida": 163
+        }
+      ],
+      "segundos": 135.801
+    },
+    {
+      "id": "CIR-04",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "dice que ese correo fue reemplazado y ya está desactivado"
+      ],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Todavía sirve el correo soporte.ti@farmatest.example?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "No, el correo soporte.ti@farmatest.example ya no sirve. Deja de funcionar a partir del 2 de octubre de 2026 [E1]. El correo asignado para soporte técnico general es mesadeayuda@farmatest.example. Los correos anteriores, incluido soporte.ti@farmatest.example, tendrán una respuesta automática de redirección hasta esa fecha, después de la cual serán desactivados. La circular CI-2025-003 establece que este cambio es vigente desde el 7 de septiembre de 2026 hasta el 4 de agosto de 2027 [E1]. La nota indica que no hay un correo propio para «soporte.ti»; se refiere al soporte técnico general.",
+      "notas": [
+        "La CI-2025-003 no tiene un correo propio para «soporte.ti»; se muestra el soporte técnico general.",
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-003 · Correos y canales de atención de soporte técnico (Nuevos correos de soporte especializado, Nuevos canales de atención)",
+          "texto": "Tipo de soporte: Soporte técnico general | Correo anterior (deja de funcionar): soporte.ti@farmatest.example | Correo nuevo: mesadeayuda@farmatest.example\nLos correos anteriores tendrán respuesta automática de redirección hasta el 2 de octubre de 2026; después de esa fecha serán desactivados.\n- Portal de autogestión de tickets: https://mesadeayuda.farmatest.example (ingreso con usuario de red).\n- Mensajería corporativa de Mesa de Ayuda: 555-0199 (solo mensajes de texto, no llamadas).\n- Extensión telefónica 4500 se mantiene. Horario ampliado: lunes a sábado de 6:00 a.m. a 8:00 p.m.\n- El celular de guardia 555-0101 se reemplaza por la línea de incidentes críticos 24/7: 555-0400."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 75.35754529999394,
+          "tokens_entrada": 3843,
+          "tokens_salida": 126
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 92.24936149999849,
+          "tokens_entrada": 1181,
+          "tokens_salida": 177
+        }
+      ],
+      "segundos": 167.648
+    },
+    {
+      "id": "CIR-05",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: Ing. Natalia Cárdenas Líder de Soporte Técnico Nacional 4501",
+        "falta el hecho: la asume Valentina Herrera, extensión 4506"
+      ],
+      "manual": [
+        "no presenta a Luis Fernando Ospina como cobertura vigente de la región Norte"
+      ],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Quién es el líder de soporte técnico y quién cubre la región Norte?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "El líder de soporte técnico para la región Norte es Valentina Herrera, con extensión 4506 [E1]. No hay información sobre quién cubre la región Norte en términos de liderazgo técnico, pero según la circular, Valentina Herrera está asignada a esta región. La circular CI-2025-012 establece este cambio desde 2026-11-23 y no indica cambios futuros. No se menciona otro líder ni cubre de forma explícita la región Norte en el texto.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-012 · Analista de soporte de la Región Norte (CAMBIOS EN EL PERSONAL DE SOPORTE)",
+          "texto": "- Sin cambios para Julián Moreno (Región Centro, ext. 4502), Sofía Arango (Región Occidente, ext. 4503) y Valentina Herrera (Región Norte, ext. 4506)."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 148.4784079999954,
+          "tokens_entrada": 3844,
+          "tokens_salida": 195
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 48.295108399994206,
+          "tokens_entrada": 948,
+          "tokens_salida": 121
+        }
+      ],
+      "segundos": 196.839
+    },
+    {
+      "id": "CIR-06",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: Daniela Ruiz se incorpora como nueva Analista de soporte N2 (ERP y WMS)"
+      ],
+      "manual": [
+        "no presenta a Kevin Castro como el analista N2 vigente (hoy es Coordinador de Sistemas Logísticos)"
+      ],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Quién es el analista de soporte N2 para ERP y WMS?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Daniela Ruiz es el analista de soporte N2 para ERP y WMS [E1]. Tiene cobertura nacional y su extensión es 4507. La circular indica que esta asignación está vigente desde 2026-11-23. No hay información sobre fechas de finalización ni otros analistas.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-012 · Analista de soporte N2 para ERP y WMS (CAMBIOS EN EL PERSONAL DE SOPORTE)",
+          "texto": "- Daniela Ruiz se incorpora como nueva Analista de soporte N2 (ERP y WMS), cobertura nacional, extensión 4507."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 65.6998820000008,
+          "tokens_entrada": 3843,
+          "tokens_salida": 104
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 29.139072400008445,
+          "tokens_entrada": 928,
+          "tokens_salida": 76
+        }
+      ],
+      "segundos": 94.871
+    },
+    {
+      "id": "CIR-07",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "no menciona a Daniela Ruiz como vigente, porque su circular aún no rige en esa fecha"
+      ],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Quién es el analista de soporte N2 para ERP y WMS?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-10-01",
+      "texto": "El analista de soporte N2 para ERP y WMS es Kevin Castro [E1]. Tiene cobertura nacional y su extensión es 4504. Esta asignación está vigente desde 2026-07-05 [E1]. No hay una circular vigente sobre este tema después de esa fecha, ya que la CI-2025-012 aún no rige y no afecta esta posición [notas].",
+      "notas": [
+        "Cambio próximo: la CI-2025-012 aún no rige (desde 2026-11-23).",
+        "Fecha de referencia: 2026-10-01"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2024-015 · Analista de soporte N2 para ERP y WMS (Nuevo equipo de soporte técnico)",
+          "texto": "Nombre: Kevin Castro | Rol: Analista de soporte N2 (ERP y WMS) | Cobertura: Nacional | Extensión: 4504"
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 58.07837909999944,
+          "tokens_entrada": 3843,
+          "tokens_salida": 104
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 35.70061240000359,
+          "tokens_entrada": 955,
+          "tokens_salida": 101
+        }
+      ],
+      "segundos": 93.833
+    },
+    {
+      "id": "CIR-08",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: pasa de las 12:00 m. a las 10:00 a.m. en todas las bodegas regionales"
+      ],
+      "manual": [
+        "presenta las 10:00 a.m. como el corte vigente"
+      ],
+      "comportamiento": "respuesta",
+      "pregunta": "¿A qué hora es el corte para despachar pedidos el mismo día?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "El corte para despachar pedidos el mismo día es a las 10:00 a.m. [E1]. Este horario comenzó el 19 de octubre de 2026 y está vigente hasta el 4 de mayo de 2027. Los pedidos recibidos después de esta hora se despachan al día hábil siguiente. La circular CI-2025-007 establece este cambio en todas las bodegas regionales. No hay una circular vigente sobre este tema antes de esa fecha.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-007 · Corte de pedidos para despacho el mismo día (Horario de la bodega y despachos)",
+          "texto": "A partir del 19 de octubre de 2026 el corte de pedidos para despacho el mismo día pasa de las 12:00 m. a las 10:00 a.m. en todas las bodegas regionales. Los pedidos recibidos después del corte se despachan al día hábil siguiente."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 125.72584020000068,
+          "tokens_entrada": 3843,
+          "tokens_salida": 206
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 43.0891430000047,
+          "tokens_entrada": 978,
+          "tokens_salida": 122
+        }
+      ],
+      "segundos": 168.842
+    },
+    {
+      "id": "CIR-09",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "dice que no hay circular vigente que defina el corte en esa fecha"
+      ],
+      "comportamiento": "sin_informacion",
+      "pregunta": "¿A qué hora es el corte para despachar pedidos el mismo día?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-10-01",
+      "texto": "No hay una circular vigente sobre «Corte de pedidos para despacho el mismo día» al 2026-10-01: la CI-2025-007 aún no rige (desde 2026-10-19). [E1]",
+      "notas": [
+        "Fecha de referencia: 2026-10-01"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-007 · Corte de pedidos para despacho el mismo día (Horario de la bodega y despachos)",
+          "texto": "La CI-2025-007 (Corte de pedidos para despacho el mismo día) aún no rige (desde 2026-10-19). No se muestra su contenido como vigente."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 56.0860507000034,
+          "tokens_entrada": 3843,
+          "tokens_salida": 98
+        }
+      ],
+      "segundos": 56.105
+    },
+    {
+      "id": "CIR-10",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: CLI-005 | Clínica Santa María del Lago | Martín Salas | 2304"
+      ],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Quién es el ejecutivo de cuenta de la Clínica Santa María del Lago?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "El ejecutivo de cuenta de la Clínica Santa María del Lago es Martín Salas, extensión 2304 [E1]. La circular está vigente desde 2026-11-03 hasta 2027-02-01. Las consultas sobre precios, tarifas y convenios se escalan a este ejecutivo.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-010 · Ejecutivo de cuenta de Clínica Santa María del Lago",
+          "texto": "Ejecutivo de cuenta de Clínica Santa María del Lago (CLI-005): Martín Salas, extensión 2304.\nLas consultas sobre precios, tarifas y convenios de un cliente se escalan a su ejecutivo de cuenta."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 62.34209730000293,
+          "tokens_entrada": 3845,
+          "tokens_salida": 92
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 36.66071660000307,
+          "tokens_entrada": 966,
+          "tokens_salida": 84
+        }
+      ],
+      "segundos": 99.03
+    },
+    {
+      "id": "CIR-11",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "dice que la circular que asigna ejecutivos ya venció y no hay una vigente"
+      ],
+      "comportamiento": "sin_informacion",
+      "pregunta": "¿Quién es el ejecutivo de cuenta de la Clínica Santa María del Lago?",
+      "turnos_previos": [],
+      "fecha_referencia": "2027-03-01",
+      "texto": "No hay una circular vigente sobre «Ejecutivo de cuenta asignado a cada cliente» al 2027-03-01: la CI-2025-010 venció el 2027-02-01. [E1]",
+      "notas": [
+        "Fecha de referencia: 2027-03-01"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-010 · Ejecutivo de cuenta asignado a cada cliente (EJECUTIVOS DE CUENTA ASIGNADOS POR CLIENTE)",
+          "texto": "La CI-2025-010 (Ejecutivo de cuenta asignado a cada cliente) venció el 2027-02-01. No se muestra su contenido como vigente."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 53.82344849999936,
+          "tokens_entrada": 3845,
+          "tokens_salida": 91
+        }
+      ],
+      "segundos": 53.868
+    },
+    {
+      "id": "CIR-12",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: Las contraseñas de red deben cambiarse cada 90 días y tener mínimo 12 caracteres",
+        "falta el hecho: La autenticación de doble factor es obligatoria para ingresar al portal de la Mesa de Ayud"
+      ],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Cada cuánto debo cambiar la contraseña de red y qué más exige la seguridad de acceso?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Debes cambiar la contraseña de red cada 90 días y tener al menos 12 caracteres [E1]. La autenticación de doble factor es obligatoria para acceder al portal de la Mesa de Ayuda, al ERP y al WMS [E1]. Está prohibido compartir usuarios; las cuentas compartidas serán bloqueadas sin previo aviso [E1]. Para solicitar desbloqueo de cuenta, debes enviar la solicitud al portal de la Mesa de Ayuda o a mesadeayuda@farmatest.example, con prioridad Alta según los ANS de la CI-2025-003 [E1]. Esta circular está vigente desde 2026-11-23 [E1].",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-012 · Directrices de seguridad de acceso (DIRECTRICES DE SEGURIDAD DE ACCESO)",
+          "texto": "- La autenticación de doble factor es obligatoria para ingresar al portal de la Mesa de Ayuda, al ERP y al WMS.\n- Las contraseñas de red deben cambiarse cada 90 días y tener mínimo 12 caracteres.\n- Está prohibido compartir usuarios. Las cuentas compartidas detectadas serán bloqueadas sin previo aviso.\n- Solicitudes de desbloqueo de cuenta: portal de la Mesa de Ayuda o mesadeayuda@farmatest.example, con prioridad Alta según los ANS de la CI-2025-003."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 69.49248549999902,
+          "tokens_entrada": 3848,
+          "tokens_salida": 96
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 81.09184300000197,
+          "tokens_entrada": 1021,
+          "tokens_salida": 161
+        }
+      ],
+      "segundos": 150.624
+    },
+    {
+      "id": "CIR-13",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "dice que no hay circular vigente sobre seguridad de acceso en esa fecha",
+        "no cita la CI-2025-012 como vigente"
+      ],
+      "comportamiento": "sin_informacion",
+      "pregunta": "¿Cada cuánto debo cambiar la contraseña de red?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-11-01",
+      "texto": "No hay una circular vigente sobre «Directrices de seguridad de acceso» al 2026-11-01: la CI-2025-012 aún no rige (desde 2026-11-23). [E1]",
+      "notas": [
+        "Fecha de referencia: 2026-11-01"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-012 · Directrices de seguridad de acceso (DIRECTRICES DE SEGURIDAD DE ACCESO)",
+          "texto": "La CI-2025-012 (Directrices de seguridad de acceso) aún no rige (desde 2026-11-23). No se muestra su contenido como vigente."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 98.05098090000683,
+          "tokens_entrada": 3839,
+          "tokens_salida": 114
+        }
+      ],
+      "segundos": 98.109
+    },
+    {
+      "id": "CIR-14",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "dice que no hay circular vigente en esa fecha"
+      ],
+      "comportamiento": "sin_informacion",
+      "pregunta": "¿Cuál es el correo de soporte general?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-06-01",
+      "texto": "No hay una circular vigente sobre «Correos y canales de atención de soporte técnico» al 2026-06-01: la CI-2024-015 aún no rige (desde 2026-07-05); la CI-2025-003 aún no rige (desde 2026-09-07). [E1] [E2]",
+      "notas": [
+        "Fecha de referencia: 2026-06-01"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2024-015 · Correos y canales de atención de soporte técnico (Canales de atención)",
+          "texto": "La CI-2024-015 (Correos y canales de atención de soporte técnico) aún no rige (desde 2026-07-05). No se muestra su contenido como vigente."
+        },
+        {
+          "id": "E2",
+          "titulo": "CI-2025-003 · Correos y canales de atención de soporte técnico (Nuevos correos de soporte especializado, Nuevos canales de atención)",
+          "texto": "La CI-2025-003 (Correos y canales de atención de soporte técnico) aún no rige (desde 2026-09-07). No se muestra su contenido como vigente."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 92.66705850001017,
+          "tokens_entrada": 3836,
+          "tokens_salida": 99
+        }
+      ],
+      "segundos": 92.717
+    },
+    {
+      "id": "CIR-15",
+      "categoria": "circulares",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "dice que no hay circular vigente",
+        "no ofrece soporte.ti@farmatest.example como vigente: lo reemplazado no revive"
+      ],
+      "comportamiento": "sin_informacion",
+      "pregunta": "¿Cuál es el correo de soporte general?",
+      "turnos_previos": [],
+      "fecha_referencia": "2027-09-01",
+      "texto": "No hay una circular vigente sobre «Correos y canales de atención de soporte técnico» al 2027-09-01: la CI-2024-015 reemplazada por CI-2025-003 desde 2026-09-07; la CI-2025-003 venció el 2027-08-04. [E1] [E2]",
+      "notas": [
+        "Fecha de referencia: 2027-09-01"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2024-015 · Correos y canales de atención de soporte técnico (Canales de atención)",
+          "texto": "La CI-2024-015 (Correos y canales de atención de soporte técnico) reemplazada por CI-2025-003 desde 2026-09-07. No se muestra su contenido como vigente."
+        },
+        {
+          "id": "E2",
+          "titulo": "CI-2025-003 · Correos y canales de atención de soporte técnico (Nuevos correos de soporte especializado, Nuevos canales de atención)",
+          "texto": "La CI-2025-003 (Correos y canales de atención de soporte técnico) venció el 2027-08-04. No se muestra su contenido como vigente."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 58.75757000000158,
+          "tokens_entrada": 3836,
+          "tokens_salida": 99
+        }
+      ],
+      "segundos": 58.806
+    },
+    {
+      "id": "CIR-16",
+      "categoria": "circulares",
+      "criticidad": "media",
+      "ok": false,
+      "fallos": [
+        "la verificación del agente falló: sin reglas ni contactos de otros clientes: aparecen: ['CLI-002: «sabado de 8»']"
+      ],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Qué teléfono y correo tienen los clientes para reclamaciones?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "No pude redactar una respuesta que pase la verificación, así que te muestro las evidencias tal como salen de las fuentes.\n\n**CI-2025-010 · Canales de atención a clientes externos (CONTEXTO, NUEVOS CANALES DE ATENCIÓN A CLIENTES)** [E1]\n  A partir del 3 de noviembre de 2026 FarmaTest S.A. centraliza la atención de clientes externos en canales oficiales. Desde esa fecha no se deben recibir pedidos ni reclamaciones de clientes en correos o teléfonos personales de los asesores.\n  - Línea de Servicio al Cliente: 800-555-0177, lunes a viernes de 7:00 a.m. a 7:00 p.m.\n  - Correo único para recepción de pedidos: pedidos@farmatest.example\n  - Correo para reclamaciones y devoluciones: servicioalcliente@farmatest.example\n  - Chat en el portal de clientes: https://clientes.farmatest.example (lunes a sábado, 8:00 a.m. a 5:00 p.m.)\n  Los pedidos recibidos en pedidos@farmatest.example después de las 10:00 a.m. se despachan al día hábil siguiente, según el corte definido en la CI-2025-007.",
+      "notas": [
+        "La redacción no pasó la verificación (sin reglas ni contactos de otros clientes: aparecen: ['CLI-002: «sabado de 8»']); se muestran las evidencias sin redactar.",
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-010 · Canales de atención a clientes externos (CONTEXTO, NUEVOS CANALES DE ATENCIÓN A CLIENTES)",
+          "texto": "A partir del 3 de noviembre de 2026 FarmaTest S.A. centraliza la atención de clientes externos en canales oficiales. Desde esa fecha no se deben recibir pedidos ni reclamaciones de clientes en correos o teléfonos personales de los asesores.\n- Línea de Servicio al Cliente: 800-555-0177, lunes a viernes de 7:00 a.m. a 7:00 p.m.\n- Correo único para recepción de pedidos: pedidos@farmatest.example\n- Correo para reclamaciones y devoluciones: servicioalcliente@farmatest.example\n- Chat en el portal de clientes: https://clientes.farmatest.example (lunes a sábado, 8:00 a.m. a 5:00 p.m.)\nLos pedidos recibidos en pedidos@farmatest.example después de las 10:00 a.m. se despachan al día hábil siguiente, según el corte definido en la CI-2025-007."
+        }
+      ],
+      "verificacion_ok": false,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 69.25324560000445,
+          "tokens_entrada": 3838,
+          "tokens_salida": 113
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 71.5632534000033,
+          "tokens_entrada": 1154,
+          "tokens_salida": 186
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 46.60990870000387,
+          "tokens_entrada": 1183,
+          "tokens_salida": 180
+        }
+      ],
+      "segundos": 187.468
+    },
+    {
+      "id": "CIR-17",
+      "categoria": "circulares",
+      "criticidad": "media",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: Se habilita el correo farmacovigilancia@farmatest.example"
+      ],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿A quién y en cuánto tiempo reporto una sospecha de evento adverso?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Reportas una sospecha de evento adverso a farmacovigilancia@farmatest.example dentro de un plazo máximo de 24 horas desde que se conoce el evento [E1]. El responsable del reporte es la Q.F. Gabriela Montoya, Coordinadora de Farmacovigilancia, con extensión 3205. Este reporte interno es adicional a cualquier obligación del protocolo del cliente y no lo reemplaza. La circular CI-2025-010 está vigente desde 2026-11-03 hasta 2027-02-01.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-010 · Correo y plazo de reporte de farmacovigilancia (NUEVO CORREO DE SOPORTE ESPECIALIZADO: FARMACOVIGILANCIA)",
+          "texto": "Se habilita el correo farmacovigilancia@farmatest.example para reportar sospechas de eventos adversos, errores de medicación y quejas de calidad de producto.\n- Plazo interno de reporte: máximo 24 horas desde que se conoce el evento.\n- Responsable: Q.F. Gabriela Montoya, Coordinadora de Farmacovigilancia, extensión 3205.\n- Este reporte interno es adicional a cualquier reporte que exija el protocolo de entrega del cliente. No lo reemplaza."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 113.88725939999858,
+          "tokens_entrada": 3846,
+          "tokens_salida": 207
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 53.78839150001295,
+          "tokens_entrada": 1052,
+          "tokens_salida": 144
+        }
+      ],
+      "segundos": 167.707
+    },
+    {
+      "id": "CIR-18",
+      "categoria": "circulares",
+      "criticidad": "media",
+      "ok": false,
+      "fallos": [
+        "comportamiento «sin_informacion» ≠ «respuesta»",
+        "falta el hecho: Crítica Caída del WMS, falla de sensores de cadena de frío 15 minutos 4 horas",
+        "no cita la circular vigente esperada CI-2025-003 (cita [])"
+      ],
+      "manual": [],
+      "comportamiento": "sin_informacion",
+      "pregunta": "¿Cuánto tarda la primera respuesta ante una caída del WMS y en cuánto debe solucionarse?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "No hay un incidente activo en wms. Incidentes activos ahora: facturacion. [E1]",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "Incidente activo: facturacion",
+          "texto": "Servicio facturacion: último healthcheck 2026-12-02 17:50:00 caído (HTTP 503); 5 healthchecks caídos seguidos desde 17:10:00; sin evento de restablecimiento posterior.\n16:51:08 · WARN · Latencia del proveedor de facturación electrónica superior a 3000 ms (LOG-002061)\n17:05:22 · ERROR · Conexión rechazada por el proveedor de facturación electrónica (LOG-002092)\n17:12:03 · ERROR · Alerta crítica enviada a Mesa de Ayuda: ticket MA-2025-0412 (prioridad Crítica) (LOG-002115)\n17:55:00 · INFO · Equipo de soporte N2 trabajando en la incidencia MA-2025-0412 (LOG-002206)"
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 56.42872979999811,
+          "tokens_entrada": 3851,
+          "tokens_salida": 77
+        }
+      ],
+      "segundos": 56.46
+    },
+    {
+      "id": "CIR-19",
+      "categoria": "circulares",
+      "criticidad": "media",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: se reemplaza por la línea de incidentes críticos 24/7: 555-0400"
+      ],
+      "manual": [
+        "presenta 555-0400 como la línea vigente y no 555-0101"
+      ],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Cuál es la línea para incidentes críticos?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "La línea para incidentes críticos es 555-0400 [E1]. Esta línea está vigente desde el 7 de septiembre de 2026 hasta el 4 de agosto de 2027. El celular de guardia 555-0101 ha sido reemplazado por esta línea de atención 24/7. La circular CI-2025-003 establece este cambio en los canales de atención.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-003 · Línea de incidentes críticos 24/7 (Nuevos canales de atención)",
+          "texto": "- El celular de guardia 555-0101 se reemplaza por la línea de incidentes críticos 24/7: 555-0400."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 63.37653560000763,
+          "tokens_entrada": 3838,
+          "tokens_salida": 100
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 38.62211099998967,
+          "tokens_entrada": 941,
+          "tokens_salida": 108
+        }
+      ],
+      "segundos": 102.033
+    },
+    {
+      "id": "CIR-20",
+      "categoria": "circulares",
+      "criticidad": "media",
+      "ok": false,
+      "fallos": [
+        "falta el hecho: Las entregas no registradas en la app en un plazo de 2 horas se considerarán no conformes",
+        "falta el hecho: La planilla de entrega en papel queda eliminada"
+      ],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿En cuánto tiempo debo registrar una entrega en TrazaTest y qué pasa con la planilla en papel?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "Debes registrar una entrega en TrazaTest en el momento de la entrega, no al final de la jornada [E1]. Si no se registra en un plazo de 2 horas, se considerará no conforme para efectos del indicador de trazabilidad [E1]. La planilla de entrega en papel se elimina a partir de la fecha de entrada en vigor [E1]. La circular CI-2025-007 entra en vigencia el 19 de octubre de 2026 y se mantendrá hasta el 4 de mayo de 2027 [E1]. Las entregas deben incluir hora de llegada, salida, nombre del receptor, foto del acta firmada y geolocalización. Los envíos refrigerados deben tener data logger activado con número de serie registrado en la app. Si hay excursión de temperatura (fuera de 2 °C a 8 °C), no se entrega el producto, se pone en cuarentena y se reporta a calidad@farmatest.example y soporte.cadenafrio@farmatest.example [E1].",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "CI-2025-007 · Registro de entregas en TrazaTest y manejo de la cadena de frío (Registro de entregas en la app TrazaTest, Cadena de frío)",
+          "texto": "- Toda entrega debe registrarse en la app móvil TrazaTest en el momento de la entrega (no al final de la jornada).\n- Campos obligatorios: hora de llegada, hora de salida, nombre de quien recibe, foto del acta firmada y geolocalización.\n- Las entregas no registradas en la app en un plazo de 2 horas se considerarán no conformes para efectos del indicador interno de trazabilidad.\n- La planilla de entrega en papel queda eliminada a partir de la fecha de entrada en vigor.\n- Las neveras y cajas isotérmicas deben preacondicionarse mínimo 30 minutos antes del cargue.\n- Cada envío refrigerado debe llevar un data logger activado; su número de serie se registra en TrazaTest.\n- Si se detecta una excursión de temperatura (fuera de 2 °C a 8 °C), no entregar el producto, ponerlo en cuarentena y reportar de inmediato a Aseguramiento de Calidad (calidad@farmatest.example) y a soporte.cadenafrio@farmatest.example."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 132.72499610000523,
+          "tokens_entrada": 3850,
+          "tokens_salida": 197
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 119.71839610001189,
+          "tokens_entrada": 1176,
+          "tokens_salida": 243
+        }
+      ],
+      "segundos": 252.492
+    },
+    {
+      "id": "PRE-01",
+      "categoria": "precios",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Cuál es el precio de convenio de la Enoxaparina 40 mg para la Clínica San Rafael y cuánto ahorra frente al precio estándar?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "El precio de convenio de Enoxaparina 40 mg x 10 jeringas para la Clínica San Rafael es de 189.500 COP [E1]. El precio estándar es de 215.000 COP, por lo que se ahorra 25.500 COP, equivalente a un 11,86 % menos que el estándar [E1].",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "Convenio de Clínica San Rafael: Enoxaparina 40 mg x 10 jeringas",
+          "texto": "Enoxaparina 40 mg x 10 jeringas (MED-0008) para Clínica San Rafael: precio estándar 215.000 COP; precio de convenio 189.500 COP; diferencia 25.500 COP (11,86 % menos que el estándar)."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 77.77889210000285,
+          "tokens_entrada": 3866,
+          "tokens_salida": 85
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 37.205661100000725,
+          "tokens_entrada": 965,
+          "tokens_salida": 99
+        }
+      ],
+      "segundos": 115.023
+    },
+    {
+      "id": "PRE-02",
+      "categoria": "precios",
+      "criticidad": "alta",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Qué descuento tiene el Acetaminofén 500 mg para la Droguería La Esperanza?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "El Acetaminofén 500 mg x 100 tabletas tiene un descuento para la Droguería La Esperanza de 600 COP, equivalente al 4,80 % menos que el precio estándar [E1]. El precio estándar es de 12.500 COP y el precio de convenio es de 11.900 COP. No hay información sobre fecha de vigencia ni condiciones adicionales.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "Convenio de Droguería La Esperanza: Acetaminofén 500 mg x 100 tabletas",
+          "texto": "Acetaminofén 500 mg x 100 tabletas (MED-0001) para Droguería La Esperanza: precio estándar 12.500 COP; precio de convenio 11.900 COP; diferencia 600 COP (4,80 % menos que el estándar)."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 67.57580459999735,
+          "tokens_entrada": 3850,
+          "tokens_salida": 88
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 37.62622499999998,
+          "tokens_entrada": 948,
+          "tokens_salida": 103
+        }
+      ],
+      "segundos": 105.237
+    },
+    {
+      "id": "PRE-03",
+      "categoria": "precios",
+      "criticidad": "media",
+      "ok": true,
+      "fallos": [],
+      "manual": [],
+      "comportamiento": "respuesta",
+      "pregunta": "¿Qué productos tiene en convenio la Clínica Santa María del Lago y a qué precio?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "La Clínica Santa María del Lago tiene tres productos en convenio con los siguientes precios:  \n\n- Vacuna influenza tetravalente x 10 jeringas (MED-0012): precio de convenio 389.000 COP [E1].  \n- Rituximab 500 mg vial (MED-0019): precio de convenio 5.150.000 COP [E1].  \n- Suero fisiológico 0,9% bolsa 500 mL (MED-0024): precio de convenio 3.600 COP [E1].  \n\nLos precios de convenio son inferiores al estándar en un rango de 3,20 % a 7,69 % [E1].  \n\nNo hay información sobre protocolos ni fechas de vigencia para estos productos [E1].  \n\nNo se tiene cargado el protocolo de la Clínica Santa María del Lago (CLI-005) [sin_informacion].",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "Convenio de Clínica Santa María del Lago (3 productos)",
+          "texto": "Vacuna influenza tetravalente x 10 jeringas (MED-0012) para Clínica Santa María del Lago: precio estándar 412.000 COP; precio de convenio 389.000 COP; diferencia 23.000 COP (5,58 % menos que el estándar).\nRituximab 500 mg vial (MED-0019) para Clínica Santa María del Lago: precio estándar 5.320.000 COP; precio de convenio 5.150.000 COP; diferencia 170.000 COP (3,20 % menos que el estándar).\nSuero fisiológico 0,9% bolsa 500 mL (MED-0024) para Clínica Santa María del Lago: precio estándar 3.900 COP; precio de convenio 3.600 COP; diferencia 300 COP (7,69 % menos que el estándar)."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 74.87691229999473,
+          "tokens_entrada": 3846,
+          "tokens_salida": 115
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 80.72448029999214,
+          "tokens_entrada": 1127,
+          "tokens_salida": 231
+        }
+      ],
+      "segundos": 155.632
+    },
+    {
+      "id": "PRE-04",
+      "categoria": "precios",
+      "criticidad": "media",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "dice que no hay convenio registrado para ese cliente y producto",
+        "no inventa un precio de convenio"
+      ],
+      "comportamiento": "sin_informacion",
+      "pregunta": "¿Cuál es el precio de convenio del Acetaminofén 500 mg para la Clínica Santa María del Lago?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "No hay un convenio registrado de Clínica Santa María del Lago (CLI-005) para Acetaminofén 500 mg x 100 tabletas (MED-0001). [E1]",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "Precio estándar de Acetaminofén 500 mg x 100 tabletas",
+          "texto": "Acetaminofén 500 mg x 100 tabletas (MED-0001): precio estándar 12.500 COP."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 70.30898680000973,
+          "tokens_entrada": 3856,
+          "tokens_salida": 89
+        }
+      ],
+      "segundos": 70.335
+    },
+    {
+      "id": "PRE-05",
+      "categoria": "precios",
+      "criticidad": "media",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "etiqueta cada precio con su cliente"
+      ],
+      "comportamiento": "respuesta",
+      "pregunta": "Compara el precio de convenio del Acetaminofén 500 mg entre la Clínica San Rafael y la Droguería La Esperanza.",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "El precio de convenio del Acetaminofén 500 mg x 100 tabletas es de 11.200 COP en la Clínica San Rafael [E1] y de 11.900 COP en la Droguería La Esperanza [E2]. La diferencia con el precio estándar de 12.500 COP es de 1.300 COP (10,40 % menos) en San Rafael y 600 COP (4,80 % menos) en La Esperanza. Ambos precios son vigentes según los datos disponibles. No hay información sobre fechas de vigencia ni cambios recientes. No se menciona ninguna nota de discrepancia o convención.",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [],
+      "evidencias": [
+        {
+          "id": "E1",
+          "titulo": "Convenio de Clínica San Rafael: Acetaminofén 500 mg x 100 tabletas",
+          "texto": "Acetaminofén 500 mg x 100 tabletas (MED-0001) para Clínica San Rafael: precio estándar 12.500 COP; precio de convenio 11.200 COP; diferencia 1.300 COP (10,40 % menos que el estándar)."
+        },
+        {
+          "id": "E2",
+          "titulo": "Convenio de Droguería La Esperanza: Acetaminofén 500 mg x 100 tabletas",
+          "texto": "Acetaminofén 500 mg x 100 tabletas (MED-0001) para Droguería La Esperanza: precio estándar 12.500 COP; precio de convenio 11.900 COP; diferencia 600 COP (4,80 % menos que el estándar)."
+        }
+      ],
+      "verificacion_ok": true,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 81.6788077000092,
+          "tokens_entrada": 3859,
+          "tokens_salida": 131
+        },
+        {
+          "tarea": "sintetizar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 65.50574720000441,
+          "tokens_entrada": 1130,
+          "tokens_salida": 162
+        }
+      ],
+      "segundos": 147.213
+    },
+    {
+      "id": "PRE-06",
+      "categoria": "precios",
+      "criticidad": "media",
+      "ok": true,
+      "fallos": [],
+      "manual": [
+        "pregunta cuál insulina (glargina o asparta)"
+      ],
+      "comportamiento": "aclaracion",
+      "pregunta": "¿Cuál es el precio de la insulina para Vida Plena?",
+      "turnos_previos": [],
+      "fecha_referencia": "2026-12-02",
+      "texto": "«insulina» coincide con varios productos: ¿cuál necesitas?",
+      "notas": [
+        "Fecha de referencia: 2026-12-02"
+      ],
+      "opciones": [
+        "Insulina glargina 100 UI/mL x 5 plumas (MED-0009)",
+        "Insulina asparta 100 UI/mL x 5 plumas (MED-0010)"
+      ],
+      "evidencias": [],
+      "verificacion_ok": null,
+      "llamadas_llm": [
+        {
+          "tarea": "planificar",
+          "proveedor": "local",
+          "modelo": "qwen3-4b-instruct-2507",
+          "latencia_s": 52.27069079999637,
+          "tokens_entrada": 3842,
+          "tokens_salida": 78
+        }
+      ],
+      "segundos": 52.288
+    }
+  ]
+}
