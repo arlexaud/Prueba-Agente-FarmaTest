@@ -53,22 +53,41 @@ Extras incluidos:
 
 ```mermaid
 flowchart LR
-    U[Persona] --> N[normalizar<br/>y filtrar inyección]
+    U([Persona]) --> N[normalizar]
     N --> P[planificar<br/>LLM]
-    P --> V[validar plan<br/>resolver cliente, fechas, temas]
-    V -- falta un dato --> R
+    P --> V[validar plan]
     V --> X[ejecutar plan<br/>sub-agentes]
-    X --> S[sintetizar<br/>LLM]
-    S --> C[verificar<br/>citas, clientes, cifras, vigencia]
-    C -- falla: 1 reparación --> S
+    X --> SI[sintetizar<br/>LLM]
+    SI --> C[verificar]
     C --> R[responder<br/>+ traza]
-    X -- acción --> H[aprobación humana<br/>pausa del grafo]
-    H --> R
-    X --- SA[Protocolos · Circulares · Precios · Logs]
-    SA --- D[(data/procesado<br/>verificado por manifiesto)]
+    C -- falla: 1 reparación --> SI
+    X -- acción --> H[aprobación<br/>humana] --> R
+    N -. rechazo, cortesía .-> R
+    P -. conversación, fuera de alcance .-> R
+    P -. seguimiento .-> SI
+    V -. falta un dato .-> R
+    X -. sin información .-> R
+    X --- SA[Protocolos · Circulares<br/>Precios · Logs] --- D[(data/procesado)]
+    R --> SE[(sesión)]
+    SE -.-> N
+    SE -.-> P
+    L[LLM: Qwen3-4B local ·<br/>Gemini · simulado] -.-> P
+    L -.-> SI
 ```
 
 Regla central: **el LLM solo planifica y redacta.** Todo lo que decide un hecho lo decide código: cliente, vigencia, cifra, ventana de tiempo, día hábil.
+
+Las líneas punteadas son salidas tempranas: el grafo (`src/agente/grafo.py`) tiene 14 transiciones entre nodos y todas están dibujadas. El diagrama se comprobó contra `Agente.grafo.get_graph()`.
+
+| Nodo | Qué hace | ¿Usa LLM? |
+|---|---|---|
+| normalizar | Filtra inyecciones (rechazo), responde la cortesía («hola», «gracias», «ok») y, si la persona responde una aclaración pendiente («San Rafael», «la primera», «sí»), la une a la pregunta original | No |
+| planificar | Arma el plan con el catálogo de herramientas. «No entiendo» y «¿y para otro cliente?» se resuelven sin LLM con la sesión. Las preguntas sobre el asistente («¿qué puedes hacer?») se redactan con el LLM sin datos de las fuentes | Sí |
+| validar plan | Resuelve el cliente desde la pregunta (nunca desde el LLM), comprueba fechas, temas y secciones, sugiere clientes con nombre parecido y replanifica una vez si no queda ningún paso válido | No (salvo la replanificación) |
+| ejecutar plan | Corre los pasos como un DAG en los sub-agentes; handoff de logs a circulares; las acciones van a aprobación humana | No |
+| sintetizar | Redacta solo con las evidencias numeradas | Sí |
+| verificar | Citas, datos de otros clientes (nombre, contactos, direcciones, frases propias de su protocolo), cifras con su unidad, correos, vigencia y convención del calendario. Si falla, una reparación; si vuelve a fallar, muestra las evidencias sin redactar | No |
+| responder | Arma la respuesta, actualiza la sesión y escribe la traza | No |
 
 | Pieza | Archivo | Qué hace |
 |---|---|---|
@@ -77,7 +96,8 @@ Regla central: **el LLM solo planifica y redacta.** Todo lo que decide un hecho 
 | Validación del plan | `src/agente/nodos/validar.py` | Resuelve clientes desde la pregunta, rechaza temas o secciones inexistentes (con una replanificación) y fechas imposibles |
 | Sub-agentes | `src/agente/subagentes.py` | Ejecutan el plan como un DAG (`@p1.servicio`); handoff de logs a circulares |
 | Herramientas | `src/agente/herramientas/` | Funciones puras sobre los datos; devuelven evidencias citables |
-| Verificador | `src/agente/nodos/verificar.py` | Comprueba citas, ausencia de otros clientes, que cada cifra y correo esté en la evidencia, y que se declare la falta de vigencia y la convención del calendario |
+| Verificador | `src/agente/nodos/verificar.py` | Comprueba citas, ausencia de otros clientes, que cada cifra (con su unidad) y correo esté en la evidencia, y que se declare la falta de vigencia y la convención del calendario |
+| Sesión e hilo | `src/agente/sesion.py`, `src/agente/conversacion.py` | Cliente activo, último tema, última respuesta, aclaración pendiente y últimos 3 turnos (solo para el planificador) |
 | Adaptador de LLM | `src/agente/llm/` | Gemini (`google-genai`), local (llama.cpp, API compatible con OpenAI) y simulado (reglas, sin red ni clave). Qwen y Gemini reciben un plan **estricto**: cada paso es una herramienta del catálogo con sus propios parámetros, y temas y secciones como listas cerradas (con Qwen, por gramática GBNF en `llm/gramatica.py`; con Gemini, por salida estructurada). Si Gemini rechaza el esquema, se usa el genérico. Ante un pico de Gemini se espera lo que pide el servicio; si se agotó la cuota diaria, se avisa sin reintentar |
 | Interfaz | `ui/app.py` | Streamlit con el sistema de diseño de `docs/diseno/` y un panel «Cómo lo resolví» |
 
