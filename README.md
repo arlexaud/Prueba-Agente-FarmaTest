@@ -150,7 +150,7 @@ La conversación sostiene el hilo, decidido por código (`src/agente/conversacio
 
 ## 2. Instalación y ejecución paso a paso
 
-Probado en Windows 11 con PowerShell. En Linux o macOS cambia la ruta del intérprete (`.venv/bin/python`) y la forma de definir variables (`PYTHONPATH=src ...`).
+Probado en Windows 11 con PowerShell: los pasos 2, 3, 5 y 6 se ejecutaron en un clon limpio del repositorio (4-dic-2026) y dieron 209/209 pruebas, 76/76 casos con el simulado y la línea de comandos respondiendo. En Linux o macOS cambia la ruta del intérprete (`.venv/bin/python`) y la forma de definir variables (`PYTHONPATH=src ...`).
 
 ### Paso 1. Requisitos
 
