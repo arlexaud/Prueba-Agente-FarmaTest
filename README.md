@@ -1,8 +1,10 @@
-# Prueba técnica: agente conversacional multifuente (FarmaTest)
+# Prueba técnica: agente conversacional multifuente (Audifarma)
 
-> **Estado:** construcción terminada y probada con el LLM simulado. Pendiente: medición completa con Qwen (local) y con Gemini, conjunto de preguntas ciegas y documentación final de la exposición (ver [Pendientes](#pendientes)).
+> **Estado:** construcción terminada, probada con el LLM simulado y medida con Qwen3-4B local. Pendiente: medición con Gemini, conjunto de preguntas ciegas y revisión humana de las reglas de vigencia (ver [Pendientes](#pendientes)).
 
-Agente de consulta para equipos internos. La persona pregunta en lenguaje natural; el agente decide qué fuentes consultar (protocolos de entrega, circulares internas, precios y convenios, logs de aplicaciones), responde **solo con lo que dicen las fuentes**, cita cada dato y muestra cómo llegó a la respuesta. El agente se llama **Faro**; el nombre y el avatar son configurables.
+Agente de consulta para los equipos internos de Audifarma. La persona pregunta en lenguaje natural; el agente decide qué fuentes consultar (protocolos de entrega, circulares internas, precios y convenios, logs de aplicaciones), responde **solo con lo que dicen las fuentes**, cita cada dato y muestra cómo llegó a la respuesta. Sostiene el hilo de la conversación: si pregunta «¿de qué cliente?», la respuesta «San Rafael» continúa la pregunta original. El agente se llama **Faro**; el nombre, la empresa y el avatar son configurables.
+
+Los anexos del reto son ficticios y nombran a la empresa «FarmaTest S.A.» (correos `@farmatest.example`). El agente se presenta como asistente de Audifarma, pero cita los documentos tal cual, porque el verificador exige que cada dato esté literal en su fuente.
 
 ## Contenido
 
@@ -16,6 +18,7 @@ Agente de consulta para equipos internos. La persona pregunta en lenguaje natura
 8. [Prompts](#prompts)
 9. [Estructura del repositorio](#estructura-del-repositorio)
 10. [Pendientes y límites conocidos](#pendientes)
+11. [Planificación y estimación](#planificación-y-estimación)
 
 ## Qué resuelve
 
@@ -24,8 +27,8 @@ Agente de consulta para equipos internos. La persona pregunta en lenguaje natura
 | Protocolos de entrega (3 PDF) | No mezclar clientes | El cliente lo resuelve el código, no el LLM. La herramienta lee solo el protocolo de ese cliente y el verificador rechaza cualquier respuesta que mencione a otro. Si falta el cliente, pregunta |
 | Circulares internas (3 PDF y 2 TXT) | Priorizar lo vigente | Motor de vigencia por sección con fecha de referencia. Lo reemplazado no revive. Si nada rige, dice «no hay una circular vigente» y explica por qué |
 | Precios y convenios (CSV) | Estándar frente a convenio | Precio estándar, de convenio, diferencia en COP y porcentaje, calculados por código. Producto ambiguo: pregunta |
-| Logs (CSV, 24 h) | Disponibilidad, errores, incidentes | Definiciones explícitas (OK, degradado, caído, incidente activo) aplicadas por código sobre ventanas de tiempo |
-| Cruces | Combinar fuentes | Plan con pasos dependientes y *handoff* entre sub-agentes (por ejemplo: incidente activo en logs → correo y ANS de la circular vigente) |
+| Logs (CSV, 24 h) | Disponibilidad, métricas de uso, errores, incidentes | Definiciones explícitas (OK, degradado, caído, incidente activo) aplicadas por código sobre ventanas de tiempo. Métricas de uso: consultas, usuarios distintos, operaciones y usuarios más frecuentes, hora pico y % de 5xx. Latencia máxima, y media, mediana y percentil 95 por separado para consultas y healthchecks |
+| Cruces | Combinar fuentes | Plan con pasos dependientes y *handoff* entre sub-agentes (por ejemplo: incidente activo en logs → correo y ANS de la circular vigente). El procedimiento de entrega de un cliente se acompaña de las directrices internas vigentes (CI-2025-007) y de su regla «prevalece el requisito más exigente» |
 
 Extras incluidos:
 - **Aprobación humana:** las acciones (borrador de ticket de escalamiento) esperan aprobar, editar o rechazar. El envío es simulado: se guarda en una bandeja local.
@@ -37,6 +40,13 @@ Extras incluidos:
   - lista las circulares con su vigencia, y los clientes, servicios y productos;
   - explica o resume la respuesta anterior con sus mismas evidencias, sin mezclar clientes;
   - declina con amabilidad lo que no es de su dominio.
+- **Hilo de la conversación** (`src/agente/conversacion.py`, decidido por código y no por el LLM):
+  - la respuesta a una aclaración («San Rafael», «la primera», «sí») continúa la pregunta original;
+  - «no entiendo» o «explícamelo mejor» vuelven a redactar la respuesta anterior, más simple, sin consultar de nuevo;
+  - «¿y para el Hospital Universitario del Norte?» repite el último tema para ese cliente, con evidencias nuevas;
+  - el planificador ve los últimos 3 turnos para entender «¿y los sábados?»; el redactor no los ve, así que no pueden ser fuente de datos;
+  - un nombre parecido («Hospital del Norte») se sugiere y se confirma, nunca se asume;
+  - los datos que faltan se piden con una pregunta natural, uno a la vez.
 
 ## Arquitectura
 
@@ -102,6 +112,7 @@ Variables de entorno; también se leen de `.env`, que no se versiona. Las variab
 | Variable | Valores | Defecto |
 |---|---|---|
 | `AGENTE_NOMBRE` | texto | `Faro` |
+| `AGENTE_EMPRESA` | texto | `Audifarma` |
 | `AGENTE_AVATAR_DIR` | carpeta, relativa a la raíz: una foto `avatar.jpg\|png\|webp` (y `retrato.*` para la portada; el estado se muestra con un anillo de color) o un SVG por estado (`reposo.svg`, `pensando.svg`, `verificando.svg`, `alerta.svg`, `esperando.svg`, `duda.svg`). La foto se prepara con `ui/preparar_avatar.py` | `ui/assets/avatar_faro`. El avatar dibujado está en `ui/assets/avatar`; si la carpeta está vacía, se usa un hexágono con la inicial |
 | `LLM_PROVIDER` | `simulado` · `local` · `gemini` | `simulado` |
 | `LLM_MODEL`, `LLM_BASE_URL`, `LLM_TIMEOUT_S` | modelo, URL del servidor local, segundos | según proveedor; `http://127.0.0.1:8080/v1`; `120` |
@@ -124,6 +135,13 @@ Variables de entorno; también se leen de `.env`, que no se versiona. Las variab
   - la hora de los logs se toma como hora local;
   - disponibilidad = (OK + degradados) / healthchecks, y se informa también el porcentaje solo OK.
 - **Discrepancia que se expone, no se corrige.** El ticket MA-2025-0412 de los logs tiene prioridad «Crítica». La tabla de ANS de la CI-2025-003 clasifica «Usuario no puede facturar» como «Alta». El agente muestra ambas sin conciliarlas.
+- **Conocimiento agregado a mano** (no viene en los anexos; cada uno está comentado en su archivo y es revisable):
+  - `data/reglas_manual.yaml`: qué tema regula cada sección de circular y qué circular reemplaza a cuál. Las fechas no se escriben a mano: se leen de los documentos. Tiene 4 puntos de revisión declarados y sigue pendiente de la revisión humana (H3);
+  - alias de los clientes: la ingesta los deriva por regla (el nombre sin su tipo: «Clínica San Rafael» → «San Rafael»); los nombres parecidos («Hospital del Norte») no se agregan como alias: se sugieren y la persona confirma;
+  - vínculos entre servicios de los logs y filas de la CI-2025-003: correo por servicio (`TIPO_SOPORTE_POR_SERVICIO`) y ejemplo de ANS por servicio (`EJEMPLO_ANS_POR_SERVICIO`, que solo se usa para señalar la discrepancia);
+  - el procedimiento de entrega de cada protocolo se complementa con la CI-2025-007 §1 (`COMPLEMENTOS_INTERNOS` en `herramientas/protocolos.py`);
+  - convenciones de métricas: uso = consultas de usuarios; latencia media y p95 aparte para consultas y healthchecks; percentil por rango más cercano.
+- **Casos de aceptación corregidos tras la auditoría:** PRO-16 («¿cuánto tiempo tengo para cargar el acta en San Rafael?») ahora exige también el plazo interno de 2 horas de la CI-2025-007, que es más exigente que las 4 horas del protocolo.
 
 ## Ejemplos de preguntas
 
@@ -147,6 +165,11 @@ Respuestas esperadas verificadas contra las fuentes (`evals/verificar_casos.py`)
 | ¿Qué circulares tienes vigentes? (fecha 2027-09-01) | Solo CI-2024-015 y CI-2025-012 rigen; las demás aparecen con la fecha en que vencieron |
 | ¿Qué multa hay…? → «Explícamelo en otras palabras» | Vuelve a redactar con las mismas evidencias, sin consultar de nuevo y sin datos de otro cliente |
 | ¿Qué puedes hacer? | Describe sus capacidades sin dar datos de las fuentes |
+| ¿Cuál es el horario de recepción? → «San Rafael» → «¿y los sábados?» → «no entiendo» → «¿y para el Hospital Universitario del Norte?» | Pregunta el cliente; con «San Rafael» responde la pregunta original; sigue el tema en los turnos siguientes; al cambiar de cliente consulta de nuevo y no arrastra datos (conversación real con Qwen en `evals/hilo_qwen_v1.json`) |
+| ¿Cuál es el horario de recepción del Hospital del Norte? → «sí» | «¿Te refieres a Hospital Universitario del Norte (CLI-003)?»; con «sí» responde |
+| ¿Cuántas consultas tuvo el portal de clientes? | 140 consultas de 12 usuarios distintos, operaciones más usadas, hora pico y 7 con error 5xx (5,00 %) |
+| ¿Cuál es la latencia promedio del ERP? | Consultas: media 467,7 ms, mediana 449 ms, p95 863 ms; healthchecks aparte; máxima 900 ms |
+| ¿Cómo es el procedimiento para entregar en la Clínica San Rafael y cuánto tiempo tengo para cargar el acta? | 4 horas según el protocolo y 2 horas según la CI-2025-007 vigente; prevalece el requisito más exigente |
 
 Lista completa: `evals/casos_aceptacion.yaml`, 76 casos en 7 categorías, 43 de criticidad alta. Los 7 de conversación (CON) se agregaron después de construir el agente.
 
@@ -155,13 +178,16 @@ Lista completa: `evals/casos_aceptacion.yaml`, 76 casos en 7 categorías, 43 de 
 | Qué | Resultado |
 |---|---|
 | Ingesta contra elementos independientes (tablas anotadas a mano, oráculo de vigencia, CSV fila a fila, completitud de palabras, reproducibilidad) | 11/11 comprobaciones; control negativo 9/9 alteraciones detectadas |
-| Casos de aceptación contra las fuentes | 186 elementos verificados (102 de texto literal y 84 de cálculo) |
-| Pruebas automáticas (`tests/`) | 143/143 |
-| Control negativo de las pruebas (`tests/mutaciones.py`) | 22/22 defectos introducidos detectados |
-| Casos de aceptación con el LLM simulado | 76/76 en las comprobaciones automáticas; críticos 43/43 |
-| Casos de aceptación con Qwen3-4B local | **Pendiente:** corrida completa de los 76 casos con la configuración actual (≈60 s por pregunta) |
+| Casos de aceptación contra las fuentes | 188 elementos verificados (103 de texto literal y 85 de cálculo) |
+| Pruebas automáticas (`tests/`) | 195/195, también en un entorno nuevo instalado desde `requirements.txt` |
+| Control negativo de las pruebas (`tests/mutaciones.py`) | 26/26 defectos introducidos detectados |
+| Casos de aceptación con el LLM simulado | 76/76 en las comprobaciones automáticas; críticos 43/43. Las reglas del simulado se escribieron viendo los casos: prueba el flujo, no la calidad de un LLM |
+| Planificador de Qwen3-4B, esquema genérico frente a estricto (`evals/sondear_plan.py`) | Mismas 8 preguntas, planes con los pasos y parámetros correctos: 2 de 8 con el esquema genérico (`evals/plan_esquema_generico.json`; en 6 dejó vacíos todos los parámetros) y 7 de 8 con el estricto (`evals/plan_esquema_estricto_v2.json`, que trae 4 preguntas más: 10 de 12). Los fallos restantes traían el paso correcto y una «aclaración» sin sentido, que el validador ahora ignora |
+| Casos de aceptación con Qwen3-4B local | QWEN_76 |
 | Casos de aceptación con Gemini | **Pendiente:** falta la clave |
-| Rúbricas cualitativas (`exige`, 51 en 38 casos) | **Pendiente:** juez con otro modelo (`evals/juez.py`) más revisión humana de una muestra fija; requiere la clave de Gemini |
+| Rúbricas cualitativas (`exige`, 59 en 43 casos) | **Pendiente:** juez con otro modelo (`evals/juez.py`) más revisión humana de una muestra fija; requiere la clave de Gemini |
+
+Las comprobaciones de texto del corredor buscan las palabras del hecho en la respuesta, sin orden. Con respuestas largas pueden dar falsos positivos en `prohibido` (pasó con PRO-04 al agregar evidencia de circulares a «requisitos técnicos», cambio que se revirtió).
 
 Las comprobaciones automáticas cubren comportamiento, hechos esperados, hechos prohibidos (datos de otro cliente), circular vigente citada y verificación del agente. Las rúbricas cualitativas no se cuentan como aprobadas hasta calificarlas.
 
@@ -191,7 +217,7 @@ src/agente/         agente: config, grafo, nodos, sub-agentes, herramientas, con
 ui/                 interfaz Streamlit, componente propio de controles, avatar, capturas de prueba
 evals/              casos, cálculos de referencia, verificadores, corredor, juez
 tests/              pruebas automáticas y mutaciones
-docs/               requisitos, ingesta y sistema de diseño
+docs/               requisitos, ingesta, auditoría y sistema de diseño (las maquetas son de la fase de diseño: usan el avatar dibujado)
 scripts/            servidor del modelo local
 ```
 
@@ -201,18 +227,34 @@ scripts/            servidor del modelo local
 - **Rúbricas cualitativas:** calificarlas con el juez y revisar a mano una muestra.
 - **Conjunto ciego:** 5–8 preguntas escritas por una persona que no conoce los datos. Es la medición limpia, porque el prompt del planificador se ajustó después de ver resultados de Qwen en los casos de aceptación (se le añadieron las listas de secciones y temas).
 - **Revisión humana de las reglas de vigencia:** `data/procesado/revision_reglas.md` sigue en estado `pendiente`.
-- **Latencia con Qwen (CPU, i5-1135G7):** media de 60,5 s por pregunta, frente a 117 s de la línea base. Mismas 3 preguntas: `evals/latencia_base.json` y `evals/latencia_compacto.json`. Cambios aplicados:
-  - plan en JSON compacto con una gramática propia (`src/agente/llm/gramatica.py`): 219 → 135 tokens para el mismo plan;
-  - calentamiento del prompt del planificador al abrir la interfaz;
-  - dos ranuras en el servidor y caché en 8 bits, con la misma memoria;
-  - respuestas más breves.
-
-  El límite que queda es la velocidad de generación del equipo (3–6 tokens/s), que además baja cuando falta RAM.
+- **Latencia con Qwen (CPU, i5-1135G7, 16 GB):** es el límite principal de la solución local.
+  - Medición de laboratorio, 3 preguntas: media de 60,5 s frente a 117 s de la línea base (`evals/latencia_base.json`, `evals/latencia_compacto.json`); 1 de las 3 respuestas falló un hecho esperado.
+  - Uso real en la interfaz (25 consultas con plan en `runs/trazas.jsonl`, antes del esquema estricto): mediana 126 s, máximo 782 s.
+  - Conversación de 7 turnos con el esquema estricto (`evals/hilo_qwen_v1.json`): 59 a 209 s por turno con consulta; la cortesía responde al instante.
+  - Causa medida de la peor degradación: la caché de prompts de llama.cpp (8192 MiB por defecto) llenó la memoria de la VM de Docker (7,6 GiB) y la generación cayó de 6,2 a 0,3 tokens/s. Se acotó a 1024 MiB. Con la memoria sana el equipo genera 2,6–6 tokens/s según la carga.
+  - Cada cambio del prompt del planificador obliga a releerlo entero una vez (~3.500 tokens, unos 6 minutos en este equipo); la interfaz lo hace en segundo plano al abrir.
 - **No verificado:**
-  - llamadas reales a Gemini (salida estructurada y cuotas);
-  - el perfil `llm-local` de `docker-compose.yml`;
+  - llamadas reales a Gemini (salida estructurada y cuotas). Con Gemini el planificador recibe el esquema genérico; el estricto (`anyOf` por herramienta) no se ha probado allí;
+  - el perfil `llm-local` de `docker-compose.yml` levantado de punta a punta (solo se validó la configuración con `docker compose config`);
   - el despliegue en Cloud Run.
 - **Límite del entorno:** el antivirus del equipo de desarrollo bloquea dos módulos de Streamlit que usan los campos de texto y fecha nativos. Por eso la interfaz usa un componente propio (`ui/componentes/controles/`). La causa se diagnostica con `ui/diagnostico_red.py`.
+
+## Planificación y estimación
+
+Cómo se desglosó el problema, en el orden en que se hizo. Las horas salen del historial de Git (`git log`), no de una estimación posterior.
+
+| Paso | Qué se decidió o construyó | Riesgo que atacaba | Commits |
+|---|---|---|---|
+| 1. Requisitos y casos antes que código | RF, RNF, criterios con umbrales fijos y 69 casos de aceptación verificados contra los anexos | Medir después contra lo que salió, no contra lo pedido | 2-dic 17:16–19:37 |
+| 2. Datos | Ingesta determinista con desplazamiento de fechas, manifiesto SHA-256 y verificador independiente con control negativo | Responder sobre datos mal extraídos | 2-dic 20:35 |
+| 3. Hechos por código | Motor de vigencia, calendario hábil y herramientas deterministas con pruebas | Que el LLM decida cifras, fechas o vigencia | 2-dic 21:15 |
+| 4. Agente | Grafo LangGraph, sub-agentes, verificador, sesión, aprobación humana, LLM simulado | Mezcla de clientes y datos inventados | 2-dic 21:41 |
+| 5. Interfaz y contenedor | Streamlit con auditoría visible, Docker apto para Cloud Run | Bonus de interfaz y portabilidad | 2-dic 22:20 |
+| 6. Modelo real | Medición con Qwen local: plan desbocado, latencia, gramática propia, servidor afinado | Que lo probado con el simulado no funcione con un LLM real | 3-dic 11:18–11:55 |
+| 7. Uso real | Scroll, cortesía, conversación natural, avatar | Una interfaz que se siente robótica | 3-dic 12:07–15:51 |
+| 8. Auditoría y afinado | Esquema estricto del plan, hilo de conversación, métricas de uso, precedencia de directrices, verificador más estricto, Audifarma | Supuestos no verificados ([docs/auditoria.md](docs/auditoria.md)) | 3-dic |
+
+Lo que se dejó fuera a propósito: despliegue real en la nube, envío real de tickets y un LLM grande en local. Lo que queda abierto está en [Pendientes](#pendientes).
 
 ## Convenciones
 

@@ -17,7 +17,8 @@ AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 SALIDA = RAIZ / "docs" / "diseno"
 CSS = (AQUI / "estilos.css").read_text(encoding="utf-8")
-NOMBRE = "Nexo"  # nombre provisional del agente: se cambia en un solo lugar
+NOMBRE = "Faro"  # nombre del agente (en la app es configurable con AGENTE_NOMBRE)
+EMPRESA = "Audifarma"  # empresa del enunciado; los anexos ficticios dicen «FarmaTest S.A.»
 _ids = itertools.count(1)
 
 
@@ -133,7 +134,7 @@ def barra_lateral(estado_av: str = "reposo", cliente: str | None = None, modelo:
     filas = "".join(f'<div class="fuente"><div class="ico">{ico(i, 17)}</div><div><div class="t">{t}</div><div class="d">{d}</div></div><div class="punto"></div></div>'
                     for i, t, d in fuentes)
     return f'''<aside class="side">
-  <div class="brand">{nexo(estado_av, 50)}<div><div class="nombre">{NOMBRE}</div><div class="sub">Asistente de consulta · FarmaTest</div></div></div>
+  <div class="brand">{nexo(estado_av, 50)}<div><div class="nombre">{NOMBRE}</div><div class="sub">Asistente de consulta · {EMPRESA}</div></div></div>
   <div class="btn-nuevo">{ico("mas", 17)} Nueva conversación</div>
   <div>
     <div class="sec">Contexto de la consulta</div>
@@ -320,8 +321,8 @@ def p_sistema() -> str:
                   f'<td style="padding:5px 10px;font-weight:700">{r}:1</td><td style="padding:5px 0"><span class="badge {"b-ok" if r >= 4.5 else "b-err"}">{"AA" if r >= 4.5 else "No cumple AA"}{" · AAA" if r >= 7 else ""}</span></td></tr>')
     av = "".join(f'<div class="c">{nexo(k, 78)}<b>{v[2]}</b><span>{v[3]}</span></div>' for k, v in ESTADOS.items())
     cuerpo = f'''<div class="hoja">
-  <h2>Sistema de diseño · {NOMBRE} (nombre provisional)</h2>
-  <div class="intro">Interfaz del agente conversacional de FarmaTest. Principios: <b>transparencia</b> (cada dato con su fuente y vigencia), <b>sobriedad clínica</b> (colores calmados, jerarquía clara), <b>confianza</b> (lo que no se sabe se dice) y <b>control humano</b> (nada se envía sin aprobación).</div>
+  <h2>Sistema de diseño · {NOMBRE}</h2>
+  <div class="intro">Interfaz del agente conversacional de {EMPRESA}. Principios: <b>transparencia</b> (cada dato con su fuente y vigencia), <b>sobriedad clínica</b> (colores calmados, jerarquía clara), <b>confianza</b> (lo que no se sabe se dice) y <b>control humano</b> (nada se envía sin aprobación).</div>
   <h3>Paleta</h3><div class="sw">{sw}</div>
   <h3>Accesibilidad: contraste de color calculado (WCAG 2.1, mínimo AA = 4,5:1 para texto normal)</h3>
   <table style="border-collapse:collapse;font-size:13px">{filas}</table>

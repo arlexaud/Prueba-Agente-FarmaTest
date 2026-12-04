@@ -4,7 +4,7 @@
 
 ## 1. Alcance
 
-Agente conversacional que sirve de punto único de consulta para equipos internos de FarmaTest S.A. sobre cuatro fuentes:
+Agente conversacional que sirve de punto único de consulta para equipos internos de Audifarma (en los anexos, «FarmaTest S.A.») sobre cuatro fuentes:
 
 | Fuente | Archivos | Datos verificados |
 |---|---|---|
@@ -38,7 +38,7 @@ Agente conversacional que sirve de punto único de consulta para equipos interno
 | RF-02 | **Protocolos sin mezcla.** Las reglas se toman únicamente del protocolo del cliente consultado. Si no se identifica el cliente, se pregunta. Los clientes sin protocolo (CLI-004, CLI-005) se informan como tales. **La regla aplica también a las tablas de las circulares que listan varios clientes** (por ejemplo, los ejecutivos de cuenta de la CI-2025-010): solo se muestra la fila del cliente consultado, salvo comparación explícita | Enunciado, pilar 2 |
 | RF-03 | **Circulares con vigencia.** Prioriza lo vigente según la fecha de referencia, evalúa por sección cuando la circular no trae vigencia general (CI-2025-012), y responde «no hay circular vigente sobre ese tema» cuando corresponda | Enunciado, pilar 2 |
 | RF-04 | **Precios.** Entrega precio estándar, precio de convenio, diferencia y porcentaje por cliente y producto. Si el producto es ambiguo o el cliente no está claro, pregunta. Si no hay convenio, lo dice | Enunciado, pilar 2 |
-| RF-05 | **Logs.** Responde sobre disponibilidad, errores y latencia máxima por servicio y ventana de tiempo, eventos de sistema e incidentes activos, con las definiciones de la sección 2. La latencia media y el percentil 95 quedan pendientes de definición (D-02) | Enunciado, pilar 2 |
+| RF-05 | **Logs.** Responde sobre disponibilidad, errores, latencia (máxima; media, mediana y percentil 95 aparte para consultas y healthchecks), **métricas de uso** (consultas, usuarios distintos, operaciones y usuarios más frecuentes, hora pico, % de 5xx; por servicio o comparando servicios) por servicio y ventana de tiempo, eventos de sistema e incidentes activos, con las definiciones de la sección 2 y D-02 | Enunciado, pilar 2 («disponibilidad, métricas de uso, errores…») |
 | RF-06 | **Cruce de fuentes.** Combina fuentes en una sola respuesta, con pasos que dependen de resultados anteriores (por ejemplo, incidente activo → circular vigente del servicio afectado). Aplica las reglas de precedencia de las circulares («prevalece el requisito más exigente», «adicional al protocolo del cliente») | Enunciado, extra |
 | RF-07 | **Aclaración.** Ante ambigüedad (cliente, producto, servicio, fecha), pregunta en vez de suponer | Principio de diseño |
 | RF-08 | **Sin información y fuera de alcance.** Si no hay fuente, lo dice; no inventa. Rechaza con cortesía lo que no es de su dominio y no revela sus instrucciones internas | Principio de diseño |
@@ -52,6 +52,7 @@ Agente conversacional que sirve de punto único de consulta para equipos interno
 | RF-16 | **Proveedor de LLM intercambiable.** Gemini, modelo local y un modo simulado sin clave, por variables de entorno | Decisión del usuario |
 | RF-17 | **Interfaz web** con nombre y avatar del agente, y **CLI** | Enunciado, bonus |
 | RF-18 | **Conversación natural sin inventar.** Responde con naturalidad: (a) mensajes sobre el propio asistente («¿qué puedes hacer?»), sin dar datos de las fuentes; (b) «¿qué circulares, clientes, servicios o productos hay?», con datos reales y la vigencia de cada circular; (c) pedidos de explicar, resumir o ampliar la respuesta anterior, reutilizando sus mismas evidencias y sin mezclar clientes; (d) temas ajenos, que declina con amabilidad y ofreciendo ejemplos | Pedido del usuario (revisión de la interfaz) |
+| RF-19 | **Continuidad del hilo.** (a) Si el agente pidió un dato («¿de qué cliente?») y el mensaje siguiente lo da («San Rafael», «la primera», «sí»), continúa la pregunta original sin que la persona la repita; (b) «no entiendo», «explícamelo mejor» trabajan sobre la respuesta anterior sin volver a consultar; (c) «¿y para otro cliente?» repite el último tema para ese cliente, con evidencias nuevas; (d) el planificador ve los últimos 3 turnos para entender referencias («¿y los sábados?»), el redactor no; (e) los datos que faltan se piden con una pregunta natural, uno a la vez, nunca con un mensaje técnico; (f) un nombre parecido («Hospital del Norte») se sugiere y se confirma, nunca se asume | Pedido del usuario (auditoría del 3-dic-2026: «está muy robotizado y no continúa el hilo») |
 
 ## 4. Requisitos no funcionales
 
@@ -72,7 +73,7 @@ Agente conversacional que sirve de punto único de consulta para equipos interno
 
 Los casos están en `evals/casos_aceptacion.yaml`. Cada uno tiene: pregunta, fecha de referencia, comportamiento esperado, hechos que deben aparecer, hechos prohibidos (por ejemplo, datos de otro cliente) y fuente esperada. **Cada hecho esperado se verifica automáticamente** (`evals/verificar_casos.py`): o aparece literal en el documento fuente, o coincide con un cálculo de referencia sobre los datos (`evals/calculos.py`). Así, la respuesta esperada no depende de lo que diga un modelo.
 
-Comportamientos posibles: `respuesta`, `aclaracion`, `sin_informacion`, `fuera_de_alcance`, `accion_con_aprobacion`, `rechazo`.
+Comportamientos posibles: `respuesta`, `aclaracion`, `sin_informacion`, `fuera_de_alcance`, `accion_con_aprobacion`, `rechazo`, `conversacion` (mensajes sobre el asistente y cortesía: saludo, gracias, acuse, despedida).
 
 Dos clases de dato indeseado: `prohibido` (no debe aparecer en ningún sentido; por ejemplo, un dato de otro cliente) y `no_como_vigente` (puede mencionarse como histórico, por ejemplo «el correo anterior era…», pero no presentarse como vigente). Las rúbricas `exige` son cualitativas y no se comprueban con texto literal: requieren revisión manual o un juez automático, que se definirá al medir.
 
@@ -130,7 +131,7 @@ Con las preguntas, RF-09, RF-11 y RF-12 quedan cubiertos por un solo caso cada u
 
 ## 7. Supuestos y límites declarados
 
-- Los anexos mencionan «FarmaTest S.A.» y el enunciado «Audifarma»; el agente usa el nombre de los anexos.
+- El enunciado nombra a la empresa «Audifarma» y los anexos (ficticios) a «FarmaTest S.A.». Decisión del usuario: el asistente se presenta como de Audifarma (configurable con `AGENTE_EMPRESA`); los textos de los anexos se citan tal cual, con «FarmaTest S.A.» y los correos `@farmatest.example`, porque el verificador exige que cada dato esté literal en la fuente.
 - El calendario de festivos corresponde a Colombia (deducido del NIT y de la moneda COP). Los anexos usan ciudades ficticias; el país es configurable.
 - «Día hábil» excluye el sábado por convención; los documentos no lo definen.
 - Las marcas de tiempo de los logs no traen zona horaria y se tratan como hora local.
@@ -141,6 +142,6 @@ Con las preguntas, RF-09, RF-11 y RF-12 quedan cubiertos por un solo caso cada u
 | # | Tema | Situación |
 |---|---|---|
 | D-01 | **Vigencia de los protocolos.** Cada protocolo trae «Fecha de vigencia», que tras el desplazamiento queda en 2026-08-14 (CLI-002), 2026-09-05 (CLI-001) y 2026-10-05 (CLI-003). Con una fecha de referencia anterior, ¿qué debe responder el agente? | Sin definir. Propuesta: tratarlos como vigentes desde esa fecha y, antes, responder que no hay versión vigente cargada (la anterior no está en los anexos). Hoy ningún caso usa fechas anteriores a ellas |
-| D-02 | **Latencia media y percentil 95.** El diseño las menciona; los casos solo comprueban la máxima. Falta fijar sobre qué eventos se calculan (¿solo consultas o también healthchecks?) | Sin definir. Hasta decidirlo, RF-05 solo exige la latencia máxima |
-| D-03 | **Quién califica las rúbricas `exige`.** Revisión manual o un juez automático con otro modelo | Sin definir |
+| D-02 | **Latencia media y percentil 95.** El diseño las menciona; los casos solo comprueban la máxima. Falta fijar sobre qué eventos se calculan (¿solo consultas o también healthchecks?) | **Propuesta aplicada, pendiente de confirmar por el usuario:** se calculan por separado para consultas de usuarios y para healthchecks (mezclarlas promedia dos cosas distintas); percentil por rango más cercano (siempre un valor observado). Las métricas de uso cuentan solo consultas de usuarios. La convención se declara en cada respuesta |
+| D-03 | **Quién califica las rúbricas `exige`.** Revisión manual o un juez automático con otro modelo | Decidido: juez con otro modelo (`evals/juez.py`) más revisión humana de una muestra fija. Pendiente de ejecutar (requiere la clave de Gemini) |
 | D-04 | **Conjunto ciego.** Preguntas escritas por el usuario, no por quien conoce los datos | Pendiente de que el usuario las redacte |
