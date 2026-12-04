@@ -136,8 +136,16 @@ class Config:
         try:
             import httpx
             r = httpx.get(url, timeout=1.5)
-            if r.status_code == 200:
+            # Debe ser la respuesta de llama.cpp ({"status": "ok"}), no cualquier 200: dentro del contenedor la propia
+            # interfaz escucha en el puerto 8080 y respondía 200 a /health, así que «Local» aparecía disponible sin servidor.
+            try:
+                es_llama = r.status_code == 200 and r.json().get("status") == "ok"
+            except ValueError:
+                es_llama = False
+            if es_llama:
                 return True, "servidor local en línea"
+            if r.status_code == 200:
+                return False, f"en {url} responde otro servicio, no el servidor del modelo"
             return False, f"el servidor local responde {r.status_code} (¿cargando el modelo?)"
         except Exception:
             return False, "servidor local apagado: ejecute scripts\\llm_local.ps1"

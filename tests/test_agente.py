@@ -548,3 +548,22 @@ def test_disponibilidad_de_proveedores_sin_llamar_al_modelo():
     assert sin_clave.disponibilidad("gemini") == (False, "falta GEMINI_API_KEY en el archivo .env")
     assert not sin_clave.disponibilidad("local")[0]
     assert Config.desde_entorno({"GEMINI_API_KEY": "x"}).disponibilidad("gemini")[0]
+
+
+def test_local_solo_esta_disponible_si_responde_el_servidor_del_modelo(monkeypatch):
+    """Regresión (imagen Docker): la interfaz escucha en 8080 y respondía 200 HTML a /health; «Local» salía disponible."""
+    import httpx
+
+    class R:
+        def __init__(self, codigo, cuerpo):
+            self.status_code, self._cuerpo = codigo, cuerpo
+
+        def json(self):
+            if self._cuerpo is None:
+                raise ValueError("no es JSON")
+            return self._cuerpo
+    c = Config.desde_entorno({})
+    monkeypatch.setattr(httpx, "get", lambda *a, **k: R(200, None))
+    assert c.disponibilidad("local")[0] is False
+    monkeypatch.setattr(httpx, "get", lambda *a, **k: R(200, {"status": "ok"}))
+    assert c.disponibilidad("local") == (True, "servidor local en línea")
