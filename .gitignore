@@ -23,3 +23,6 @@ runs/
 Thumbs.db
 *.swp
 .idea/
+# Modelos locales (pesan GB): se descargan aparte
+modelos/
+*.gguf

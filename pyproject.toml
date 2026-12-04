@@ -1,7 +1,7 @@
 [project]
 name = "agente-farmatest"
 version = "0.1.0"
-description = "Agente conversacional multifuente para FarmaTest S.A. (prueba técnica)"
+description = "Agente conversacional multifuente para Audifarma (prueba técnica)"
 requires-python = ">=3.12"
 dependencies = [
     "langgraph",

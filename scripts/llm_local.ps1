@@ -1,5 +1,5 @@
 ﻿# Levanta el servidor llama.cpp (CPU) con Qwen3-4B-Instruct-2507 Q4_K_M en http://127.0.0.1:8080/v1.
-# El modelo NO se versiona. Por defecto se usa el que ya está descargado en el proyecto anterior; otra ruta: -Modelos <carpeta>.
+# El modelo NO se versiona (modelos/ está en .gitignore). Se busca en -Modelos <carpeta>, en $env:LLM_MODELOS_DIR o en .\modelos.
 #
 # Configuración por defecto (medida en evals/latencia_*.json):
 #   2 ranuras: una conserva en caché el prompt del planificador (~2.750 tokens) y la otra redacta. Con 1 ranura, cada
@@ -11,7 +11,8 @@
 #              cayó de 6,2 a 0,3 tokens/s. Un prompt del planificador ocupa ~220 MB en q8_0, así que caben ~4.
 # Configuración anterior, para reproducir la línea base:  -Ranuras 1 -Contexto 8192 -TipoKV f16
 param(
-    [string]$Modelos = "C:\Users\arlex.obando\Documents\streamlit_ui_chatbot_local\models",
+    # carpeta del .gguf: -Modelos <carpeta>, o la variable LLM_MODELOS_DIR, o .\modelos en la raíz del repositorio
+    [string]$Modelos = $(if ($env:LLM_MODELOS_DIR) { $env:LLM_MODELOS_DIR } else { Join-Path (Split-Path $PSScriptRoot -Parent) "modelos" }),
     [string]$Archivo = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
     [int]$Hilos = 4,
     [int]$Ranuras = 2,
