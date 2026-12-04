@@ -16,6 +16,13 @@ from ..conocimiento.clientes import RegistroClientes, norm, trigramas
 from ..modelos import Evidencia, Verificacion
 
 RE_CITA = re.compile(r"\[(E\d+)\]")
+RE_CITAS_AGRUPADAS = re.compile(r"\[\s*(E\d+(?:\s*[,;]\s*E\d+)+)\s*\]")
+
+
+def normalizar_citas(texto: str) -> str:
+    """«[E1, E3]» → «[E1] [E3]». Gemini agrupa citas; sin esto, los dígitos de «E1, E3» se leían como cifras sin
+    respaldo y una respuesta correcta se rechazaba (medido con gemini-3.5-flash-lite, 3-dic-2026)."""
+    return RE_CITAS_AGRUPADAS.sub(lambda m: " ".join(f"[{c.strip()}]" for c in re.split(r"[,;]", m.group(1))), texto)
 RE_NUM = re.compile(r"\d+(?:[.,:/\-]\d+)*")
 RE_CORREO = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 FRASES_SIN_VIGENTE = ("no hay una circular vigente", "no hay circular vigente", "no hay ninguna circular vigente")

@@ -51,7 +51,10 @@ def test_el_esquema_que_va_a_gemini_no_trae_extensiones_propias_y_el_sdk_lo_acep
     assert "x-termina-en" in json.dumps(esquema_plan_estricto(TEMAS))           # el original no se modifica
     cfg = types.GenerateContentConfig(response_mime_type="application/json", response_json_schema=esq)
     assert cfg.response_json_schema["properties"]["pasos"]["items"]["anyOf"]
-    paso = next(p for p in esq["properties"]["pasos"]["items"]["anyOf"] if p["title"] == "calcular_despacho")
+    # sin límites de listas ni títulos: con ellos Gemini respondió 400 «too many states» (medido el 3-dic-2026)
+    assert not any(k in json.dumps(esq) for k in ('"maxItems"', '"minItems"', '"title"'))
+    paso = next(p for p in esq["properties"]["pasos"]["items"]["anyOf"]
+                if p["properties"]["herramienta"]["enum"] == ["calcular_despacho"])
     assert paso["properties"]["parametros"]["required"] == ["fecha_hora_pedido"]   # lo obligatorio, obligatorio
 
 

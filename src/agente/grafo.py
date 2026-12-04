@@ -31,7 +31,7 @@ from .modelos import AccionPropuesta, Evidencia, Plan, Respuesta, Verificacion
 from .nodos import planificar as n_planificar
 from .nodos import sintetizar as n_sintetizar
 from .nodos.validar import validar_plan
-from .nodos.verificar import RE_CITA, verificar
+from .nodos.verificar import RE_CITA, normalizar_citas, verificar
 from .plantilla import plantilla_evidencias
 from .conversacion import es_seguimiento, es_sugerencia, respuesta_a_aclaracion
 from .seguridad import CAPACIDADES, cortesia, es_inyeccion
@@ -440,8 +440,8 @@ class Agente:
             reparaciones += 1
             errores = previa["fallos"]
         try:
-            texto = n_sintetizar.sintetizar(self.llm, s.get("pregunta_sintesis") or s["pregunta"], s["fecha_ref"], evs, s["notas"],
-                                            s["sin_info"], errores)
+            texto = normalizar_citas(n_sintetizar.sintetizar(self.llm, s.get("pregunta_sintesis") or s["pregunta"], s["fecha_ref"],
+                                                             evs, s["notas"], s["sin_info"], errores))
             return {"borrador": texto, "llm_error": "", "reparaciones": reparaciones, "errores_sintesis": errores or []}
         except ErrorLLM as e:
             return {"borrador": "", "llm_error": str(e), "reparaciones": reparaciones, "errores_sintesis": errores or []}

@@ -216,6 +216,14 @@ def test_verificador_no_marca_frases_comunes_redactadas_con_otras_palabras(reg):
     assert _v("Para medicamentos biológicos, la vida útil mínima es de 9 meses [E1].", evs, ["CLI-003"], reg).ok
 
 
+def test_las_citas_agrupadas_se_separan_antes_de_verificar(reg):
+    """Regresión (Gemini, 3-dic-2026): «[E1, E3]» hacía leer 1 y 3 como cifras sin respaldo."""
+    from agente.nodos.verificar import normalizar_citas
+    assert normalizar_citas("pasa al día hábil siguiente [E1, E3] y [E2;E4].") == "pasa al día hábil siguiente [E1] [E3] y [E2] [E4]."
+    evs = [_ev("E1", "Corte a las 10:00 a.m."), _ev("E3", "Despacho el miércoles.")]
+    assert _v(normalizar_citas("El corte es a las 10:00 a.m. y se despacha el miércoles [E1, E3]."), evs, [], reg).ok
+
+
 def test_verificador_acepta_una_fecha_iso_escrita_en_palabras(reg):
     """Regresión (corrida con Qwen, PRO-04 y PRO-09): «vigente desde el 5 de octubre de 2026» con la evidencia en
     2026-10-05 se rechazaba por el «05»."""

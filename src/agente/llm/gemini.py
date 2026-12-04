@@ -13,12 +13,19 @@ from ..config import Config
 from .base import Cronometro, ErrorLLM, Estadisticas, Medicion, reintentar
 
 
+# Claves que Gemini no recibe. Medido con gemini-3.5-flash-lite (3-dic-2026): el plan estricto completo se rechazó con
+# 400 «The specified schema produces a constraint that has too many states for serving»; sin los límites de largo de
+# las listas (minItems/maxItems) ni los títulos, el mismo esquema se aceptó y devolvió un plan correcto. Los límites los
+# sigue aplicando el código (validar_plan: máximo de pasos; enum de secciones).
+_SIN_PARA_GEMINI = {"minItems", "maxItems", "title"}
+
+
 def esquema_para_gemini(esquema):
     """Copia del esquema sin las extensiones propias del proyecto (claves «x-…», como `x-termina-en`, que solo entiende
-    nuestra gramática de llama.cpp). Lo demás (type, properties, required, enum, anyOf, items, minItems, maxItems, title)
-    está en el subconjunto de JSON Schema que documenta Gemini para la salida estructurada."""
+    nuestra gramática de llama.cpp) ni las claves de _SIN_PARA_GEMINI."""
     if isinstance(esquema, dict):
-        return {k: esquema_para_gemini(v) for k, v in esquema.items() if not str(k).startswith("x-")}
+        return {k: esquema_para_gemini(v) for k, v in esquema.items()
+                if not str(k).startswith("x-") and k not in _SIN_PARA_GEMINI}
     if isinstance(esquema, list):
         return [esquema_para_gemini(v) for v in esquema]
     return esquema
@@ -53,7 +60,8 @@ class GeminiLLM:
         from google import genai
         self._genai = genai
         self.client = genai.Client(api_key=config.llm_api_key)
-        self.modelo = config.llm_modelo or "gemini-2.5-flash"
+        # gemini-2.5-flash ya no se ofrece a cuentas nuevas (404 con la recomendación de usar este, 3-dic-2026)
+        self.modelo = config.llm_modelo or "gemini-3.5-flash-lite"
         self.estadisticas = Estadisticas()
 
     def _generar(self, tarea: str, sistema: str, usuario: str, max_tokens: int, esquema: dict | None):
