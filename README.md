@@ -139,6 +139,24 @@ Estas instrucciones son para Windows 10 u 11 con PowerShell. Se probaron el 5 de
 
 En Linux o macOS no se probó. El código es el mismo, pero cambian los comandos: `.venv/bin/python` en vez de `.\.venv\Scripts\python.exe`, `cp` en vez de `copy`, `PYTHONPATH=src` en vez de `$env:PYTHONPATH='src'`, y el script del modelo local es de PowerShell.
 
+### Forma rápida en Windows: doble clic en `iniciar.cmd`
+
+Sirve tanto para el `.zip` de la entrega como para el repositorio clonado. Solo necesitas **Python 3.12** instalado ([descarga](https://www.python.org/downloads/release/python-31210/); en el instalador marca «Add python.exe to PATH») y conexión a internet la primera vez.
+
+1. **Descomprime** el `.zip` en una carpeta corta, por ejemplo `C:\Faro` (en Windows: clic derecho sobre el archivo → «Extraer todo…»). No lo ejecutes desde dentro del `.zip` sin extraer.
+2. **Abre la carpeta** y haz **doble clic en `iniciar.cmd`**. Se abre una ventana negra que:
+   - busca Python 3.12;
+   - la primera vez crea el entorno e instala las dependencias (alrededor de un minuto);
+   - crea el archivo de configuración `.env` a partir de `.env.example`;
+   - abre Faro en el navegador, en http://localhost:8501.
+3. **Prueba** los 6 mensajes de la [prueba rápida](#4-ejemplos-de-preguntas). Arranca con el modelo **simulado**, que no necesita clave.
+4. **Para usar Gemini:** abre `.env` con el Bloc de notas, escribe tu clave en `GEMINI_API_KEY=` y guarda. Cierra la ventana negra y vuelve a hacer doble clic en `iniciar.cmd`. En la barra izquierda, elige «Gemini».
+5. **Para cerrar Faro:** cierra la ventana negra.
+
+Las siguientes veces, el doble clic abre Faro en unos segundos, porque ya no instala nada. Si Windows muestra «Windows protegió su PC», elige «Más información» → «Ejecutar de todas formas»: aparece con cualquier archivo descargado de internet.
+
+Para el modelo local (Qwen), que es opcional, sigue el [paso 4](#paso-4-elegir-el-modelo-de-lenguaje). Si prefieres hacer todo a mano, siguen los pasos completos.
+
 ### Paso 1. Lo que necesitas
 
 | Para | Necesitas |
@@ -205,7 +223,7 @@ El archivo `.env` guarda tu configuración y tu clave. **No se sube a GitHub**, 
 
 | Para | Comando |
 |---|---|
-| Usar la pantalla web | `.\.venv\Scripts\python.exe -m streamlit run ui/app.py` y abrir http://localhost:8501 |
+| Usar la pantalla web | `.\.venv\Scripts\python.exe -m streamlit run ui/app.py` y abrir http://localhost:8501 en el navegador (no se abre solo) |
 | Hacer una sola pregunta por consola | `$env:PYTHONPATH='src'; .\.venv\Scripts\python.exe -m agente.cli -p "¿Hay algún incidente activo ahora?" -d` |
 | Conversar por consola | `$env:PYTHONPATH='src'; .\.venv\Scripts\python.exe -m agente.cli` (`/fecha AAAA-MM-DD` cambia la fecha; `/salir` termina) |
 

@@ -11,3 +11,8 @@ toolbarMode = "minimal"
 
 [browser]
 gatherUsageStats = false
+
+[server]
+# Sin esto, la primera vez en un equipo nuevo Streamlit se detiene a pedir un correo en la consola y la pantalla no abre
+# (comprobado con un perfil de usuario vacío). Con headless no abre el navegador solo: se abre http://localhost:8501.
+headless = true

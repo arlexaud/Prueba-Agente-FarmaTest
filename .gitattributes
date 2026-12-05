@@ -3,3 +3,6 @@
 data/original/** -text
 # La salida de la ingesta se genera con finales de línea LF y tampoco se convierte, para que los hashes del manifiesto sean estables.
 data/procesado/** -text
+
+# iniciar.cmd se ejecuta con doble clic en Windows: siempre con finales de línea CRLF
+*.cmd text eol=crlf
