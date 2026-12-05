@@ -146,7 +146,7 @@ Sirve tanto para el `.zip` de la entrega como para el repositorio clonado. Solo 
 1. **Descomprime** el `.zip` en una carpeta corta, por ejemplo `C:\Faro` (en Windows: clic derecho sobre el archivo → «Extraer todo…»). No lo ejecutes desde dentro del `.zip` sin extraer.
 2. **Abre la carpeta** y haz **doble clic en `iniciar.cmd`**. Se abre una ventana negra que:
    - busca Python 3.12;
-   - la primera vez crea el entorno e instala las dependencias (alrededor de un minuto);
+   - la primera vez crea el entorno e instala las dependencias (de 1 a 5 minutos, según la conexión);
    - crea el archivo de configuración `.env` a partir de `.env.example`;
    - abre Faro en el navegador, en http://localhost:8501.
 3. **Prueba** los 6 mensajes de la [prueba rápida](#4-ejemplos-de-preguntas). Arranca con el modelo **simulado**, que no necesita clave.

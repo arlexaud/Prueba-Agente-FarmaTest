@@ -28,8 +28,9 @@ if (-not (Test-Path $py)) {
     $exe, $args0 = $base[0], @($base | Select-Object -Skip 1)
     & $exe @args0 -m venv .venv
     if ($LASTEXITCODE -ne 0) { Falla "no se pudo crear el entorno .venv." }
-    Paso "Instalando las dependencias (la primera vez tarda alrededor de un minuto)"
-    & $py -m pip install --disable-pip-version-check -q -r requirements.txt
+    Paso "Instalando las dependencias (la primera vez tarda de 1 a 5 minutos, según la conexión)"
+    # reintentos y espera más larga: en la prueba del .zip una descarga se cortó por tiempo con la red lenta
+    & $py -m pip install --disable-pip-version-check -q --retries 10 --timeout 60 -r requirements.txt
     if ($LASTEXITCODE -ne 0) {
         Remove-Item -Recurse -Force .venv -ErrorAction SilentlyContinue
         Falla "falló la instalación de dependencias. Revisa la conexión a internet y vuelve a ejecutar iniciar.cmd."
