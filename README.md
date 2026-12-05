@@ -21,7 +21,7 @@ Puede trabajar con tres «cerebros» de lenguaje (LLM), que se eligen con un bot
 
 ## Contenido
 
-1. [Qué problema resuelve](#1-qué-problema-resuelve)
+1. [Qué problema resuelve](#1-qué-problema-resuelve) (y [lo que va más allá del reto](#lo-que-va-más-allá-de-lo-que-pedía-el-reto))
 2. [Cómo funciona (arquitectura)](#2-cómo-funciona)
 3. [Cómo instalarlo y usarlo, paso a paso](#3-cómo-instalarlo-y-usarlo-paso-a-paso)
 4. [Ejemplos de preguntas](#4-ejemplos-de-preguntas)
@@ -50,6 +50,20 @@ Además, sostiene una conversación natural:
 - entiende «¿y los sábados?» como continuación de lo anterior;
 - si dices «no entiendo», lo explica de otra forma;
 - si pides abrir un ticket, prepara un borrador y espera a que lo apruebes.
+
+### Lo que va más allá de lo que pedía el reto
+
+| Extra | Qué hace | Cómo verlo |
+|---|---|---|
+| **Aprobación humana de acciones** | Si pides una acción, como abrir un ticket de escalamiento, Faro prepara el borrador y se detiene. Una persona lo aprueba, lo edita o lo rechaza; mientras tanto, el chat queda en pausa. Nada sale hacia otra persona o sistema: el envío es simulado y queda guardado en una carpeta local | [Prueba 1](#prueba-1-ticket-con-aprobación-humana) |
+| **Revisión humana de las reglas de vigencia** | Qué circular reemplaza a cuál lo propone el sistema, pero no queda en firme hasta que una persona lo revisa contra el texto de los documentos y lo aprueba con su nombre y la fecha | [Prueba 2](#prueba-2-revisión-humana-de-las-reglas-de-vigencia) |
+| **Verificador de respuestas** | Revisa cada respuesta antes de mostrarla: que cada cifra, hora y correo esté en el documento y que no aparezca nada de otro cliente | Panel «Cómo lo resolví», en cada respuesta |
+| **Panel «Cómo lo resolví»** | Muestra, para cada respuesta, el plan, los especialistas que participaron, la revisión del verificador, los documentos usados y qué modelo respondió | Panel derecho de la pantalla |
+| **Tres modelos de lenguaje intercambiables** | Gemini en la nube, Qwen en el propio computador o el simulado sin modelo; se cambia con un botón y la conversación se conserva | Barra izquierda, «Modelo de lenguaje» |
+| **Conversación que sigue el hilo** | Une tu respuesta a lo que te preguntó, entiende «¿y los sábados?», explica de otra forma si dices «no entiendo» y sugiere el cliente cuando el nombre se parece | [Prueba rápida](#prueba-rápida-6-mensajes-en-este-orden) |
+| **Especialistas por fuente** | Cada fuente tiene su especialista; cada uno puede funcionar con reglas fijas o con el modelo de lenguaje, por configuración, y el de logs le pasa el caso al de circulares cuando hace falta | [Sección 2](#2-cómo-funciona) |
+| **Instalación con doble clic y contenedor Docker** | `iniciar.cmd` instala y abre Faro; la imagen Docker está preparada para la nube | [Sección 3](#3-cómo-instalarlo-y-usarlo-paso-a-paso) |
+| **Pruebas y auditoría** | 210 pruebas automáticas, 76 casos de aceptación y una auditoría de todo lo construido, con lo que se encontró y cómo se corrigió | [Sección 6](#6-cómo-se-probó) y [docs/auditoria.md](docs/auditoria.md) |
 
 ---
 
@@ -334,6 +348,36 @@ Las respuestas esperadas se comprobaron contra los documentos (`evals/verificar_
 | ¿Qué multa hay…? → «Explícamelo en otras palabras» | Lo explica de otra forma, con los mismos datos y sin volver a buscar |
 | ¿Cuál es el horario de recepción? → «San Rafael» → «¿y los sábados?» → «no entiendo» → «¿y para el Hospital Universitario del Norte?» | Sigue el hilo y, al cambiar de cliente, busca de nuevo sin arrastrar datos del anterior (conversación real con Qwen en `evals/hilo_qwen_v1.json`) |
 
+### Pruebas de la aprobación humana (human-in-the-loop)
+
+Faro tiene dos puntos en los que una persona decide. Los dos se probaron con Gemini.
+
+#### Prueba 1. Ticket con aprobación humana
+
+1. Escribe `Se cayó facturación, ¿a quién escalo y en cuánto tiempo responden?` → responde con el correo de soporte, la línea 24/7 y los tiempos de respuesta.
+2. Escribe `Abre un ticket de escalamiento para el incidente de facturación.` → aparece un borrador con asunto, destinatario (`soporte.facturacion@farmatest.example`), ticket MA-2025-0412, prioridad Crítica y tiempos de respuesta, y el aviso **«No se ha enviado nada»**.
+3. Fíjate en que, mientras el borrador espera, la caja de chat está deshabilitada y no se puede cambiar de modelo.
+4. **Editar y aprobar:** agrega una línea al cuerpo (por ejemplo, `Favor confirmar recepción.`) y pulsa **«Aprobar y enviar (simulado)»** → «Ticket editado y aprobado. Envío simulado: quedó guardado en la bandeja de salida local…».
+5. Abre la carpeta `runs\bandeja_salida\`: ahí está el archivo `ticket-….json`, con tu línea agregada y el texto «SIMULADO: no se envió a ningún sistema ni persona».
+6. **Rechazar:** pide otra vez el ticket y pulsa **«Rechazar»** → «Cancelé el borrador. No se creó ni se envió ningún ticket». En la bandeja no aparece ningún archivo nuevo.
+
+#### Prueba 2. Revisión humana de las reglas de vigencia
+
+Hazla en una copia clonada con Git: al final se deshace el cambio con un comando.
+
+1. En la barra izquierda, abajo, dice **«Reglas de vigencia: revisión humana pendiente»**.
+2. Abre `data\procesado\revision_reglas.md`: están las 22 reglas, cada una con su circular, sus fechas y el texto original del documento, para compararlas.
+3. Abre `data\reglas_manual.yaml` y cambia el bloque `revision` con tu nombre y la fecha:
+   ```yaml
+   revision:
+     estado: aprobada
+     revisado_por: Tu Nombre
+     fecha: 2026-12-05
+   ```
+4. Cierra Faro y procesa de nuevo los documentos: `.\.venv\Scripts\python.exe -m ingesta`. La última línea dice «revisión de reglas: aprobada».
+5. Abre Faro otra vez: la barra izquierda ahora dice **«Reglas de vigencia: aprobadas»**. El registro de quién aprobó y cuándo queda en los documentos procesados.
+6. Para dejarlo como estaba: `git checkout -- data`.
+
 La lista completa tiene 76 casos en 7 categorías: `evals/casos_aceptacion.yaml`.
 
 ---
@@ -370,6 +414,8 @@ La lista completa tiene 76 casos en 7 categorías: `evals/casos_aceptacion.yaml`
 | Gemini con consultas reales | Respuestas correctas y comprobadas, de 2 a 7 segundos, después de corregir 2 fallos de compatibilidad que aparecieron en la prueba |
 | Qwen local con los casos de aceptación | Parcial: 27 de 45 casos (`evals/resultados_local_parcial_45casos.json`). Una parte de los fallos son de redacción: la respuesta es correcta, pero no repite la frase literal que busca la prueba |
 | Pantalla web con el simulado | La prueba rápida completa, incluido el ticket aprobado |
+| Aprobación humana del ticket con Gemini | Aprobar, editar y rechazar: el borrador sale en 3 a 4 segundos; aprobar y editar guardan el ticket en la bandeja (con la edición incluida); rechazar no guarda nada |
+| Revisión humana de las reglas | Al aprobar en `data/reglas_manual.yaml` y procesar de nuevo, el estado pasa de «pendiente» a «aprobada»; con `git checkout -- data` vuelve a como estaba |
 
 Las instrucciones que se le dan al modelo de lenguaje (prompts) están junto al paso que las usa: el planificador en `src/agente/nodos/planificar.py`, el redactor en `src/agente/nodos/sintetizar.py`. En ellas, tu pregunta va separada de las instrucciones, para que nadie pueda «darle órdenes» al modelo desde el chat.
 
