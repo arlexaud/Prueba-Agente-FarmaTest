@@ -15,6 +15,8 @@ Puede trabajar con tres «cerebros» de lenguaje (LLM), que se eligen con un bot
 - **Qwen**, un modelo que corre en el propio computador: es privado, pero lento (1 a 4 minutos por pregunta);
 - **Simulado**: sin modelo de lenguaje, para probar el sistema sin clave ni internet.
 
+> **¿Necesitas una clave de Gemini para probar?** El proyecto no incluye ninguna, por seguridad. Puedes crear la tuya gratis en [Google AI Studio](https://aistudio.google.com/) o escribirme a **arlexaud@gmail.com** y te envío una clave temporal para la revisión. Sin clave, Faro funciona con el modelo simulado.
+
 > Los documentos del reto son ficticios y nombran a la empresa «FarmaTest S.A.». Faro se presenta como asistente de Audifarma, pero copia los datos tal como están en los documentos, porque así se puede comprobar cada uno.
 
 ## Contenido
@@ -150,7 +152,7 @@ Sirve tanto para el `.zip` de la entrega como para el repositorio clonado. Solo 
    - crea el archivo de configuración `.env` a partir de `.env.example`;
    - abre Faro en el navegador, en http://localhost:8501.
 3. **Prueba** los 6 mensajes de la [prueba rápida](#4-ejemplos-de-preguntas). Arranca con el modelo **simulado**, que no necesita clave.
-4. **Para usar Gemini:** abre `.env` con el Bloc de notas, escribe tu clave en `GEMINI_API_KEY=` y guarda. Cierra la ventana negra y vuelve a hacer doble clic en `iniciar.cmd`. En la barra izquierda, elige «Gemini».
+4. **Para usar Gemini:** abre `.env` con el Bloc de notas, escribe tu clave en `GEMINI_API_KEY=` y guarda (si no tienes una, escríbeme a arlexaud@gmail.com). Cierra la ventana negra y vuelve a hacer doble clic en `iniciar.cmd`. En la barra izquierda, elige «Gemini».
 5. **Para cerrar Faro:** cierra la ventana negra.
 
 Las siguientes veces, el doble clic abre Faro en unos segundos, porque ya no instala nada. Si Windows muestra «Windows protegió su PC», elige «Más información» → «Ejecutar de todas formas»: aparece con cualquier archivo descargado de internet.
