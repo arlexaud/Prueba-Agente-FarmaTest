@@ -135,15 +135,17 @@ La versión técnica (componentes por capas, recorrido de una consulta, grafo de
 
 ## 3. Cómo instalarlo y usarlo, paso a paso
 
-Estas instrucciones son para Windows con PowerShell. En Linux o macOS cambia la ruta del programa (`.venv/bin/python` en vez de `.\.venv\Scripts\python.exe`). Se probaron completas en una copia limpia del repositorio: la instalación, las 210 pruebas automáticas, los 76 casos de aceptación con el simulado y la línea de comandos funcionaron.
+Estas instrucciones son para Windows 10 u 11 con PowerShell. Se probaron el 5 de diciembre de 2026 clonando el repositorio desde GitHub en una carpeta nueva y siguiendo cada paso tal como está escrito: instalación, 210 pruebas, 76 casos, la pantalla web con la prueba rápida completa en el navegador, la consola con Gemini, el reprocesamiento de los documentos (quedan idénticos) y el encendido del modelo local.
+
+En Linux o macOS no se probó. El código es el mismo, pero cambian los comandos: `.venv/bin/python` en vez de `.\.venv\Scripts\python.exe`, `cp` en vez de `copy`, `PYTHONPATH=src` en vez de `$env:PYTHONPATH='src'`, y el script del modelo local es de PowerShell.
 
 ### Paso 1. Lo que necesitas
 
 | Para | Necesitas |
 |---|---|
-| Usar Faro | Python 3.12 y Git |
+| Usar Faro | Python 3.12 (es la versión probada) y Git. Acceso al repositorio en GitHub |
 | Usar Gemini | Una clave de la API de Gemini, que se obtiene en [Google AI Studio](https://aistudio.google.com/) |
-| Usar el modelo local (opcional) | Docker, unos 4 GB de memoria libres y el archivo del modelo `Qwen3-4B-Instruct-2507-Q4_K_M.gguf` (2,3 GB), que se publica, por ejemplo, en [unsloth/Qwen3-4B-Instruct-2507-GGUF](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) |
+| Usar el modelo local (opcional) | Docker Desktop encendido, unos 4 GB de memoria libres y el archivo del modelo `Qwen3-4B-Instruct-2507-Q4_K_M.gguf` (2,3 GB). Se descarga de [Hugging Face](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf) |
 
 ### Paso 2. Descargar e instalar
 
@@ -154,7 +156,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Los documentos ya vienen procesados. Si quieres procesarlos de nuevo desde los originales: `.\.venv\Scripts\python.exe -m ingesta`.
+La instalación tarda alrededor de un minuto. Los documentos ya vienen procesados; si quieres procesarlos de nuevo desde los originales: `.\.venv\Scripts\python.exe -m ingesta` (el resultado es idéntico al del repositorio).
 
 ### Paso 3. Configurar
 
@@ -196,8 +198,8 @@ El archivo `.env` guarda tu configuración y tu clave. **No se sube a GitHub**, 
 | Modelo | Qué hay que hacer |
 |---|---|
 | Simulado | Nada. Funciona sin clave ni internet. Sirve para probar el sistema, no para medir qué tan bien responde un modelo de verdad |
-| Gemini | Poner `GEMINI_API_KEY` y `GEMINI_MODEL` en el archivo `.env` |
-| Local (Qwen) | Copiar el archivo `.gguf` en la carpeta `modelos/` (o indicar dónde está con `-Modelos <carpeta>`) y encender el servidor con `powershell -File scripts\llm_local.ps1`. Está listo cuando `http://127.0.0.1:8080/health` responde `{"status":"ok"}` |
+| Gemini | Poner `GEMINI_API_KEY` y `GEMINI_MODEL` en el archivo `.env`. En la pantalla web se elige con el botón; para que la consola use Gemini, o para que la pantalla abra con Gemini, pon también `LLM_PROVIDER=gemini` |
+| Local (Qwen) | 1) Crear la carpeta `modelos` en la raíz del repositorio y copiar ahí el archivo `.gguf`. 2) En una terminal aparte, encender el servidor con `powershell -ExecutionPolicy Bypass -File scripts\llm_local.ps1` (si el archivo está en otra carpeta, agrega `-Modelos <carpeta>`). Esa terminal queda ocupada mientras el servidor esté encendido; para apagarlo, `Ctrl+C`. La primera vez descarga la imagen de llama.cpp. 3) Está listo cuando http://127.0.0.1:8080/health responde `{"status":"ok"}` |
 
 ### Paso 5. Abrir Faro
 
@@ -235,7 +237,10 @@ La imagen no incluye el archivo `.env` ni ninguna clave, funciona con un usuario
 | «Gemini · no disponible» en la barra izquierda | Falta `GEMINI_API_KEY` en `.env`. Agrégala y vuelve a abrir la pantalla |
 | Gemini responde «no longer available to new users» | Ese modelo no está habilitado para tu cuenta; elige otro de la lista de `evals\listar_modelos_gemini.py` |
 | «Ahora no puedo responder: se agotó la cuota diaria de Gemini» | Cambia a Local o Simulado en la barra izquierda, o espera a que se renueve la cuota |
-| «Local · no disponible» | El servidor del modelo local está apagado; enciéndelo con `scripts\llm_local.ps1` |
+| «Local · no disponible» | El servidor del modelo local está apagado; enciéndelo con `powershell -ExecutionPolicy Bypass -File scripts\llm_local.ps1` |
+| «No se puede cargar el archivo …llm_local.ps1 porque la ejecución de scripts está deshabilitada» | Windows bloquea los scripts por defecto; usa el comando con `-ExecutionPolicy Bypass`, que lo permite solo para esa ejecución |
+| «No existe el modelo Qwen3-4B-Instruct-2507-Q4_K_M.gguf en …» | El archivo no está en `modelos/`; cópialo ahí o indica su carpeta con `-Modelos <carpeta>` |
+| `git clone` pide usuario y contraseña, o responde «Repository not found» | El repositorio es privado: tu cuenta de GitHub necesita acceso. Si usas un token, va en lugar de la contraseña |
 | El modelo local tarda muchísimo | Es normal que tarde de 1 a 4 minutos, porque corre sin tarjeta gráfica. Si va mucho más lento, a Docker le falta memoria (detalles en [docs/auditoria.md](docs/auditoria.md#latencia-con-qwen)) |
 | Al abrir dice «…no coincide con el manifiesto (fue modificado)» | Algún documento procesado cambió; vuelve a procesarlos con `.\.venv\Scripts\python.exe -m ingesta` |
 

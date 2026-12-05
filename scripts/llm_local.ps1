@@ -18,7 +18,9 @@ param(
     [int]$Ranuras = 2,
     [int]$Contexto = 16384,
     [ValidateSet("f16", "q8_0")][string]$TipoKV = "q8_0",
-    [int]$CacheRamMiB = 1024
+    [int]$CacheRamMiB = 1024,
+    # imagen de llama.cpp fijada por digest (la probada); la etiqueta «server» cambia con cada versión
+    [string]$Imagen = "ghcr.io/ggml-org/llama.cpp@sha256:b24873ae66a4732e0b4b66dd7dc658066ccad6e8c63524278e92eebc767aacbe"
 )
 if (-not (Test-Path (Join-Path $Modelos $Archivo))) { throw "No existe el modelo $Archivo en $Modelos" }
 # si quedó un contenedor anterior, se elimina; «no existe» no es un error
@@ -26,5 +28,5 @@ if (docker ps -aq --filter "name=^faro-llm$") { docker rm -f faro-llm | Out-Null
 $extra = @()
 if ($TipoKV -ne "f16") { $extra = @("-fa", "on", "-ctk", $TipoKV, "-ctv", $TipoKV) }
 docker run --rm --name faro-llm -p 127.0.0.1:8080:8080 -v "${Modelos}:/models:ro" `
-    ghcr.io/ggml-org/llama.cpp:server -m "/models/$Archivo" --offline --host 0.0.0.0 --port 8080 `
+    $Imagen -m "/models/$Archivo" --offline --host 0.0.0.0 --port 8080 `
     -t $Hilos -c $Contexto -np $Ranuras --cache-ram $CacheRamMiB @extra

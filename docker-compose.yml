@@ -25,7 +25,7 @@ services:
 
   llm-local:
     profiles: ["llm-local"]
-    image: ghcr.io/ggml-org/llama.cpp:server
+    image: ghcr.io/ggml-org/llama.cpp@sha256:b24873ae66a4732e0b4b66dd7dc658066ccad6e8c63524278e92eebc767aacbe   # versión probada; la etiqueta «server» cambia con cada versión
     # Misma configuración que scripts/llm_local.ps1 (medida en evals/latencia_*.json): 2 ranuras de 8192 tokens, caché KV
     # en q8_0 con flash attention y caché de prompts acotada a 1024 MiB (el defecto, 8192 MiB, llenó la memoria de la VM).
     command: ["-m", "/modelos/${LLM_GGUF:-Qwen3-4B-Instruct-2507-Q4_K_M.gguf}", "--offline", "--host", "0.0.0.0", "--port", "8080",
